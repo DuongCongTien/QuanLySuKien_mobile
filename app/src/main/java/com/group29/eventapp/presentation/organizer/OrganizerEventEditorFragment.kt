@@ -9,11 +9,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
+import com.group29.eventapp.common.ButtonLoadingHelper
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
-import com.group29.eventapp.data.mock.FakeEventRepository
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.databinding.FragmentOrganizerEventEditorBinding
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
@@ -39,7 +41,9 @@ class OrganizerEventEditorFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         if (eventId != null) {
@@ -51,7 +55,7 @@ class OrganizerEventEditorFragment : Fragment() {
 
     private fun loadExistingEvent(id: String) {
         lifecycleScope.launch {
-            existingEvent = FakeEventRepository.getEventById(id)
+            existingEvent = ServiceLocator.eventRepository.getEventById(id)
             existingEvent?.let { ev ->
                 with(binding) {
                     toolbar.title = "Chỉnh sửa: ${ev.title}"
@@ -68,11 +72,16 @@ class OrganizerEventEditorFragment : Fragment() {
     }
 
     private fun setupActionButtons() {
+        MotionHelper.applyPressFeedback(binding.btnSaveDraft)
+        MotionHelper.applyPressFeedback(binding.btnPublishEvent)
+
         binding.btnSaveDraft.setOnClickListener {
+            ButtonLoadingHelper.showLoading(binding.btnSaveDraft, "Đang lưu...")
             saveEvent(EventStatus.Draft, "Đã lưu bản nháp sự kiện thành công!")
         }
 
         binding.btnPublishEvent.setOnClickListener {
+            ButtonLoadingHelper.showLoading(binding.btnPublishEvent, "Đang công bố...")
             saveEvent(EventStatus.Published, "Đã công bố sự kiện tới người tham dự!")
         }
 
@@ -96,6 +105,8 @@ class OrganizerEventEditorFragment : Fragment() {
 
         if (title.isEmpty()) {
             binding.tilEventTitle.error = "Vui lòng nhập tên sự kiện"
+            ButtonLoadingHelper.hideLoading(binding.btnSaveDraft)
+            ButtonLoadingHelper.hideLoading(binding.btnPublishEvent)
             return
         }
 
@@ -128,9 +139,9 @@ class OrganizerEventEditorFragment : Fragment() {
             )
 
             if (existingEvent != null) {
-                FakeEventRepository.updateEvent(eventToSave)
+                ServiceLocator.eventRepository.updateEvent(eventToSave)
             } else {
-                FakeEventRepository.createEvent(eventToSave)
+                ServiceLocator.eventRepository.createEvent(eventToSave)
             }
 
             Toast.makeText(requireContext(), successMessage, Toast.LENGTH_SHORT).show()

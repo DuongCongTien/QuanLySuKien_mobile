@@ -17,7 +17,9 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.group29.eventapp.R
+import com.group29.eventapp.common.ButtonLoadingHelper
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
@@ -48,7 +50,9 @@ class EventDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         binding.includeError.btnRetry.setOnClickListener {
@@ -68,6 +72,7 @@ class EventDetailFragment : Fragment() {
                             is UiState.Loading -> {
                                 binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                                 binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                             }
                             is UiState.Success -> {
                                 binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
@@ -111,7 +116,7 @@ class EventDetailFragment : Fragment() {
 
             // Sức chứa & Progress bar
             val capacityPercent = if (event.capacity > 0) (event.registeredCount * 100) / event.capacity else 0
-            progressBarCapacity.progress = capacityPercent
+            MotionHelper.animateProgress(progressBarCapacity, capacityPercent)
             tvDetailCapacityPercent.text = "$capacityPercent%"
             tvDetailCapacityLabel.text = "Số lượng đăng ký: ${event.registeredCount} / ${event.capacity} chỗ"
 
@@ -299,8 +304,11 @@ class EventDetailFragment : Fragment() {
             // Trường hợp 4: Chưa đăng ký và còn chỗ
             else -> {
                 binding.btnRegisterEvent.visibility = View.VISIBLE
+                MotionHelper.applyPressFeedback(binding.btnRegisterEvent)
                 binding.btnRegisterEvent.setOnClickListener {
+                    ButtonLoadingHelper.showLoading(binding.btnRegisterEvent, "Đang đăng ký vé...")
                     viewModel.registerCurrentEvent { newReg ->
+                        ButtonLoadingHelper.hideLoading(binding.btnRegisterEvent)
                         val bundle = bundleOf(
                             "eventId" to event.id,
                             "ticketCode" to newReg.ticketCode

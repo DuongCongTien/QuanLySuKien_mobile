@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.tabs.TabLayout
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.databinding.FragmentQuestListBinding
 import com.group29.eventapp.presentation.quest.adapter.LeaderboardAdapter
@@ -36,7 +37,7 @@ class QuestListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val eventId = arguments?.getString("eventId") ?: "evt_01"
+        val eventId = arguments?.getString("eventId") ?: "event_2"
 
         setupToolbar()
         setupTabs()
@@ -54,7 +55,9 @@ class QuestListFragment : Fragment() {
 
     private fun setupToolbar() {
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
     }
 
@@ -78,7 +81,9 @@ class QuestListFragment : Fragment() {
 
     private fun setupRecyclerViews() {
         questAdapter = QuestAdapter { quest ->
-            Toast.makeText(requireContext(), "Đã gửi bằng chứng cho nhiệm vụ: ${quest.title}!", Toast.LENGTH_SHORT).show()
+            viewModel.completeQuest(quest.id) { _, msg ->
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+            }
         }
         binding.rvQuests.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -120,6 +125,7 @@ class QuestListFragment : Fragment() {
                                 binding.layoutError.root.visibility = View.GONE
                                 binding.rvQuests.visibility = View.VISIBLE
                                 questAdapter.submitList(state.data)
+                                MotionHelper.fadeInStaggered(listOf(binding.rvQuests))
 
                                 updateStats()
                             }

@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.EventApp.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_12">
+    android:layout_marginHorizontal="@dimen/spacing_16"
+    android:layout_marginBottom="@dimen/spacing_12"
+    app:cardCornerRadius="@dimen/card_corner_medium"
+    app:cardElevation="@dimen/elevation_low"
+    app:strokeColor="@color/border_stroke"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -17,12 +23,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_chip_status_info"
-            android:text="Chưa check-in"
+            android:paddingHorizontal="@dimen/spacing_10"
+            android:paddingVertical="@dimen/spacing_4"
             android:textAppearance="@style/TextAppearance.EventApp.Caption"
             android:textColor="@color/status_info"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Chưa check-in" />
 
         <!-- Ticket Code -->
         <TextView
@@ -30,22 +38,28 @@
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mã vé: SEH-2026-TECH999"
+            android:background="@drawable/bg_chip_status_neutral"
+            android:paddingHorizontal="@dimen/spacing_8"
+            android:paddingVertical="@dimen/spacing_4"
             android:textColor="@color/on_surface_hint"
+            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Mã: SEH-2026-TECH999" />
 
         <!-- Event Title -->
         <TextView
             android:id="@+id/tvMyEventTitle"
-            style="@style/TextAppearance.EventApp.Title"
+            style="@style/TextAppearance.EventApp.TitleLarge"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:text="Tech Summit Danang 2026"
+            android:layout_marginTop="@dimen/spacing_10"
+            android:ellipsize="end"
+            android:maxLines="2"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvMyEventStatus" />
+            app:layout_constraintTop_toBottomOf="@+id/tvMyEventStatus"
+            tools:text="Tech Summit Danang 2026: Kỷ nguyên AI" />
 
         <!-- Time & Location -->
         <TextView
@@ -53,14 +67,14 @@
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_8"
             android:drawableStart="@drawable/ic_clock"
-            android:drawablePadding="@dimen/spacing_6"
-            android:drawableTint="@color/on_surface_hint"
-            android:text="20/11/2026 08:30"
+            android:drawablePadding="@dimen/spacing_8"
+            android:drawableTint="@color/primary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvMyEventTitle" />
+            app:layout_constraintTop_toBottomOf="@+id/tvMyEventTitle"
+            tools:text="20/11/2026 08:30" />
 
         <TextView
             android:id="@+id/tvMyEventLocation"
@@ -69,12 +83,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
             android:drawableStart="@drawable/ic_location"
-            android:drawablePadding="@dimen/spacing_6"
+            android:drawablePadding="@dimen/spacing_8"
             android:drawableTint="@color/on_surface_hint"
-            android:text="Trung tâm Hội nghị Ariyana, Đà Nẵng"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvMyEventTime" />
+            app:layout_constraintTop_toBottomOf="@+id/tvMyEventTime"
+            tools:text="Trung tâm Hội nghị Ariyana, Đà Nẵng" />
 
         <!-- Action Button -->
         <com.google.android.material.button.MaterialButton

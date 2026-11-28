@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.TimeCapsuleModel
 import com.group29.eventapp.data.model.TimeCapsuleStatus
@@ -39,7 +40,9 @@ class CapsuleDetailFragment : Fragment() {
         val capsuleId = arguments?.getString("capsuleId") ?: "tc_1"
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         setupActions()
@@ -90,10 +93,12 @@ class CapsuleDetailFragment : Fragment() {
             binding.layoutUnlockedView.visibility = View.GONE
 
             binding.tvLockedTitle.text = capsule.title
+            MotionHelper.startSoftGlowPulse(binding.ivLockedIcon)
             startCountdown(capsule.unlockAt)
         } else {
             binding.layoutLockedView.visibility = View.GONE
             binding.layoutUnlockedView.visibility = View.VISIBLE
+            MotionHelper.fadeInStaggered(listOf(binding.layoutUnlockedView))
 
             binding.tvUnlockedTitle.text = capsule.title
             binding.tvSenderRecipient.text = "Từ: ${capsule.creatorName} • Gửi tới: ${capsule.recipientName}"

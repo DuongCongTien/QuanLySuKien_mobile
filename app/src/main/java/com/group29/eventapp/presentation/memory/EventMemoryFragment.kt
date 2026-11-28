@@ -6,12 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
-import com.group29.eventapp.data.mock.MockData
+import com.group29.eventapp.data.model.EventMemoryModel
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.RemoteMappers.toModel
+import com.group29.eventapp.data.remote.UpdateMemoryVisibilityRequestDto
 import com.group29.eventapp.databinding.FragmentEventMemoryBinding
+import kotlinx.coroutines.launch
 
 class EventMemoryFragment : Fragment() {
 
@@ -27,15 +32,35 @@ class EventMemoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
-        bindData()
+        val eventId = arguments?.getString("eventId") ?: "event_5"
+        loadMemory(eventId)
     }
 
-    private fun bindData() {
-        val memory = MockData.sampleEventMemory
+    private fun loadMemory(eventId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val res = ApiClient.apiService.getEventMemory(eventId)
+                if (res.isSuccessful && res.body() != null) {
+                    bindData(res.body()!!.toModel(), eventId)
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        ApiClient.extractErrorMessage(res, "Chưa có dữ liệu Kỷ niệm cho sự kiện này."),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), e.message ?: "Lỗi kết nối máy chủ", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
+    private fun bindData(memory: EventMemoryModel, eventId: String) {
         binding.tvEventTitle.text = memory.eventTitle
         binding.tvCheckInTime.text = getString(R.string.memory_checkin_time, DateTimeUtils.formatDateTime(memory.checkInTime))
         binding.tvCompletedQuests.text = memory.completedQuestsCount.toString()
@@ -53,10 +78,25 @@ class EventMemoryFragment : Fragment() {
             binding.chipGroupCompanions.addView(chip)
         }
 
+        binding.switchPublic.setOnCheckedChangeListener(null)
         binding.switchPublic.isChecked = memory.isPublic
         binding.switchPublic.setOnCheckedChangeListener { _, isChecked ->
-            val msg = if (isChecked) "Nhật ký kỷ niệm đã được đặt ở chế độ Công khai" else "Nhật ký kỷ niệm đã chuyển sang Riêng tư"
-            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+            viewLifecycleOwner.lifecycleScope.launch {
+                val res = ApiClient.apiService.updateMemoryVisibility(
+                    eventId,
+                    UpdateMemoryVisibilityRequestDto(isPublic = isChecked)
+                )
+                if (res.isSuccessful) {
+                    val msg = if (isChecked) {
+                        "Nhật ký kỷ niệm đã được đặt ở chế độ Công khai"
+                    } else {
+                        "Nhật ký kỷ niệm đã chuyển sang Riêng tư"
+                    }
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(requireContext(), "Không thể cập nhật quyền hiển thị", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 

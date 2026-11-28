@@ -5,11 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
 import com.group29.eventapp.data.model.CheckInStatus
 import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.data.model.RegistrationStatus
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.presentation.events.adapter.MyEventItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +35,6 @@ class MyEventsViewModel : ViewModel() {
     fun loadMyEvents() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            // // MOCK: Độ trễ tải danh sách vé sự kiện của người dùng
-            delay(650)
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -49,8 +46,8 @@ class MyEventsViewModel : ViewModel() {
 
             val userId = SessionManager.currentUserId.value
             combine(
-                FakeRegistrationRepository.getUserRegistrations(userId),
-                FakeEventRepository.getEvents()
+                ServiceLocator.registrationRepository.getUserRegistrations(userId),
+                ServiceLocator.eventRepository.getEvents()
             ) { registrations, events ->
                 val eventMap = events.associateBy { it.id }
                 val items = registrations.mapNotNull { reg ->

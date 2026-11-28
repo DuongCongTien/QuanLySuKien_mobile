@@ -13,6 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.databinding.FragmentOrganizerDashboardBinding
 import com.group29.eventapp.presentation.organizer.adapter.OrganizerEventAdapter
@@ -57,6 +58,7 @@ class OrganizerDashboardFragment : Fragment() {
     }
 
     private fun setupListeners() {
+        MotionHelper.applyPressFeedback(binding.fabCreateEvent)
         binding.fabCreateEvent.setOnClickListener {
             // Mở màn 11 để tạo sự kiện mới (không truyền eventId)
             findNavController().navigate(R.id.organizerEventEditorFragment)
@@ -75,6 +77,7 @@ class OrganizerDashboardFragment : Fragment() {
                         is UiState.Loading -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                         }
                         is UiState.Success -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
@@ -82,15 +85,16 @@ class OrganizerDashboardFragment : Fragment() {
 
                             val data = state.data
                             with(binding) {
-                                tvTotalRegistered.text = data.totalRegistered.toString()
-                                tvTotalCheckedIn.text = data.totalCheckedIn.toString()
-                                tvTotalPending.text = data.totalPending.toString()
-                                tvTotalCancelled.text = data.totalCancelled.toString()
+                                MotionHelper.animateCountUp(tvTotalRegistered, 0, data.totalRegistered)
+                                MotionHelper.animateCountUp(tvTotalCheckedIn, 0, data.totalCheckedIn)
+                                MotionHelper.animateCountUp(tvTotalPending, 0, data.totalPending)
+                                MotionHelper.animateCountUp(tvTotalCancelled, 0, data.totalCancelled)
 
                                 tvAttendanceRatePercent.text = String.format(Locale.getDefault(), "%.1f%%", data.attendanceRate)
-                                progressBarAttendanceRate.progress = data.attendanceRate.toInt()
+                                MotionHelper.animateProgress(progressBarAttendanceRate, data.attendanceRate.toInt())
 
                                 adapter.submitList(data.managedEvents)
+                                MotionHelper.fadeInStaggered(listOf(rvOrgEvents))
                             }
                         }
                         is UiState.Empty -> {

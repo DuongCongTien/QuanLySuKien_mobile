@@ -3,9 +3,9 @@ package com.group29.eventapp.presentation.waitlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeWaitlistRepository
 import com.group29.eventapp.data.model.WaitlistEntryModel
 import com.group29.eventapp.data.model.WaitlistEntryStatus
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.WaitlistRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class OrganizerWaitlistViewModel(
-    private val waitlistRepo: WaitlistRepository = FakeWaitlistRepository
+    private val waitlistRepo: WaitlistRepository = ServiceLocator.waitlistRepository
 ) : ViewModel() {
 
     private val _entriesState = MutableStateFlow<UiState<List<WaitlistEntryModel>>>(UiState.Loading)

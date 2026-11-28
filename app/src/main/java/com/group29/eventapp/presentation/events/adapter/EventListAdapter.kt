@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.databinding.ItemEventCardBinding
@@ -43,6 +44,10 @@ class EventListAdapter(
 
             // Status chip
             tvCardStatus.text = event.status.displayName
+
+            // Phản hồi chạm tương tác
+            MotionHelper.applyPressFeedback(root)
+
             when (event.status) {
                 EventStatus.Published -> {
                     tvCardStatus.setBackgroundResource(R.drawable.bg_chip_status_success)

@@ -3,9 +3,9 @@ package com.group29.eventapp.presentation.organizer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeQuestRepository
 import com.group29.eventapp.data.model.QuestModel
 import com.group29.eventapp.data.model.QuestStatus
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.QuestRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,15 +13,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class OrganizerQuestEditorViewModel(
-    private val questRepo: QuestRepository = FakeQuestRepository
+    private val questRepo: QuestRepository = ServiceLocator.questRepository
 ) : ViewModel() {
 
     private val _questsState = MutableStateFlow<UiState<List<QuestModel>>>(UiState.Loading)
     val questsState: StateFlow<UiState<List<QuestModel>>> = _questsState.asStateFlow()
 
-    private var currentEventId: String = "evt_01"
+    private var currentEventId: String = "event_2"
 
-    fun loadQuests(eventId: String = "evt_01") {
+    fun loadQuests(eventId: String = "event_2") {
         currentEventId = eventId
         viewModelScope.launch {
             _questsState.value = UiState.Loading

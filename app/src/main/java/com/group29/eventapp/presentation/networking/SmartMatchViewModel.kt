@@ -3,9 +3,11 @@ package com.group29.eventapp.presentation.networking
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeNetworkingRepository
 import com.group29.eventapp.data.model.ConnectionStatus
 import com.group29.eventapp.data.model.NetworkingMatchModel
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.UpdatePrivacyRequestDto
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.NetworkingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SmartMatchViewModel(
-    private val networkingRepo: NetworkingRepository = FakeNetworkingRepository
+    private val networkingRepo: NetworkingRepository = ServiceLocator.networkingRepository
 ) : ViewModel() {
 
     private val _suggestedMatchesState = MutableStateFlow<UiState<List<NetworkingMatchModel>>>(UiState.Loading)
@@ -25,7 +27,7 @@ class SmartMatchViewModel(
     private val _isPrivacyEnabled = MutableStateFlow(true)
     val isPrivacyEnabled: StateFlow<Boolean> = _isPrivacyEnabled.asStateFlow()
 
-    fun loadData(eventId: String = "evt_01", userId: String = "user_demo") {
+    fun loadData(eventId: String = "event_2", userId: String = com.group29.eventapp.common.SessionManager.currentUserId.value) {
         viewModelScope.launch {
             _suggestedMatchesState.value = UiState.Loading
             networkingRepo.getSuggestedMatches(eventId, userId).collect { list ->
@@ -51,6 +53,16 @@ class SmartMatchViewModel(
 
     fun setPrivacyEnabled(enabled: Boolean) {
         _isPrivacyEnabled.value = enabled
+        viewModelScope.launch {
+            runCatching {
+                ApiClient.apiService.updatePrivacy(
+                    UpdatePrivacyRequestDto(
+                        isProfileSearchable = enabled,
+                        allowSmartMatch = enabled
+                    )
+                )
+            }
+        }
     }
 
     fun sendInvitation(match: NetworkingMatchModel, onResult: (Boolean) -> Unit) {

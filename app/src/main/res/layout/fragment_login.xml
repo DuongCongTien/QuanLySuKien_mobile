@@ -111,67 +111,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvForgotPassword" />
 
-        <!-- Divider with text 'HOẶC' -->
-        <View
-            android:id="@+id/dividerLeft"
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:background="@color/divider"
-            app:layout_constraintBottom_toBottomOf="@+id/tvOr"
-            app:layout_constraintEnd_toStartOf="@+id/tvOr"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tvOr" />
-
-        <TextView
-            android:id="@+id/tvOr"
-            style="@style/TextAppearance.EventApp.Caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_24"
-            android:paddingStart="@dimen/spacing_12"
-            android:paddingEnd="@dimen/spacing_12"
-            android:text="HOẶC ĐĂNG NHẬP NHANH"
-            android:textColor="@color/on_surface_hint"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnLogin" />
-
-        <View
-            android:id="@+id/dividerRight"
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:background="@color/divider"
-            app:layout_constraintBottom_toBottomOf="@+id/tvOr"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/tvOr"
-            app:layout_constraintTop_toTopOf="@+id/tvOr" />
-
-        <!-- Demo Attendee Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDemoAttendee"
-            style="@style/Widget.EventApp.Button.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_20"
-            android:text="@string/btn_demo_attendee"
-            app:icon="@drawable/ic_person"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvOr" />
-
-        <!-- Demo Organizer Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDemoOrganizer"
-            style="@style/Widget.EventApp.Button.Tonal"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:text="@string/btn_demo_organizer"
-            app:icon="@drawable/ic_nav_dashboard"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnDemoAttendee" />
-
         <!-- Register Link -->
         <TextView
             android:id="@+id/tvGoToRegister"
@@ -187,7 +126,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnDemoOrganizer" />
+            app:layout_constraintTop_toBottomOf="@+id/btnLogin" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.RegistrationModel
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,14 +33,14 @@ class EventDetailViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
             try {
-                val event = FakeEventRepository.getEventById(eventId)
+                val event = ServiceLocator.eventRepository.getEventById(eventId)
                 if (event == null) {
                     _uiState.value = UiState.Error(AppError.EVENT_CLOSED, "Không tìm thấy thông tin sự kiện.")
                     return@launch
                 }
 
                 val currentUserId = SessionManager.currentUserId.value
-                val registration = FakeRegistrationRepository.getRegistration(currentUserId, eventId)
+                val registration = ServiceLocator.registrationRepository.getRegistration(currentUserId, eventId)
 
                 _uiState.value = UiState.Success(
                     EventDetailData(event, registration)
@@ -60,7 +59,7 @@ class EventDetailViewModel : ViewModel() {
             val userName = SessionManager.currentUserName.value
             val userEmail = SessionManager.currentUserEmail.value
 
-            val result = FakeRegistrationRepository.registerEvent(userId, userName, userEmail, eventId)
+            val result = ServiceLocator.registrationRepository.registerEvent(userId, userName, userEmail, eventId)
             result.onSuccess { newReg ->
                 _actionMessage.value = "Đăng ký thành công!"
                 loadEvent(eventId)
@@ -78,7 +77,7 @@ class EventDetailViewModel : ViewModel() {
 
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            val success = FakeRegistrationRepository.cancelRegistration(reg.id)
+            val success = ServiceLocator.registrationRepository.cancelRegistration(reg.id)
             if (success) {
                 _actionMessage.value = "Đã hủy đăng ký sự kiện thành công. Ghế trống đã được chuyển cho người kế tiếp."
             } else {

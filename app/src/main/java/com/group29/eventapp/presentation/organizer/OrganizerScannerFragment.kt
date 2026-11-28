@@ -1,19 +1,26 @@
 package com.group29.eventapp.presentation.organizer
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.group29.eventapp.R
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.SessionManager
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.RegistrationDto
+import com.group29.eventapp.data.remote.ScanQrRequestDto
 import com.group29.eventapp.databinding.DialogScanResultBinding
 import com.group29.eventapp.databinding.FragmentOrganizerScannerBinding
+import kotlinx.coroutines.launch
 
 class OrganizerScannerFragment : Fragment() {
 
@@ -28,13 +35,12 @@ class OrganizerScannerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Kiểm tra quyền Ban tổ chức
         if (!SessionManager.isOrganizer()) {
             showPermissionDenied()
             return
         }
 
-        setupSimulationButtons()
+        setupScannerActions()
     }
 
     private fun showPermissionDenied() {
@@ -46,96 +52,133 @@ class OrganizerScannerFragment : Fragment() {
         }
     }
 
-    private fun setupSimulationButtons() {
-        // 1. Quét thành công
+    private fun setupScannerActions() {
+        binding.ivScannerFrame.setOnClickListener {
+            showManualTicketInputDialog()
+        }
+
         binding.btnSimulateSuccess.setOnClickListener {
-            // // MOCK: Check-in vé hợp lệ
-            showScanResult(
-                isSuccess = true,
-                title = "Check-in thành công!",
-                desc = "Vé hợp lệ. Người tham dự đã được xác thực vào sự kiện.",
-                attendee = "Nguyễn Văn A (attendee@group29.vn)",
-                ticketCode = "SEH-2026-AI888",
-                time = DateTimeUtils.formatDateTime(System.currentTimeMillis())
-            )
+            scanFirstMatchingTicket(eventId = "event_2", wantCheckedIn = false, wantCancelled = false)
         }
 
-        // 2. Đã check-in trước đó
         binding.btnSimulateAlreadyChecked.setOnClickListener {
-            // // MOCK: Quét vé đã check-in
-            showScanResult(
-                isSuccess = false,
-                title = "Vé đã được check-in!",
-                desc = "Cảnh báo: Vé này đã được check-in lúc 08:30 hôm nay. Không thể check-in lần hai!",
-                attendee = "Nguyễn Văn A",
-                ticketCode = "SEH-2026-AI888",
-                time = "Đã vào cổng lúc 08:30"
-            )
+            scanFirstMatchingTicket(eventId = "event_2", wantCheckedIn = true, wantCancelled = false)
         }
 
-        // 3. Sai sự kiện
         binding.btnSimulateWrongEvent.setOnClickListener {
-            // // MOCK: Quét vé sự kiện khác
-            showScanResult(
-                isSuccess = false,
-                title = "Vé không thuộc sự kiện này!",
-                desc = "Mã vé thuộc sự kiện 'Hội thảo Cloud Native'. Vui lòng kiểm tra lại sự kiện của người tham dự.",
-                attendee = "Người dùng không xác định",
-                ticketCode = "SEH-2026-CLOUD123",
-                time = "Không hợp lệ"
-            )
+            viewLifecycleOwner.lifecycleScope.launch {
+                val attendees = fetchAttendees("event_2")
+                val sampleTicket = attendees.firstOrNull()?.ticketCode ?: "SEH-UNKNOWN"
+                executeServerScan(qrOrTicket = sampleTicket, targetEventId = "event_1")
+            }
         }
 
-        // 4. Đã hủy vé
         binding.btnSimulateCancelled.setOnClickListener {
-            // // MOCK: Vé đã bị hủy
-            showScanResult(
-                isSuccess = false,
-                title = "Vé đã bị hủy bỏ!",
-                desc = "Người tham dự đã hủy đăng ký sự kiện này trước đó. Vé không còn giá trị vào cổng.",
-                attendee = "Nguyễn Văn A",
-                ticketCode = "SEH-2026-CANCEL00",
-                time = "Đã hủy"
-            )
+            scanFirstMatchingTicket(eventId = "event_2", wantCheckedIn = false, wantCancelled = true)
         }
 
-        // 5. Ngoài khung giờ
         binding.btnSimulateOutOfTime.setOnClickListener {
-            // // MOCK: Ngoài khung giờ check-in
-            showScanResult(
-                isSuccess = false,
-                title = "Ngoài khung giờ check-in!",
-                desc = "Bàn tiếp đón chỉ mở check-in trước giờ diễn ra 60 phút. Vui lòng quay lại sau.",
-                attendee = "Trần Đình Khang",
-                ticketCode = "SEH-2026-TECH999",
-                time = "Chưa đến giờ mở cổng"
-            )
+            viewLifecycleOwner.lifecycleScope.launch {
+                val attendees = fetchAttendees("event_5")
+                val sampleTicket = attendees.firstOrNull()?.ticketCode ?: "SEH-ENDED-01"
+                executeServerScan(qrOrTicket = sampleTicket, targetEventId = "event_5")
+            }
         }
 
-        // 6. Không có quyền
         binding.btnSimulateNoPermission.setOnClickListener {
-            // // MOCK: Không có quyền quét khu vực VIP
-            showScanResult(
-                isSuccess = false,
-                title = "Không có quyền truy cập khu vực!",
-                desc = "Vé thường không có quyền vào Khu vực VIP / Speaker Lounge.",
-                attendee = "Phạm Thị Quỳnh Nga",
-                ticketCode = "SEH-2026-VIP-REQ",
-                time = "Từ chối quyền truy cập"
-            )
+            executeServerScan(qrOrTicket = "INVALID-TICKET-CODE", targetEventId = "event_2")
         }
 
-        // 7. Mất kết nối mạng
         binding.btnSimulateNetworkError.setOnClickListener {
-            // // MOCK: Giả lập lỗi mất mạng
-            showScanResult(
-                isSuccess = false,
-                title = "Lỗi kết nối mạng!",
-                desc = AppError.NETWORK_SIMULATED_ERROR.defaultMessage,
-                attendee = "Chưa xác định",
-                ticketCode = "UNKNOWN",
-                time = "Không thể đồng bộ dữ liệu"
-            )
+            showManualTicketInputDialog()
+        }
+    }
+
+    private fun showManualTicketInputDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = "Nhập mã vé hoặc QR Token"
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Soát vé qua Server")
+            .setView(input)
+            .setPositiveButton("Kiểm tra") { _, _ ->
+                val code = input.text?.toString()?.trim().orEmpty()
+                if (code.isNotEmpty()) {
+                    executeServerScan(qrOrTicket = code, targetEventId = null)
+                }
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun scanFirstMatchingTicket(eventId: String, wantCheckedIn: Boolean, wantCancelled: Boolean) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val attendees = fetchAttendees(eventId)
+            val matched = when {
+                wantCancelled -> attendees.firstOrNull { it.status == "CANCELLED" }
+                wantCheckedIn -> attendees.firstOrNull { it.checkInStatus == "CHECKED_IN" }
+                else -> attendees.firstOrNull { it.status == "REGISTERED" && it.checkInStatus == "NOT_CHECKED_IN" }
+            }
+            if (matched == null) {
+                Toast.makeText(requireContext(), "Không có vé phù hợp trạng thái này trong SQL Server.", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            executeServerScan(qrOrTicket = matched.qrToken.ifBlank { matched.ticketCode }, targetEventId = eventId)
+        }
+    }
+
+    private suspend fun fetchAttendees(eventId: String): List<RegistrationDto> {
+        return runCatching {
+            val res = ApiClient.apiService.getOrganizerEventAttendees(eventId)
+            if (res.isSuccessful) res.body().orEmpty() else emptyList()
+        }.getOrDefault(emptyList())
+    }
+
+    private fun executeServerScan(qrOrTicket: String, targetEventId: String?) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val res = ApiClient.apiService.scanQrTicket(
+                    ScanQrRequestDto(qrToken = qrOrTicket, eventId = targetEventId)
+                )
+                val body = res.body()
+                if (!res.isSuccessful || body == null) {
+                    showScanResult(
+                        isSuccess = false,
+                        title = "Không thể soát vé",
+                        desc = ApiClient.extractErrorMessage(res, "Lỗi xác thực vé từ máy chủ"),
+                        attendee = "Không xác định",
+                        ticketCode = qrOrTicket,
+                        time = DateTimeUtils.formatDateTime(System.currentTimeMillis())
+                    )
+                    return@launch
+                }
+
+                val isSuccess = body.scanResult == "VALID"
+                val title = when (body.scanResult) {
+                    "VALID" -> "Check-in thành công!"
+                    "ALREADY_CHECKED_IN" -> "Vé đã được check-in trước đó!"
+                    "EVENT_ENDED" -> "Sự kiện đã kết thúc!"
+                    else -> "Vé không hợp lệ!"
+                }
+                showScanResult(
+                    isSuccess = isSuccess,
+                    title = title,
+                    desc = body.message,
+                    attendee = listOfNotNull(body.attendeeName, body.attendeeEmail?.let { "($it)" }).joinToString(" ")
+                        .ifBlank { "Không xác định" },
+                    ticketCode = body.ticketCode ?: qrOrTicket,
+                    time = body.checkedInAtMillis?.let { DateTimeUtils.formatDateTime(it) } ?: "Chưa check-in"
+                )
+            } catch (e: Exception) {
+                showScanResult(
+                    isSuccess = false,
+                    title = "Lỗi kết nối máy chủ!",
+                    desc = e.message ?: AppError.NETWORK_SIMULATED_ERROR.defaultMessage,
+                    attendee = "Chưa xác định",
+                    ticketCode = qrOrTicket,
+                    time = "Không thể đồng bộ dữ liệu"
+                )
+            }
         }
     }
 

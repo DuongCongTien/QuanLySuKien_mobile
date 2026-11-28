@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.QuestCompletionStatus
 import com.group29.eventapp.data.model.QuestModel
 import com.group29.eventapp.databinding.ItemQuestCardBinding
@@ -31,6 +32,8 @@ class QuestAdapter(
             binding.tvQuestTitle.text = item.title
             binding.tvQuestDesc.text = item.description
             binding.chipPoints.text = "+${item.points} EXP"
+
+            MotionHelper.applyPressFeedback(binding.root)
 
             when (item.completionStatus) {
                 QuestCompletionStatus.Completed -> {

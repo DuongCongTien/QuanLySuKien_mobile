@@ -1,0 +1,348 @@
+package com.group29.eventhub.event.service
+
+import com.group29.eventhub.auth.repository.UserProfileRepository
+import com.group29.eventhub.common.dto.PagedResponse
+import com.group29.eventhub.common.exception.BusinessException
+import com.group29.eventhub.common.exception.ErrorCode
+import com.group29.eventhub.common.util.UuidV7Generator
+import com.group29.eventhub.common.util.VietnameseTextNormalizer
+import com.group29.eventhub.event.dto.*
+import com.group29.eventhub.event.entity.*
+import com.group29.eventhub.event.repository.*
+import com.group29.eventhub.registration.repository.RegistrationRepository
+import org.springframework.data.domain.PageRequest
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
+import java.util.UUID
+
+@Service
+class EventService(
+    private val categoryRepository: CategoryRepository,
+    private val eventRepository: EventRepository,
+    private val sessionRepository: EventSessionRepository,
+    private val speakerRepository: SpeakerRepository,
+    private val eventSpeakerRepository: EventSpeakerRepository,
+    private val eventUtilityRepository: EventUtilityRepository,
+    private val registrationRepository: RegistrationRepository,
+    private val userProfileRepository: UserProfileRepository
+) {
+
+    @Transactional(readOnly = true)
+    fun getCategories(): List<CategoryDto> {
+        return categoryRepository.findAllByOrderBySortOrderAsc().map {
+            CategoryDto(id = it.id, slug = it.slug, name = it.name, iconName = it.iconName)
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun getHomeFeed(category: String?): HomeFeedDto {
+        val categories = getCategories()
+        val categoryMap = categories.associateBy { it.id }
+
+        val visibleEvents = eventRepository.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT")
+            .filter { category.isNullOrBlank() || category == "Tất cả" || categoryMap[it.categoryId]?.name == category }
+
+        val summaries = visibleEvents.map { toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác") }
+        val featured = summaries.filter { it.isFeatured }.ifEmpty { summaries.take(2) }
+        val recommended = summaries.filter { it.status == "ONGOING" || it.status == "PUBLISHED" }.ifEmpty { summaries }
+        val upcoming = summaries.filter { it.status == "PUBLISHED" || it.status == "REGISTRATION_CLOSED" }.ifEmpty { summaries }
+
+        return HomeFeedDto(
+            categories = categories,
+            featuredEvents = featured,
+            recommendedEvents = recommended,
+            upcomingEvents = upcoming
+        )
+    }
+
+    @Transactional(readOnly = true)
+    fun searchEvents(
+        query: String?,
+        category: String?,
+        status: String?,
+        isOnline: Boolean?,
+        location: String?,
+        fromMillis: Long?,
+        toMillis: Long?,
+        page: Int,
+        size: Int
+    ): PagedResponse<EventSummaryDto> {
+        val categoryMap = categoryRepository.findAll().associateBy { it.id }
+        val normalizedQuery = query?.takeIf { it.isNotBlank() }?.let { VietnameseTextNormalizer.normalizeForSearch(it) }
+        val normalizedLocation = location?.takeIf { it.isNotBlank() }?.let { VietnameseTextNormalizer.normalizeForSearch(it) }
+        val cleanCategory = category?.takeIf { it.isNotBlank() && it != "Tất cả" }
+        val cleanStatus = status?.takeIf { it.isNotBlank() }?.uppercase()
+        val fromInstant = fromMillis?.let { Instant.ofEpochMilli(it) }
+        val toInstant = toMillis?.let { Instant.ofEpochMilli(it) }
+
+        val pageable = PageRequest.of(page.coerceAtLeast(0), size.coerceIn(1, 50))
+        val pageResult = eventRepository.searchEvents(
+            normalizedQuery = normalizedQuery,
+            categoryName = cleanCategory,
+            status = cleanStatus,
+            isOnline = isOnline,
+            locationFilter = normalizedLocation,
+            fromTime = fromInstant,
+            toTime = toInstant,
+            pageable = pageable
+        )
+
+        val mapped = pageResult.map { toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác") }
+        return PagedResponse.from(mapped)
+    }
+
+    @Transactional(readOnly = true)
+    fun getEventDetail(idOrCode: String, currentUserId: UUID?): EventDetailDto {
+        val event = resolveEventEntity(idOrCode)
+        val categoryName = categoryRepository.findById(event.categoryId).map { it.name }.orElse("Khác")
+        val sessions = sessionRepository.findAllByEventIdAndDeletedAtIsNullOrderBySortOrderAscStartTimeAsc(event.id)
+            .map {
+                EventSessionDto(
+                    id = it.id,
+                    legacyCode = it.legacyCode,
+                    eventId = it.eventId,
+                    title = it.title,
+                    speaker = it.speakerName,
+                    room = it.room,
+                    startTimeMillis = it.startTime.toEpochMilli(),
+                    endTimeMillis = it.endTime.toEpochMilli(),
+                    isMandatory = it.isMandatory
+                )
+            }
+
+        val eventSpeakers = eventSpeakerRepository.findAllByIdEventIdOrderBySortOrderAsc(event.id)
+        val speakerIds = eventSpeakers.map { it.id.speakerId }
+        val speakerMap = if (speakerIds.isEmpty()) emptyMap() else speakerRepository.findAllById(speakerIds).associateBy { it.id }
+        val speakers = eventSpeakers.mapNotNull { es ->
+            speakerMap[es.id.speakerId]?.let { sp ->
+                SpeakerDto(
+                    id = sp.id,
+                    fullName = sp.fullName,
+                    titleOrg = sp.titleOrg,
+                    bio = sp.bio,
+                    avatarUrl = sp.avatarUrl,
+                    role = es.speakerRole
+                )
+            }
+        }
+
+        val utilities = eventUtilityRepository.findById(event.id).map {
+            EventUtilitiesDto(
+                enableMap = it.enableMap,
+                enableQuests = it.enableQuests,
+                enableAi = it.enableAi,
+                enableCapsule = it.enableCapsule,
+                enableJourney = it.enableJourney,
+                enableSecretMission = it.enableSecretMission,
+                enableWaitlist = it.enableWaitlist
+            )
+        }.orElse(EventUtilitiesDto())
+
+        val userReg = if (currentUserId != null) {
+            registrationRepository.findActiveByUserIdAndEventId(currentUserId, event.id)
+        } else null
+
+        val ctaStatus = when {
+            event.status in setOf("ENDED", "CANCELLED") -> CtaStatus.ENDED
+            userReg != null -> CtaStatus.REGISTERED
+            event.status == "REGISTRATION_CLOSED" || event.registeredCount >= event.capacity -> CtaStatus.WAITLIST
+            else -> CtaStatus.CAN_REGISTER
+        }
+
+        val speakerNames = if (speakers.isNotEmpty()) {
+            speakers.map { if (it.titleOrg.isNullOrBlank()) it.fullName else "${it.fullName} (${it.titleOrg})" }
+        } else {
+            sessions.map { it.speaker }.distinct()
+        }
+
+        return EventDetailDto(
+            id = event.id,
+            legacyCode = event.legacyCode,
+            title = event.title,
+            description = event.description.orEmpty(),
+            category = categoryName,
+            coverUrl = event.coverUrl,
+            location = event.location,
+            isOnline = event.isOnline,
+            startTimeMillis = event.startTime.toEpochMilli(),
+            endTimeMillis = event.endTime.toEpochMilli(),
+            capacity = event.capacity,
+            registeredCount = event.registeredCount,
+            ticketPrice = event.ticketPrice,
+            status = event.status,
+            organizerId = event.organizerId,
+            organizerName = event.organizerDisplayName,
+            speakerNames = speakerNames,
+            speakers = speakers,
+            requirements = event.requirements.orEmpty(),
+            isFeatured = event.isFeatured,
+            sessions = sessions,
+            utilities = utilities,
+            ctaStatus = ctaStatus,
+            userTicketCode = userReg?.ticketCode
+        )
+    }
+
+    @Transactional
+    fun createEvent(organizerId: UUID, request: CreateEventRequest): EventDetailDto {
+        if (request.endTimeMillis < request.startTimeMillis) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Thời gian kết thúc phải lớn hơn thời gian bắt đầu.")
+        }
+
+        val category = categoryRepository.findByNameIgnoreCase(request.category.trim())
+            ?: categoryRepository.findBySlug(request.category.trim())
+            ?: categoryRepository.findAllByOrderBySortOrderAsc().firstOrNull()
+            ?: throw BusinessException(ErrorCode.BAD_REQUEST, "Không tìm thấy danh mục sự kiện.")
+
+        val orgName = userProfileRepository.findById(organizerId).map { it.fullName }.orElse("Ban tổ chức")
+        val normalizedStatus = request.status.uppercase().takeIf {
+            it in setOf("DRAFT", "PUBLISHED", "REGISTRATION_CLOSED", "ONGOING", "ENDED", "CANCELLED")
+        } ?: "DRAFT"
+
+        val event = eventRepository.save(
+            EventEntity(
+                id = UuidV7Generator.next(),
+                categoryId = category.id,
+                organizerId = organizerId,
+                organizerDisplayName = orgName,
+                title = request.title.trim(),
+                description = request.description?.trim(),
+                coverUrl = request.coverUrl,
+                location = request.location.trim(),
+                isOnline = request.isOnline,
+                startTime = Instant.ofEpochMilli(request.startTimeMillis),
+                endTime = Instant.ofEpochMilli(request.endTimeMillis),
+                capacity = request.capacity,
+                ticketPrice = request.ticketPrice,
+                status = normalizedStatus,
+                isFeatured = request.isFeatured,
+                requirements = request.requirements?.trim()
+            )
+        )
+
+        eventUtilityRepository.save(
+            EventUtilityEntity(
+                eventId = event.id,
+                enableMap = request.utilities.enableMap,
+                enableQuests = request.utilities.enableQuests,
+                enableAi = request.utilities.enableAi,
+                enableCapsule = request.utilities.enableCapsule,
+                enableJourney = request.utilities.enableJourney,
+                enableSecretMission = request.utilities.enableSecretMission,
+                enableWaitlist = request.utilities.enableWaitlist
+            )
+        )
+
+        request.sessions.forEachIndexed { idx, s ->
+            sessionRepository.save(
+                EventSessionEntity(
+                    id = UuidV7Generator.next(),
+                    eventId = event.id,
+                    title = s.title.trim(),
+                    speakerName = s.speaker.trim(),
+                    room = s.room.trim(),
+                    startTime = Instant.ofEpochMilli(s.startTimeMillis),
+                    endTime = Instant.ofEpochMilli(s.endTimeMillis),
+                    isMandatory = s.isMandatory,
+                    sortOrder = idx + 1
+                )
+            )
+        }
+
+        return getEventDetail(event.id.toString(), organizerId)
+    }
+
+    @Transactional
+    fun updateEvent(organizerId: UUID, idOrCode: String, request: UpdateEventRequest): EventDetailDto {
+        val event = resolveEventEntity(idOrCode)
+        if (event.organizerId != organizerId) {
+            throw BusinessException(ErrorCode.PERMISSION_DENIED, "Chỉ Ban tổ chức sở hữu sự kiện mới có quyền chỉnh sửa.")
+        }
+        if (request.endTimeMillis < request.startTimeMillis) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Thời gian kết thúc phải lớn hơn thời gian bắt đầu.")
+        }
+        if (request.capacity < event.registeredCount) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Sức chứa không thể nhỏ hơn số người đã đăng ký (${event.registeredCount}).")
+        }
+
+        val category = categoryRepository.findByNameIgnoreCase(request.category.trim())
+            ?: categoryRepository.findBySlug(request.category.trim())
+            ?: categoryRepository.findById(event.categoryId).orElseThrow()
+
+        event.categoryId = category.id
+        event.title = request.title.trim()
+        event.description = request.description?.trim()
+        event.coverUrl = request.coverUrl ?: event.coverUrl
+        event.location = request.location.trim()
+        event.isOnline = request.isOnline
+        event.startTime = Instant.ofEpochMilli(request.startTimeMillis)
+        event.endTime = Instant.ofEpochMilli(request.endTimeMillis)
+        event.capacity = request.capacity
+        event.ticketPrice = request.ticketPrice
+        event.isFeatured = request.isFeatured
+        event.requirements = request.requirements?.trim()
+        if (!request.status.isNullOrBlank()) {
+            event.status = request.status.uppercase()
+        }
+        eventRepository.save(event)
+
+        request.utilities?.let { u ->
+            val util = eventUtilityRepository.findById(event.id).orElse(EventUtilityEntity(eventId = event.id))
+            util.enableMap = u.enableMap
+            util.enableQuests = u.enableQuests
+            util.enableAi = u.enableAi
+            util.enableCapsule = u.enableCapsule
+            util.enableJourney = u.enableJourney
+            util.enableSecretMission = u.enableSecretMission
+            util.enableWaitlist = u.enableWaitlist
+            eventUtilityRepository.save(util)
+        }
+
+        return getEventDetail(event.id.toString(), organizerId)
+    }
+
+    @Transactional
+    fun changeEventStatus(organizerId: UUID, idOrCode: String, newStatus: String): EventDetailDto {
+        val event = resolveEventEntity(idOrCode)
+        if (event.organizerId != organizerId) {
+            throw BusinessException(ErrorCode.PERMISSION_DENIED, "Chỉ Ban tổ chức sở hữu sự kiện mới có quyền cập nhật trạng thái.")
+        }
+        event.status = newStatus
+        eventRepository.save(event)
+        return getEventDetail(event.id.toString(), organizerId)
+    }
+
+    fun resolveEventEntity(idOrCode: String): EventEntity {
+        val uuid = runCatching { UUID.fromString(idOrCode) }.getOrNull()
+        val found = if (uuid != null) {
+            eventRepository.findByIdAndDeletedAtIsNull(uuid)
+        } else {
+            eventRepository.findByLegacyCodeAndDeletedAtIsNull(idOrCode)
+        }
+        return found ?: throw BusinessException(ErrorCode.EVENT_NOT_FOUND)
+    }
+
+    fun toSummary(entity: EventEntity, categoryName: String): EventSummaryDto {
+        return EventSummaryDto(
+            id = entity.id,
+            legacyCode = entity.legacyCode,
+            title = entity.title,
+            description = entity.description.orEmpty(),
+            category = categoryName,
+            coverUrl = entity.coverUrl,
+            location = entity.location,
+            isOnline = entity.isOnline,
+            startTimeMillis = entity.startTime.toEpochMilli(),
+            endTimeMillis = entity.endTime.toEpochMilli(),
+            capacity = entity.capacity,
+            registeredCount = entity.registeredCount,
+            ticketPrice = entity.ticketPrice,
+            status = entity.status,
+            organizerId = entity.organizerId,
+            organizerName = entity.organizerDisplayName,
+            isFeatured = entity.isFeatured,
+            requirements = entity.requirements.orEmpty()
+        )
+    }
+}

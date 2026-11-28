@@ -3,8 +3,8 @@ package com.group29.eventapp.presentation.assistant
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeAssistantRepository
 import com.group29.eventapp.data.model.ChatMessageModel
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.AssistantRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class AiAssistantViewModel(
-    private val assistantRepo: AssistantRepository = FakeAssistantRepository
+    private val assistantRepo: AssistantRepository = ServiceLocator.assistantRepository
 ) : ViewModel() {
 
     private val _messagesState = MutableStateFlow<UiState<List<ChatMessageModel>>>(UiState.Loading)

@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "Smart Event Hub API (Nhóm 29 - 2026)",
+    "_postman_id": "29292929-2026-4000-8000-000000000001",
+    "description": "Bộ API đầy đủ cho ứng dụng Smart Event Hub (Spring Boot 3 + Kotlin + SQL Server)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "eventId", "value": "event_2" },
+    { "key": "missionId", "value": "sm_1" },
+    { "key": "capsuleId", "value": "tc_1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Auth & Profile",
+      "item": [
+        {
+          "name": "Login (Attendee)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"attendee@group29.vn\",\n  \"password\": \"Demo@123456\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login (Organizer)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"organizer@group29.vn\",\n  \"password\": \"Demo@123456\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Demo Login (Dev Profile)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"ATTENDEE\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/demo-login"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/profile/me" }
+        }
+      ]
+    },
+    {
+      "name": "2. Events & Registrations",
+      "item": [
+        { "name": "Home Feed", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/events/home" } },
+        { "name": "Search Unaccented", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/events?query=hoi thao" } },
+        { "name": "Event Detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/events/{{eventId}}" } },
+        {
+          "name": "Register Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"event_1\"\n}" },
+            "url": "{{baseUrl}}/api/v1/registrations"
+          }
+        },
+        { "name": "My Events", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/registrations/my" } },
+        { "name": "Get Ticket QR", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/registrations/{{eventId}}/ticket" } }
+      ]
+    },
+    {
+      "name": "3. Waitlist & Notifications",
+      "item": [
+        {
+          "name": "Join Waitlist",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"eventId\": \"event_4\"\n}" },
+            "url": "{{baseUrl}}/api/v1/waitlist/join"
+          }
+        },
+        { "name": "Active Seat Offer", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/waitlist/offers/active" } },
+        { "name": "Get Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/notifications" } },
+        { "name": "Notification Stream SSE", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/notifications/stream" } }
+      ]
+    },
+    {
+      "name": "4. Quests & Secret Missions",
+      "item": [
+        { "name": "Event Quests", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/quests/event/{{eventId}}" } },
+        { "name": "Leaderboard", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/quests/event/{{eventId}}/leaderboard" } },
+        { "name": "Secret Missions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/events/{{eventId}}/missions" } },
+        { "name": "Unlock Hint", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/missions/{{missionId}}/unlock-hint" } },
+        {
+          "name": "Submit Evidence",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"evidenceText\": \"Đã chụp ảnh checkin cùng 4 đồng đội\"\n}" },
+            "url": "{{baseUrl}}/api/v1/missions/{{missionId}}/submit"
+          }
+        },
+        { "name": "Claim Mission Reward", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/missions/sm_4/claim" } }
+      ]
+    },
+    {
+      "name": "5. Journey, Capsule, Smart Match, AI, Map, Memory",
+      "item": [
+        { "name": "Get User Journey", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/events/{{eventId}}/journey" } },
+        {
+          "name": "Setup Journey",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"goal\": \"Học Edge AI\",\n  \"topics\": [\"AI\", \"Android\"],\n  \"availableTime\": \"Cả ngày\",\n  \"priority\": \"Kỹ thuật\"\n}" },
+            "url": "{{baseUrl}}/api/v1/events/{{eventId}}/journey/setup"
+          }
+        },
+        { "name": "Get Capsules", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/capsules" } },
+        { "name": "Open Capsule", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/capsules/tc_3/open" } },
+        { "name": "Smart Match Suggestions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/events/{{eventId}}/networking/matches" } },
+        {
+          "name": "Ask AI Assistant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"question\": \"Wifi su kien mat khau la gi?\",\n  \"eventId\": \"{{eventId}}\"\n}" },
+            "url": "{{baseUrl}}/api/v1/assistant/ask"
+          }
+        },
+        { "name": "Live Map Markers", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/events/{{eventId}}/map" } },
+        { "name": "Event Memory", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/events/event_5/memory" } }
+      ]
+    },
+    {
+      "name": "6. Organizer",
+      "item": [
+        { "name": "Organizer Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/organizer/dashboard" } },
+        { "name": "Organizer Attendees", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/organizer/events/{{eventId}}/attendees" } },
+        { "name": "Organizer Waitlist", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/organizer/events/event_4/waitlist" } },
+        { "name": "Organizer Mission Submissions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/organizer/events/{{eventId}}/missions/submissions" } }
+      ]
+    }
+  ]
+}

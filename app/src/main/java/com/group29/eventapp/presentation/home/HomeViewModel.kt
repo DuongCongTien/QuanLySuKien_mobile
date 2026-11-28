@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,8 +44,6 @@ class HomeViewModel : ViewModel() {
     fun loadHomeData() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            // // MOCK: Độ trễ tải trang chủ
-            delay(600)
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -55,7 +53,7 @@ class HomeViewModel : ViewModel() {
                 return@launch
             }
 
-            FakeEventRepository.getEvents()
+            ServiceLocator.eventRepository.getEvents()
                 .catch {
                     _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tải dữ liệu")
                 }

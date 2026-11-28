@@ -1,0 +1,236 @@
+package com.group29.eventapp.data.remote
+
+import retrofit2.Response
+import retrofit2.http.*
+
+interface EventHubApiService {
+
+    // ==================== AUTH ====================
+    @POST("api/v1/auth/login")
+    suspend fun login(@Body request: LoginRequestDto): Response<AuthResponseDto>
+
+    @POST("api/v1/auth/register")
+    suspend fun register(@Body request: RegisterRequestDto): Response<AuthResponseDto>
+
+    @POST("api/v1/auth/refresh")
+    suspend fun refresh(@Body request: RefreshTokenRequestDto): Response<AuthResponseDto>
+
+    @POST("api/v1/auth/forgot-password")
+    suspend fun forgotPassword(@Body request: ForgotPasswordRequestDto): Response<ForgotPasswordResponseDto>
+
+    @POST("api/v1/auth/logout")
+    suspend fun logout(@Body request: RefreshTokenRequestDto? = null): Response<Map<String, String>>
+
+    // ==================== PROFILE & ORGANIZER DASHBOARD ====================
+    @GET("api/v1/profile")
+    suspend fun getProfile(): Response<ProfileDto>
+
+    @PUT("api/v1/profile")
+    suspend fun updateProfile(@Body request: UpdateProfileRequestDto): Response<ProfileDto>
+
+    @PUT("api/v1/profile/interests")
+    suspend fun updateInterests(@Body request: UpdateInterestsRequestDto): Response<ProfileDto>
+
+    @PUT("api/v1/profile/privacy")
+    suspend fun updatePrivacy(@Body request: UpdatePrivacyRequestDto): Response<ProfileDto>
+
+    @GET("api/v1/organizer/dashboard")
+    suspend fun getOrganizerDashboard(): Response<OrganizerDashboardDto>
+
+    // ==================== EVENTS ====================
+    @GET("api/v1/events")
+    suspend fun searchEvents(
+        @Query("query") query: String? = null,
+        @Query("category") category: String? = null,
+        @Query("status") status: String? = null,
+        @Query("isOnline") isOnline: Boolean? = null,
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 50
+    ): Response<PagedResponseDto<EventSummaryDto>>
+
+    @GET("api/v1/events/{idOrCode}")
+    suspend fun getEventDetail(@Path("idOrCode") idOrCode: String): Response<EventDetailDto>
+
+    @POST("api/v1/events")
+    suspend fun createEvent(@Body request: CreateEventRequestDto): Response<EventDetailDto>
+
+    @PUT("api/v1/events/{idOrCode}")
+    suspend fun updateEvent(
+        @Path("idOrCode") idOrCode: String,
+        @Body request: CreateEventRequestDto
+    ): Response<EventDetailDto>
+
+    @POST("api/v1/events/{idOrCode}/cancel")
+    suspend fun cancelEvent(@Path("idOrCode") idOrCode: String): Response<EventDetailDto>
+
+    // ==================== REGISTRATIONS & CHECK-IN ====================
+    @GET("api/v1/registrations/my")
+    suspend fun getMyEvents(): Response<MyEventsResponseDto>
+
+    @POST("api/v1/registrations")
+    suspend fun registerEvent(@Body request: RegisterEventRequestDto): Response<RegistrationDto>
+
+    @POST("api/v1/registrations/{registrationIdOrCode}/cancel")
+    suspend fun cancelRegistration(@Path("registrationIdOrCode") registrationIdOrCode: String): Response<RegistrationDto>
+
+    @POST("api/v1/checkin/scan")
+    suspend fun scanQrTicket(@Body request: ScanQrRequestDto): Response<ScanQrResponseDto>
+
+    @GET("api/v1/organizer/events/{eventIdOrCode}/attendees")
+    suspend fun getOrganizerEventAttendees(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Query("query") query: String? = null,
+        @Query("filter") filter: String? = null
+    ): Response<List<RegistrationDto>>
+
+    // ==================== QUESTS & SECRET MISSIONS ====================
+    @GET("api/v1/quests/event/{eventIdOrCode}")
+    suspend fun getQuests(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<QuestDto>>
+
+    @POST("api/v1/quests/{questIdOrCode}/complete")
+    suspend fun completeQuest(@Path("questIdOrCode") questIdOrCode: String): Response<QuestDto>
+
+    @GET("api/v1/quests/event/{eventIdOrCode}/leaderboard")
+    suspend fun getLeaderboard(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<LeaderboardEntryDto>>
+
+    @POST("api/v1/organizer/events/{eventIdOrCode}/quests")
+    suspend fun createQuest(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Body request: CreateQuestRequestDto
+    ): Response<QuestDto>
+
+    @GET("api/v1/events/{eventIdOrCode}/missions")
+    suspend fun getSecretMissions(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<SecretMissionDto>>
+
+    @POST("api/v1/missions/{missionIdOrCode}/unlock-hint")
+    suspend fun unlockMissionHint(@Path("missionIdOrCode") missionIdOrCode: String): Response<SecretMissionDto>
+
+    @POST("api/v1/missions/{missionIdOrCode}/submit")
+    suspend fun submitMissionEvidence(
+        @Path("missionIdOrCode") missionIdOrCode: String,
+        @Body request: SubmitMissionEvidenceRequestDto
+    ): Response<SecretMissionDto>
+
+    @POST("api/v1/missions/{missionIdOrCode}/claim")
+    suspend fun claimMissionReward(@Path("missionIdOrCode") missionIdOrCode: String): Response<SecretMissionDto>
+
+    @GET("api/v1/organizer/events/{eventIdOrCode}/missions/submissions")
+    suspend fun getOrganizerMissionSubmissions(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<OrganizerMissionSubmissionDto>>
+
+    @POST("api/v1/organizer/missions/{missionIdOrCode}/review")
+    suspend fun reviewMission(
+        @Path("missionIdOrCode") missionIdOrCode: String,
+        @Body request: ReviewMissionRequestDto
+    ): Response<OrganizerMissionSubmissionDto>
+
+    // ==================== NETWORKING ====================
+    @GET("api/v1/events/{eventIdOrCode}/networking/matches")
+    suspend fun getSuggestedMatches(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<NetworkingMatchDto>>
+
+    @GET("api/v1/networking/invitations")
+    suspend fun getPendingInvitations(): Response<List<NetworkingMatchDto>>
+
+    @POST("api/v1/networking/invitations")
+    suspend fun sendInvitation(@Body request: SendConnectionInvitationRequestDto): Response<NetworkingMatchDto>
+
+    @POST("api/v1/networking/users/{targetUserIdOrCode}/respond")
+    suspend fun respondToInvitation(
+        @Path("targetUserIdOrCode") targetUserIdOrCode: String,
+        @Body request: RespondConnectionInvitationRequestDto
+    ): Response<NetworkingMatchDto>
+
+    // ==================== AI ASSISTANT ====================
+    @GET("api/v1/assistant/messages")
+    suspend fun getAssistantMessages(): Response<List<ChatMessageDto>>
+
+    @POST("api/v1/assistant/ask")
+    suspend fun askAssistant(@Body request: AskAssistantRequestDto): Response<ChatMessageDto>
+
+    // ==================== EVENT JOURNEY ====================
+    @GET("api/v1/events/{eventIdOrCode}/journey")
+    suspend fun getUserJourney(@Path("eventIdOrCode") eventIdOrCode: String): Response<UserJourneyDto>
+
+    @POST("api/v1/events/{eventIdOrCode}/journey/setup")
+    suspend fun setupJourney(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Body request: SetupJourneyRequestDto
+    ): Response<UserJourneyDto>
+
+    @POST("api/v1/journey/steps/{stepIdOrCode}/check-in")
+    suspend fun checkInStep(@Path("stepIdOrCode") stepIdOrCode: String): Response<JourneyStepDto>
+
+    @POST("api/v1/journey/steps/{stepIdOrCode}/complete")
+    suspend fun completeStep(@Path("stepIdOrCode") stepIdOrCode: String): Response<JourneyStepDto>
+
+    @POST("api/v1/journey/steps/{stepIdOrCode}/skip")
+    suspend fun skipStep(
+        @Path("stepIdOrCode") stepIdOrCode: String,
+        @Body request: SkipStepRequestDto
+    ): Response<JourneyStepDto>
+
+    @POST("api/v1/organizer/events/{eventIdOrCode}/schedule-change")
+    suspend fun triggerScheduleChange(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Body request: ScheduleChangeRequestDto = ScheduleChangeRequestDto()
+    ): Response<Map<String, Any>>
+
+    // ==================== TIME CAPSULES ====================
+    @GET("api/v1/capsules")
+    suspend fun getCapsules(): Response<List<TimeCapsuleDto>>
+
+    @GET("api/v1/capsules/{capsuleIdOrCode}")
+    suspend fun getCapsuleById(@Path("capsuleIdOrCode") capsuleIdOrCode: String): Response<TimeCapsuleDto>
+
+    @POST("api/v1/capsules")
+    suspend fun createCapsule(@Body request: CreateTimeCapsuleRequestDto): Response<TimeCapsuleDto>
+
+    @POST("api/v1/capsules/{capsuleIdOrCode}/open")
+    suspend fun openCapsule(@Path("capsuleIdOrCode") capsuleIdOrCode: String): Response<TimeCapsuleDto>
+
+    // ==================== WAITLIST ====================
+    @GET("api/v1/organizer/events/{eventIdOrCode}/waitlist")
+    suspend fun getOrganizerWaitlist(@Path("eventIdOrCode") eventIdOrCode: String): Response<OrganizerWaitlistResponseDto>
+
+    @GET("api/v1/waitlist/status/{eventIdOrCode}")
+    suspend fun getWaitlistStatus(@Path("eventIdOrCode") eventIdOrCode: String): Response<WaitlistStatusResponseDto>
+
+    @POST("api/v1/waitlist/join")
+    suspend fun joinWaitlist(@Body request: JoinWaitlistRequestDto): Response<WaitlistEntryDto>
+
+    @DELETE("api/v1/waitlist/entries/{entryIdOrCode}")
+    suspend fun leaveWaitlist(@Path("entryIdOrCode") entryIdOrCode: String): Response<Map<String, String>>
+
+    @GET("api/v1/waitlist/offers/active")
+    suspend fun getActiveSeatOffer(): Response<SeatOfferDto?>
+
+    @POST("api/v1/waitlist/offers/{offerIdOrCode}/respond")
+    suspend fun respondToSeatOffer(
+        @Path("offerIdOrCode") offerIdOrCode: String,
+        @Body request: RespondOfferRequestDto
+    ): Response<RespondOfferResponseDto>
+
+    // ==================== NOTIFICATIONS, MAP & MEMORY ====================
+    @GET("api/v1/notifications")
+    suspend fun getNotifications(
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 50
+    ): Response<PagedResponseDto<NotificationDto>>
+
+    @POST("api/v1/notifications/{idOrCode}/read")
+    suspend fun markNotificationRead(@Path("idOrCode") idOrCode: String): Response<NotificationDto>
+
+    @POST("api/v1/notifications/read-all")
+    suspend fun markAllNotificationsRead(): Response<Map<String, Int>>
+
+    @GET("api/v1/events/{eventIdOrCode}/map")
+    suspend fun getMapMarkers(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<MapMarkerDto>>
+
+    @GET("api/v1/events/{eventIdOrCode}/memory")
+    suspend fun getEventMemory(@Path("eventIdOrCode") eventIdOrCode: String): Response<EventMemoryDto>
+
+    @PATCH("api/v1/events/{eventIdOrCode}/memory/visibility")
+    suspend fun updateMemoryVisibility(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Body request: UpdateMemoryVisibilityRequestDto
+    ): Response<EventMemoryDto>
+}

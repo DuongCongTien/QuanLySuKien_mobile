@@ -56,7 +56,7 @@
                 style="@style/TextAppearance.EventApp.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Họ tên: Nguyễn Văn A" />
+                android:text="" />
 
             <TextView
                 android:id="@+id/tvTicketCode"
@@ -64,7 +64,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
-                android:text="Mã vé: SEH-2026-AI888" />
+                android:text="" />
 
             <TextView
                 android:id="@+id/tvCheckInTime"
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
-                android:text="Thời gian: 20/11/2026 08:35"
+                android:text=""
                 android:textColor="@color/on_surface_hint" />
 
         </LinearLayout>

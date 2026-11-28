@@ -7,10 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.databinding.FragmentRegisterBinding
+import com.group29.eventapp.di.ServiceLocator
+import kotlinx.coroutines.launch
 
 class RegisterFragment : Fragment() {
 
@@ -26,15 +29,27 @@ class RegisterFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         binding.btnRegister.setOnClickListener {
             if (validateRegisterForm()) {
-                // // MOCK: Giả lập tạo tài khoản thành công và tự động đăng nhập demo
-                SessionManager.loginAsAttendee()
-                Toast.makeText(requireContext(), "Tạo tài khoản thành công! Chào mừng bạn gia nhập.", Toast.LENGTH_SHORT).show()
-                findNavController().navigate(R.id.action_login_to_home)
+                val fullName = binding.etFullName.text?.toString()?.trim().orEmpty()
+                val email = binding.etEmail.text?.toString()?.trim().orEmpty()
+                val password = binding.etPassword.text?.toString().orEmpty()
+                binding.btnRegister.isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val result = ServiceLocator.authRemoteRepository.register(fullName, email, password)
+                    binding.btnRegister.isEnabled = true
+                    result.onSuccess {
+                        Toast.makeText(requireContext(), "Tạo tài khoản thành công! Chào mừng bạn gia nhập.", Toast.LENGTH_SHORT).show()
+                        findNavController().navigate(R.id.action_login_to_home)
+                    }.onFailure { err ->
+                        Toast.makeText(requireContext(), err.message ?: "Đăng ký thất bại", Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
 

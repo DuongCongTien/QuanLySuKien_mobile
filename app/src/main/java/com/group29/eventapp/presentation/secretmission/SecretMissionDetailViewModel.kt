@@ -3,8 +3,8 @@ package com.group29.eventapp.presentation.secretmission
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeQuestRepository
 import com.group29.eventapp.data.model.SecretMissionModel
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.QuestRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SecretMissionDetailViewModel(
-    private val questRepo: QuestRepository = FakeQuestRepository
+    private val questRepo: QuestRepository = ServiceLocator.questRepository
 ) : ViewModel() {
 
     private val _missionState = MutableStateFlow<UiState<SecretMissionModel>>(UiState.Loading)

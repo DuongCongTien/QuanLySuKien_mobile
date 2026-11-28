@@ -5,16 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
-import com.group29.eventapp.data.model.CheckInStatus
 import com.group29.eventapp.data.model.EventModel
-import com.group29.eventapp.data.model.RegistrationStatus
-import kotlinx.coroutines.delay
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 data class OrganizerDashboardData(
@@ -38,8 +34,6 @@ class OrganizerDashboardViewModel : ViewModel() {
     fun loadDashboard() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            // // MOCK: Độ trễ tính toán số liệu thống kê Dashboard BTC
-            delay(650)
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -49,31 +43,30 @@ class OrganizerDashboardViewModel : ViewModel() {
                 return@launch
             }
 
-            FakeEventRepository.getEvents().collect { events ->
-                var totalRegistered = 0
-                var totalCheckedIn = 0
-                var totalCancelled = 0
-
-                events.forEach { ev ->
-                    totalRegistered += ev.registeredCount
+            try {
+                val res = ApiClient.apiService.getOrganizerDashboard()
+                if (!res.isSuccessful || res.body() == null) {
+                    _uiState.value = UiState.Error(
+                        AppError.NETWORK_SIMULATED_ERROR,
+                        ApiClient.extractErrorMessage(res, "Không thể tải dữ liệu Dashboard BTC.")
+                    )
+                    return@launch
                 }
-
-                // Mô phỏng số liệu check-in thực tế
-                totalCheckedIn = (totalRegistered * 0.72f).toInt()
-                val totalPending = maxOf(0, totalRegistered - totalCheckedIn)
-                totalCancelled = 28
-
-                val rate = if (totalRegistered > 0) (totalCheckedIn * 100f) / totalRegistered else 0f
-
+                val dto = res.body()!!
                 _uiState.value = UiState.Success(
                     OrganizerDashboardData(
-                        totalRegistered = totalRegistered,
-                        totalCheckedIn = totalCheckedIn,
-                        totalPending = totalPending,
-                        totalCancelled = totalCancelled,
-                        attendanceRate = rate,
-                        managedEvents = events // BTC thấy toàn bộ sự kiện bao gồm cả Draft
+                        totalRegistered = dto.totalRegistered,
+                        totalCheckedIn = dto.totalCheckedIn,
+                        totalPending = dto.totalPending,
+                        totalCancelled = dto.totalCancelled,
+                        attendanceRate = dto.attendanceRate,
+                        managedEvents = dto.managedEvents.map { it.toModel() }
                     )
+                )
+            } catch (e: Exception) {
+                _uiState.value = UiState.Error(
+                    AppError.NETWORK_SIMULATED_ERROR,
+                    e.message ?: "Lỗi kết nối máy chủ."
                 )
             }
         }

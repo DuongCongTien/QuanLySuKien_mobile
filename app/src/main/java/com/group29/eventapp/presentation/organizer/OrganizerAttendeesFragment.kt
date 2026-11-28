@@ -35,7 +35,7 @@ class OrganizerAttendeesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val eventId = arguments?.getString("eventId") ?: "evt_01"
+        val eventId = arguments?.getString("eventId") ?: "event_2"
 
         setupToolbar()
         setupRecyclerView()
@@ -53,7 +53,9 @@ class OrganizerAttendeesFragment : Fragment() {
 
     private fun setupToolbar() {
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
     }
 

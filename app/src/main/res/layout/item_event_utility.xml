@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.EventApp.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/spacing_4"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    app:cardCornerRadius="@dimen/card_corner_medium"
+    app:cardElevation="@dimen/elevation_none"
+    app:strokeColor="@color/border_stroke"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:id="@+id/layoutUtilityContainer"
@@ -14,7 +19,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_12">
+        android:paddingVertical="@dimen/spacing_16"
+        android:paddingHorizontal="@dimen/spacing_8">
 
         <ImageView
             android:id="@+id/ivUtilityIcon"
@@ -26,24 +32,26 @@
 
         <TextView
             android:id="@+id/tvUtilityTitle"
-            style="@style/TextAppearance.EventApp.Caption"
+            style="@style/TextAppearance.EventApp.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_8"
             android:gravity="center"
-            android:text="Nhiệm vụ"
             android:textColor="@color/on_surface"
-            android:textStyle="bold" />
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Nhiệm vụ" />
 
         <TextView
             android:id="@+id/tvUtilitySubtitle"
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_2"
             android:gravity="center"
-            android:text="6 thử thách"
             android:textColor="@color/on_surface_hint"
-            android:textSize="10sp" />
+            android:textSize="11sp"
+            tools:text="6 thử thách" />
 
     </LinearLayout>
 

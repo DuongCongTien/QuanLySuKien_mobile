@@ -38,6 +38,7 @@
             android:visibility="gone">
 
             <ImageView
+                android:id="@+id/ivLockedIcon"
                 android:layout_width="72dp"
                 android:layout_height="72dp"
                 android:contentDescription="Locked"
@@ -194,7 +195,7 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
-                                    android:text="Lỗi tải tệp đính kèm mã hóa (Mô phỏng)"
+                                    android:text="Không thể tải tệp đính kèm mã hóa"
                                     android:textAppearance="?attr/textAppearanceBodySmall"
                                     android:textColor="@color/color_on_error_container" />
 

@@ -1,0 +1,487 @@
+package com.group29.eventapp.data.remote
+
+import com.google.gson.annotations.SerializedName
+
+data class ApiErrorDto(
+    val code: String? = null,
+    val message: String? = null
+)
+
+data class PagedResponseDto<T>(
+    val items: List<T> = emptyList(),
+    val page: Int = 0,
+    val size: Int = 20,
+    val totalElements: Long = 0,
+    val totalPages: Int = 0,
+    val last: Boolean = true
+)
+
+// ==================== AUTH ====================
+
+data class LoginRequestDto(val email: String, val password: String)
+data class RegisterRequestDto(val fullName: String, val email: String, val password: String, val role: String = "ATTENDEE")
+data class RefreshTokenRequestDto(val refreshToken: String)
+data class ForgotPasswordRequestDto(val email: String)
+
+data class AuthUserDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val email: String,
+    val fullName: String,
+    val role: String,
+    val avatarUrl: String? = null,
+    val company: String? = null,
+    val jobTitle: String? = null
+)
+
+data class AuthResponseDto(
+    val accessToken: String,
+    val refreshToken: String,
+    val tokenType: String = "Bearer",
+    val expiresInSeconds: Long = 900,
+    val user: AuthUserDto
+)
+
+data class ForgotPasswordResponseDto(
+    val message: String,
+    val devResetToken: String? = null
+)
+
+data class ProfileDto(
+    val id: String,
+    val email: String,
+    val fullName: String,
+    val role: String,
+    val avatarUrl: String? = null,
+    val company: String? = null,
+    val jobTitle: String? = null,
+    val bio: String? = null,
+    val interests: List<String> = emptyList(),
+    val goals: List<String> = emptyList(),
+    val skills: List<String> = emptyList(),
+    val isProfileSearchable: Boolean = true,
+    val showEmailToConnections: Boolean = false,
+    val allowSmartMatch: Boolean = true
+)
+
+data class UpdateProfileRequestDto(
+    val fullName: String,
+    val company: String? = null,
+    val jobTitle: String? = null,
+    val bio: String? = null,
+    val avatarUrl: String? = null
+)
+
+data class UpdateInterestsRequestDto(
+    val interests: List<String> = emptyList(),
+    val goals: List<String> = emptyList(),
+    val skills: List<String> = emptyList()
+)
+
+data class UpdatePrivacyRequestDto(
+    val isProfileSearchable: Boolean = true,
+    val showEmailToConnections: Boolean = false,
+    val allowSmartMatch: Boolean = true
+)
+
+data class OrganizerDashboardDto(
+    val totalRegistered: Int = 0,
+    val totalCheckedIn: Int = 0,
+    val totalPending: Int = 0,
+    val totalCancelled: Int = 0,
+    val remainingCapacity: Int = 0,
+    val totalRevenue: Double = 0.0,
+    val attendanceRate: Float = 0f,
+    val managedEvents: List<EventSummaryDto> = emptyList()
+)
+
+data class LeaderboardEntryDto(
+    val rank: Int,
+    val userId: String,
+    val name: String,
+    val subtitle: String,
+    val totalPoints: Int
+)
+
+// ==================== EVENTS & REGISTRATIONS ====================
+
+data class EventSessionDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val title: String,
+    val speaker: String,
+    val room: String,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val isMandatory: Boolean = false
+)
+
+data class EventSummaryDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val title: String,
+    val description: String = "",
+    val category: String,
+    val coverUrl: String? = null,
+    val location: String,
+    val isOnline: Boolean = false,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val capacity: Int,
+    val registeredCount: Int = 0,
+    val ticketPrice: Double = 0.0,
+    val status: String,
+    val organizerId: String = "",
+    val organizerName: String,
+    val isFeatured: Boolean = false,
+    val requirements: String = ""
+)
+
+data class EventDetailDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val title: String,
+    val description: String = "",
+    val category: String,
+    val coverUrl: String? = null,
+    val location: String,
+    val isOnline: Boolean = false,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val capacity: Int,
+    val registeredCount: Int = 0,
+    val status: String,
+    val organizerName: String,
+    val speakerNames: List<String> = emptyList(),
+    val requirements: String = "",
+    val isFeatured: Boolean = false,
+    val sessions: List<EventSessionDto> = emptyList()
+)
+
+data class CreateEventRequestDto(
+    val title: String,
+    val description: String? = null,
+    val category: String,
+    val location: String,
+    val isOnline: Boolean = false,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val capacity: Int,
+    val status: String = "DRAFT",
+    val isFeatured: Boolean = false,
+    val requirements: String? = null
+)
+
+data class RegisterEventRequestDto(val eventId: String)
+
+data class RegistrationDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val userId: String,
+    val userName: String,
+    val userEmail: String,
+    val status: String,
+    val checkInStatus: String,
+    val ticketCode: String,
+    val qrToken: String = "",
+    val registeredAtMillis: Long,
+    val checkInAtMillis: Long? = null
+)
+
+data class MyEventItemDto(
+    val registration: RegistrationDto,
+    val event: EventSummaryDto
+)
+
+data class MyEventsResponseDto(
+    val upcoming: List<MyEventItemDto> = emptyList(),
+    val attended: List<MyEventItemDto> = emptyList(),
+    val cancelled: List<MyEventItemDto> = emptyList()
+)
+
+data class ScanQrRequestDto(val qrToken: String, val eventId: String? = null)
+
+data class ScanQrResponseDto(
+    val scanResult: String,
+    val detailCode: String,
+    val message: String,
+    val attendeeName: String? = null,
+    val attendeeEmail: String? = null,
+    val ticketCode: String? = null,
+    val checkedInAtMillis: Long? = null
+)
+
+// ==================== QUEST & SECRET MISSION ====================
+
+data class QuestDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val title: String,
+    val description: String,
+    val points: Int,
+    val maxAttempts: Int,
+    val verificationMethod: String,
+    val status: String,
+    val completionStatus: String
+)
+
+data class CreateQuestRequestDto(
+    val title: String,
+    val description: String,
+    val points: Int,
+    val maxAttempts: Int = 1,
+    val verificationMethod: String,
+    val status: String = "ACTIVE"
+)
+
+data class SecretMissionDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val title: String,
+    val description: String,
+    val hints: List<String> = emptyList(),
+    val unlockedHintsCount: Int = 0,
+    val totalHintsCount: Int = 0,
+    val targetAction: String,
+    val difficulty: String = "MEDIUM",
+    val rewardPoints: Int,
+    val badgeName: String,
+    val assignmentStatus: String,
+    val expiresAtMillis: Long,
+    val evidenceSubmitted: String? = null,
+    val rejectionReason: String? = null,
+    val isClaimed: Boolean = false
+)
+
+data class SubmitMissionEvidenceRequestDto(
+    val evidenceText: String,
+    val evidenceFileUrl: String? = null
+)
+
+data class ReviewMissionRequestDto(
+    val approved: Boolean,
+    val rejectionReason: String? = null,
+    val userId: String? = null
+)
+
+data class OrganizerMissionSubmissionDto(
+    val submissionId: String,
+    val missionId: String,
+    val missionLegacyCode: String? = null,
+    val eventId: String,
+    val userId: String,
+    val userName: String,
+    val userEmail: String,
+    val missionTitle: String,
+    val targetAction: String,
+    val rewardPoints: Int,
+    val badgeName: String,
+    val assignmentStatus: String,
+    val evidenceSubmitted: String? = null,
+    val rejectionReason: String? = null,
+    val isClaimed: Boolean = false
+)
+
+// ==================== NETWORKING & ASSISTANT ====================
+
+data class MatchedUserDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val name: String,
+    val email: String? = null,
+    val title: String = "",
+    val company: String = "",
+    val bio: String = "",
+    val interests: List<String> = emptyList(),
+    val goals: List<String> = emptyList(),
+    val skills: List<String> = emptyList(),
+    val eventId: String
+)
+
+data class NetworkingMatchDto(
+    val user: MatchedUserDto,
+    val matchScore: Int,
+    val matchReason: String,
+    val connectionStatus: String,
+    val invitationId: String? = null,
+    val direction: String = "NONE"
+)
+
+data class SendConnectionInvitationRequestDto(val eventId: String, val targetUserId: String)
+data class RespondConnectionInvitationRequestDto(val accepted: Boolean, val eventId: String? = null)
+
+data class ChatMessageDto(
+    val id: String,
+    val eventId: String? = null,
+    val sender: String,
+    val message: String,
+    val timestampMillis: Long,
+    val isFromAi: Boolean,
+    val sourceReference: String? = null
+)
+
+data class AskAssistantRequestDto(val question: String, val eventId: String? = null)
+
+// ==================== JOURNEY & TIME CAPSULE ====================
+
+data class JourneyStepDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val journeyId: String,
+    val eventId: String,
+    val title: String,
+    val location: String,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val durationMinutes: Int,
+    val isMandatory: Boolean,
+    val progress: String,
+    val fitScore: Int,
+    val recommendationReason: String = "",
+    val requiresCheckIn: Boolean = true,
+    val isCheckedIn: Boolean = false,
+    val prerequisiteStepId: String? = null,
+    val skipReason: String? = null
+)
+
+data class UserJourneyDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val userId: String,
+    val eventId: String,
+    val goal: String,
+    val topics: List<String> = emptyList(),
+    val availableTime: String,
+    val priority: String,
+    val status: String,
+    val steps: List<JourneyStepDto> = emptyList(),
+    val progressPercent: Int = 0
+)
+
+data class SetupJourneyRequestDto(
+    val goal: String,
+    val topics: List<String>,
+    val availableTime: String,
+    val priority: String
+)
+
+data class SkipStepRequestDto(val reason: String)
+data class ScheduleChangeRequestDto(val changeSummary: String = "Ban tổ chức điều chỉnh lịch trình")
+
+data class TimeCapsuleDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val creatorId: String,
+    val creatorName: String,
+    val recipientName: String,
+    val title: String,
+    val message: String,
+    val type: String,
+    val status: String,
+    val createdAtMillis: Long,
+    val unlockAtMillis: Long,
+    val openedAtMillis: Long? = null,
+    val isPublic: Boolean = false,
+    val isLocked: Boolean = true
+)
+
+data class CreateTimeCapsuleRequestDto(
+    val eventId: String,
+    val type: String,
+    val title: String,
+    val message: String,
+    val recipientName: String? = null,
+    val unlockAtMillis: Long,
+    val isPublic: Boolean = false
+)
+
+// ==================== WAITLIST, NOTIFICATIONS, MAP, MEMORY ====================
+
+data class WaitlistEntryDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val userId: String,
+    val userName: String,
+    val userEmail: String,
+    val queuePosition: Int,
+    val joinedAtMillis: Long,
+    val status: String
+)
+
+data class SeatOfferDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val waitlistEntryId: String,
+    val eventId: String,
+    val eventTitle: String,
+    val userId: String,
+    val createdAtMillis: Long,
+    val expiresAtMillis: Long,
+    val status: String
+)
+
+data class WaitlistStatusResponseDto(
+    val entry: WaitlistEntryDto? = null,
+    val activeOffer: SeatOfferDto? = null
+)
+
+data class JoinWaitlistRequestDto(val eventId: String)
+data class RespondOfferRequestDto(val accepted: Boolean)
+
+data class RespondOfferResponseDto(
+    val accepted: Boolean,
+    val message: String,
+    val registration: RegistrationDto? = null
+)
+
+data class OrganizerWaitlistResponseDto(
+    val confirmedCount: Int = 0,
+    val heldCount: Int = 0,
+    val waitingCount: Int = 0,
+    val entries: List<WaitlistEntryDto> = emptyList()
+)
+
+data class NotificationDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val title: String,
+    val summary: String,
+    val type: String,
+    val timestampMillis: Long,
+    val isRead: Boolean,
+    val targetId: String? = null
+)
+
+data class MapMarkerDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val title: String,
+    val markerType: String,
+    val category: String,
+    val xPercent: Float,
+    val yPercent: Float,
+    val currentActivity: String
+)
+
+data class EventMemoryDto(
+    val id: String,
+    val legacyCode: String? = null,
+    val eventId: String,
+    val eventTitle: String,
+    val checkInTimeMillis: Long,
+    val completedQuestsCount: Int,
+    val earnedPoints: Int,
+    val badgeName: String,
+    val certificateTitle: String,
+    val connectedUsers: List<String> = emptyList(),
+    val isPublic: Boolean = true
+)
+
+data class UpdateMemoryVisibilityRequestDto(val isPublic: Boolean)
