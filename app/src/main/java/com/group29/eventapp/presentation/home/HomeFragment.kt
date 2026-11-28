@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
@@ -49,13 +50,16 @@ class HomeFragment : Fragment() {
 
     private fun setupUI() {
         // Tên người dùng và nút thông báo
-        binding.tvGreeting.text = "Xin chào, ${SessionManager.currentUserName.value} 👋"
+        val userName = SessionManager.currentUserName.value.ifBlank { "bạn" }
+        binding.tvGreeting.text = "Xin chào, $userName 👋"
 
+        MotionHelper.applyPressFeedback(binding.btnNotification)
         binding.btnNotification.setOnClickListener {
             findNavController().navigate(R.id.notificationFragment)
         }
 
         // Bấm vào search bar mở màn Tìm kiếm & Bộ lọc
+        MotionHelper.applyPressFeedback(binding.cardSearchTrigger)
         binding.cardSearchTrigger.setOnClickListener {
             findNavController().navigate(R.id.searchFilterFragment)
         }
@@ -112,6 +116,7 @@ class HomeFragment : Fragment() {
                         is UiState.Loading -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                         }
                         is UiState.Success -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
@@ -120,6 +125,11 @@ class HomeFragment : Fragment() {
                             featuredAdapter.submitList(state.data.featuredEvents)
                             recommendedAdapter.submitList(state.data.recommendedEvents)
                             upcomingAdapter.submitList(state.data.upcomingEvents)
+
+                            // Xuất hiện nhẹ nhàng theo thứ tự
+                            MotionHelper.fadeInStaggered(
+                                listOf(binding.viewPagerFeatured, binding.rvRecommendedEvents, binding.rvUpcomingEvents)
+                            )
                         }
                         is UiState.Empty -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE

@@ -50,7 +50,9 @@ class CapsuleVaultFragment : Fragment() {
 
     private fun setupToolbar() {
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
     }
 

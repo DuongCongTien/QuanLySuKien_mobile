@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_12"
-            android:text="// MOCK: Camera quét mã QR giả lập"
+            android:text="Chạm khung quét hoặc chọn kịch bản để xác thực vé qua Server"
             android:textColor="#B0BEC5"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -92,7 +92,7 @@
                 style="@style/TextAppearance.EventApp.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="MÔ PHỎNG CÁC KỊCH BẢN QUÉT CHECK-IN:"
+                android:text="KIỂM TRA SOÁT VÉ QUA MÁY CHỦ:"
                 android:textColor="@color/primary"
                 android:textStyle="bold" />
 

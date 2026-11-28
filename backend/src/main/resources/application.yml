@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: smart-event-hub-backend
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        use_nationalized_character_data: true
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    encoding: UTF-8
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 15MB
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  timezone: Asia/Ho_Chi_Minh
+  storage:
+    local-dir: ${STORAGE_LOCAL_DIR:./uploads}
+  waitlist:
+    offer-ttl-minutes: 15
+  rate-limit:
+    login-max-per-minute: 10
+    forgot-password-max-per-minute: 5
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

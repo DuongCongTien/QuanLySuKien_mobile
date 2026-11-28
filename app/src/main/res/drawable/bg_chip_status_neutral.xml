@@ -3,6 +3,6 @@
     android:shape="rectangle">
     <corners android:radius="16dp" />
     <solid android:color="@color/status_neutral_bg" />
-    <stroke android:width="1dp" android:color="@color/status_locked" />
+    <stroke android:width="1dp" android:color="@color/border_stroke" />
     <padding android:left="8dp" android:top="4dp" android:right="8dp" android:bottom="4dp" />
 </shape>

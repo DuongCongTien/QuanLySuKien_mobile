@@ -13,7 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
+import com.group29.eventapp.common.ButtonLoadingHelper
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.MissionAssignmentStatus
 import com.group29.eventapp.data.model.SecretMissionModel
@@ -40,7 +42,9 @@ class SecretMissionDetailFragment : Fragment() {
         val eventId = arguments?.getString("eventId") ?: "event_2"
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         setupActions()
@@ -51,19 +55,21 @@ class SecretMissionDetailFragment : Fragment() {
 
     private fun setupActions() {
         binding.btnUnlockHint.setOnClickListener {
+            ButtonLoadingHelper.showLoading(binding.btnUnlockHint, "Đang mở gợi ý...")
             viewModel.unlockHint { success, msg ->
+                ButtonLoadingHelper.hideLoading(binding.btnUnlockHint)
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             }
         }
 
         binding.btnMockScanQr.setOnClickListener {
             binding.etEvidence.setText("QR_CODE_AI_HIDDEN_BOOTH_NPU_999")
-            Toast.makeText(requireContext(), "Mô phỏng: Quét thành công mã QR ẩn!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Đã điền mã QR ẩn vào bằng chứng.", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnMockUploadPhoto.setOnClickListener {
-            binding.etEvidence.setText("PHOTO_EVIDENCE_ATTACHED_01.JPG (Ảnh chụp tại khu vực trưng bày robot)")
-            Toast.makeText(requireContext(), "Mô phỏng: Đã tải lên ảnh chụp minh chứng!", Toast.LENGTH_SHORT).show()
+            binding.etEvidence.setText("PHOTO_EVIDENCE_ATTACHED_01.JPG (Ảnh chụp tại khu vực trưng bày)")
+            Toast.makeText(requireContext(), "Đã đính kèm ảnh chụp bằng chứng.", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnSubmitEvidence.setOnClickListener {
@@ -73,14 +79,21 @@ class SecretMissionDetailFragment : Fragment() {
                 return@setOnClickListener
             }
             binding.tilEvidence.error = null
+            ButtonLoadingHelper.showLoading(binding.btnSubmitEvidence, "Đang gửi minh chứng...")
             viewModel.submitEvidence(text) { success, msg ->
+                ButtonLoadingHelper.hideLoading(binding.btnSubmitEvidence)
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             }
         }
 
         binding.btnClaimReward.setOnClickListener {
+            ButtonLoadingHelper.showLoading(binding.btnClaimReward, "Đang nhận thưởng...")
             viewModel.claimReward { success, msg ->
+                ButtonLoadingHelper.hideLoading(binding.btnClaimReward)
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                if (success) {
+                    MotionHelper.popCelebration(binding.chipReward)
+                }
             }
         }
     }
@@ -100,6 +113,7 @@ class SecretMissionDetailFragment : Fragment() {
     private fun bindMission(mission: SecretMissionModel) {
         binding.tvMissionTitle.text = mission.title
         binding.chipReward.text = "+${mission.rewardPoints} EXP"
+        MotionHelper.startSoftGlowPulse(binding.chipReward)
         binding.tvMissionDesc.text = mission.description
         binding.tvBadgeReward.text = "Phần thưởng huy hiệu: ${mission.badgeName}"
 
@@ -128,7 +142,7 @@ class SecretMissionDetailFragment : Fragment() {
             "Gợi ý 3 (Vị trí chính xác): [Bị khóa]"
         }
 
-        binding.btnUnlockHint.isEnabled = unlockedCount < hints.size
+        binding.btnUnlockHint.isEnabled = unlockedCount < 3 && mission.assignmentStatus != MissionAssignmentStatus.Completed
 
         // Evidence submission state
         if (mission.assignmentStatus == MissionAssignmentStatus.PendingVerification) {

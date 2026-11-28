@@ -1,0 +1,68 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: smart-event-hub-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-SmartEventHub@2026!}"
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./backend/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mssql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: smart-event-hub-mssql-init
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-SmartEventHub@2026!}"
+      DB_USERNAME: "${DB_USERNAME:-sa}"
+      DB_PASSWORD: "${DB_PASSWORD:-${MSSQL_SA_PASSWORD:-SmartEventHub@2026!}}"
+    volumes:
+      - ./backend/db/init:/init:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        /opt/mssql-tools18/bin/sqlcmd -C -S mssql -U sa -P "$${MSSQL_SA_PASSWORD}" -f 65001 -i /init/01-create-database.sql &&
+        if [ -n "$${DB_USERNAME}" ] && [ "$${DB_USERNAME}" != "sa" ]; then
+          /opt/mssql-tools18/bin/sqlcmd -C -S mssql -U sa -P "$${MSSQL_SA_PASSWORD}" -Q "IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'$${DB_USERNAME}') BEGIN CREATE LOGIN [$${DB_USERNAME}] WITH PASSWORD = N'$${DB_PASSWORD}', CHECK_POLICY = OFF; ALTER SERVER ROLE [sysadmin] ADD MEMBER [$${DB_USERNAME}]; END";
+        fi
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smart-event-hub-backend
+    depends_on:
+      mssql-init:
+        condition: service_completed_successfully
+    environment:
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-dev}"
+      DB_HOST: mssql
+      DB_PORT: 1433
+      DB_NAME: "${DB_NAME:-SmartEventHub}"
+      DB_USERNAME: "${DB_USERNAME:-sa}"
+      DB_PASSWORD: "${DB_PASSWORD:-${MSSQL_SA_PASSWORD:-SmartEventHub@2026!}}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-SmartEventHub@2026!}"
+      JWT_SECRET: "${JWT_SECRET:-dev-only-jwt-secret-key-at-least-64-characters-long-for-hs512-signing-2026}"
+      QR_HMAC_SECRET: "${QR_HMAC_SECRET:-dev-only-qr-hmac-secret-key-at-least-32-characters-2026}"
+      STORAGE_LOCAL_DIR: /app/uploads
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    volumes:
+      - backend_uploads:/app/uploads
+
+volumes:
+  mssql_data:
+  backend_uploads:

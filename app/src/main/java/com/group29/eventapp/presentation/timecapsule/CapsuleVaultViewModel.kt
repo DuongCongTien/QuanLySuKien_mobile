@@ -3,9 +3,9 @@ package com.group29.eventapp.presentation.timecapsule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeTimeCapsuleRepository
 import com.group29.eventapp.data.model.TimeCapsuleModel
 import com.group29.eventapp.data.model.TimeCapsuleStatus
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.TimeCapsuleRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class CapsuleVaultViewModel(
-    private val capsuleRepo: TimeCapsuleRepository = FakeTimeCapsuleRepository
+    private val capsuleRepo: TimeCapsuleRepository = ServiceLocator.timeCapsuleRepository
 ) : ViewModel() {
 
     private val _capsulesState = MutableStateFlow<UiState<List<TimeCapsuleModel>>>(UiState.Loading)
@@ -22,7 +22,7 @@ class CapsuleVaultViewModel(
     private var allCapsules: List<TimeCapsuleModel> = emptyList()
     private var currentTabIndex: Int = 0
 
-    fun loadVault(userId: String = "user_demo_attendee") {
+    fun loadVault(userId: String = com.group29.eventapp.common.SessionManager.currentUserId.value) {
         viewModelScope.launch {
             _capsulesState.value = UiState.Loading
             capsuleRepo.getCapsules(userId).collect { list ->

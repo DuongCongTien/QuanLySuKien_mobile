@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.databinding.FragmentWaitlistJoinBinding
 import kotlinx.coroutines.launch
@@ -36,7 +37,9 @@ class WaitlistJoinFragment : Fragment() {
         val eventId = arguments?.getString("eventId") ?: "event_4"
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         setupActions()
@@ -46,6 +49,9 @@ class WaitlistJoinFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.applyPressFeedback(binding.btnViewOffer)
+        MotionHelper.applyPressFeedback(binding.btnLeaveWaitlist)
+
         binding.btnLeaveWaitlist.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Rời danh sách chờ?")
@@ -76,7 +82,7 @@ class WaitlistJoinFragment : Fragment() {
                         if (state is UiState.Success) {
                             val entry = state.data
                             binding.cardQueueStatus.visibility = View.VISIBLE
-                            binding.tvQueuePosition.text = "#${entry.queuePosition}"
+                            MotionHelper.animateCountUp(binding.tvQueuePosition, 1, entry.queuePosition, prefix = "#")
                             binding.tvJoinedTime.text = getString(R.string.waitlist_joined_time, DateTimeUtils.formatDateTime(entry.joinedAt))
                         } else {
                             binding.cardQueueStatus.visibility = View.GONE

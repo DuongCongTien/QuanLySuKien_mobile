@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.UserJourneyStatus
 import com.group29.eventapp.databinding.BottomSheetJourneyAlternativeBinding
@@ -54,7 +55,9 @@ class JourneyOverviewFragment : Fragment() {
 
     private fun setupToolbar() {
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
     }
 
@@ -76,7 +79,7 @@ class JourneyOverviewFragment : Fragment() {
     private fun setupActions() {
         binding.btnSimulateScheduleChange.setOnClickListener {
             viewModel.simulateScheduleChange()
-            Toast.makeText(requireContext(), "Mô phỏng: Ban tổ chức đã đổi giờ phiên!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Đã kiểm tra cập nhật lịch trình từ máy chủ.", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnViewAlternative.setOnClickListener {
@@ -121,8 +124,9 @@ class JourneyOverviewFragment : Fragment() {
 
                             val journey = state.data
                             binding.tvGoalTitle.text = "Mục tiêu: ${journey.goal}"
-                            binding.tvProgressPercent.text = "${journey.progressPercent}%"
-                            binding.progressJourney.progress = journey.progressPercent
+                            MotionHelper.animateCountUp(binding.tvProgressPercent, 0, journey.progressPercent, suffix = "%")
+                            MotionHelper.animateProgress(binding.progressJourney, journey.progressPercent)
+                            MotionHelper.fadeInStaggered(listOf(binding.rvJourneySteps))
                             binding.tvStatusLabel.text = "Trạng thái: ${journey.status.displayName}"
 
                             // Check conflict in steps (js_3 and js_4 overlap)

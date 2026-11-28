@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.databinding.FragmentSearchFilterBinding
@@ -56,6 +57,7 @@ class SearchFilterFragment : Fragment() {
         }
 
         // Mở BottomSheet lọc
+        MotionHelper.applyPressFeedback(binding.btnOpenFilter)
         binding.btnOpenFilter.setOnClickListener {
             val bottomSheet = FilterBottomSheetFragment(
                 currentCategory = viewModel.currentCategory,
@@ -115,12 +117,14 @@ class SearchFilterFragment : Fragment() {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                             binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                         }
                         is UiState.Success -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
                             binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
                             adapter.submitList(state.data)
+                            MotionHelper.fadeInStaggered(listOf(binding.rvSearchResults))
                         }
                         is UiState.Empty -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE

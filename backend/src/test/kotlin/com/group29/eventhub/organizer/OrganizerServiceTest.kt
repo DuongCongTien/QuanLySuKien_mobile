@@ -1,0 +1,95 @@
+package com.group29.eventhub.organizer
+
+import com.group29.eventhub.common.exception.BusinessException
+import com.group29.eventhub.common.exception.ErrorCode
+import com.group29.eventhub.event.entity.CategoryEntity
+import com.group29.eventhub.event.entity.EventEntity
+import com.group29.eventhub.event.repository.CategoryRepository
+import com.group29.eventhub.event.repository.EventRepository
+import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.organizer.service.OrganizerService
+import com.group29.eventhub.registration.entity.RegistrationEntity
+import com.group29.eventhub.registration.repository.CheckInRepository
+import com.group29.eventhub.registration.repository.RegistrationRepository
+import com.group29.eventhub.registration.service.RegistrationService
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.mockito.kotlin.*
+import java.math.BigDecimal
+import java.time.Instant
+import java.util.UUID
+
+class OrganizerServiceTest {
+
+    private val eventRepository: EventRepository = mock()
+    private val categoryRepository: CategoryRepository = mock()
+    private val registrationRepository: RegistrationRepository = mock()
+    private val checkInRepository: CheckInRepository = mock()
+    private val eventService: EventService = mock()
+    private val registrationService: RegistrationService = mock()
+
+    private lateinit var organizerService: OrganizerService
+
+    @BeforeEach
+    fun setup() {
+        organizerService = OrganizerService(
+            eventRepository, categoryRepository, registrationRepository,
+            checkInRepository, eventService, registrationService
+        )
+    }
+
+    @Test
+    fun `getDashboard calculates KPIs accurately`() {
+        val orgId = UUID.randomUUID()
+        val catId = UUID.randomUUID()
+        val evId = UUID.randomUUID()
+        val event = EventEntity(
+            id = evId, categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Workshop", location = "ĐN",
+            startTime = Instant.now(), endTime = Instant.now().plusSeconds(3600),
+            capacity = 50, registeredCount = 20, ticketPrice = BigDecimal("100000.00"), status = "PUBLISHED"
+        )
+
+        whenever(eventRepository.findAllByOrganizerIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(orgId)).thenReturn(listOf(event))
+        whenever(categoryRepository.findAll()).thenReturn(listOf(CategoryEntity(catId, "tech", "Công nghệ")))
+        whenever(checkInRepository.countByEventId(evId)).thenReturn(10L)
+        whenever(registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(evId)).thenReturn(
+            listOf(RegistrationEntity(eventId = evId, userId = UUID.randomUUID(), status = "CANCELLED", ticketCode = "C1", qrToken = "q1"))
+        )
+        whenever(eventService.toSummary(any(), any())).thenReturn(
+            com.group29.eventhub.event.dto.EventSummaryDto(
+                evId, null, "Workshop", "", "Công nghệ", null, "ĐN", false,
+                0L, 1000L, 50, 20, BigDecimal("100000.00"), "PUBLISHED", orgId, "DSA", false, ""
+            )
+        )
+
+        val kpi = organizerService.getDashboard(orgId)
+        assertEquals(20, kpi.totalRegistered)
+        assertEquals(10, kpi.totalCheckedIn)
+        assertEquals(10, kpi.totalPending)
+        assertEquals(1, kpi.totalCancelled)
+        assertEquals(30, kpi.remainingCapacity)
+        assertEquals(0, BigDecimal("2000000.00").compareTo(kpi.totalRevenue))
+        assertEquals(50.0f, kpi.attendanceRate)
+    }
+
+    @Test
+    fun `getEventAttendees rejects non-owner organizer`() {
+        val ownerId = UUID.randomUUID()
+        val strangerOrgId = UUID.randomUUID()
+        val evId = UUID.randomUUID()
+        val event = EventEntity(
+            id = evId, categoryId = UUID.randomUUID(), organizerId = ownerId,
+            organizerDisplayName = "DSA", title = "Workshop", location = "ĐN",
+            startTime = Instant.now(), endTime = Instant.now().plusSeconds(3600),
+            capacity = 50, status = "PUBLISHED"
+        )
+        whenever(eventService.resolveEventEntity(evId.toString())).thenReturn(event)
+
+        val ex = assertThrows(BusinessException::class.java) {
+            organizerService.getEventAttendees(strangerOrgId, evId.toString(), null, null)
+        }
+        assertEquals(ErrorCode.PERMISSION_DENIED, ex.errorCode)
+    }
+}

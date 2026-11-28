@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Xin chào, Nguyễn Văn A 👋"
+            android:text="Xin chào 👋"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/btnNotification"
             app:layout_constraintStart_toStartOf="parent"

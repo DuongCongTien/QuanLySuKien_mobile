@@ -34,7 +34,9 @@ class JourneySetupFragment : Fragment() {
         val eventId = arguments?.getString("eventId") ?: "event_2"
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         binding.btnCreateJourney.setOnClickListener {
@@ -52,7 +54,7 @@ class JourneySetupFragment : Fragment() {
             val timeWindow = binding.etTimeWindow.text.toString().trim()
             val priority = binding.etPriority.text.toString().trim()
 
-            viewModel.createJourney(eventId, "user_demo_attendee", goal, topics, timeWindow, priority) {
+            viewModel.createJourney(eventId, com.group29.eventapp.common.SessionManager.currentUserId.value, goal, topics, timeWindow, priority) {
                 // Sang Màn 22: Tổng quan hành trình
                 val bundle = Bundle().apply { putString("eventId", eventId) }
                 findNavController().navigate(R.id.journeyOverviewFragment, bundle)

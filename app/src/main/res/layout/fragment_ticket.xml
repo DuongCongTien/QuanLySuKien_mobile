@@ -36,6 +36,7 @@
 
             <!-- Electronic Ticket Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTicket"
                 style="@style/Widget.EventApp.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +126,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/spacing_2"
-                                android:text="Nguyễn Văn A" />
+                                android:text="" />
 
                         </LinearLayout>
 
@@ -186,7 +187,7 @@
                             android:layout_marginTop="@dimen/spacing_12"
                             android:fontFamily="monospace"
                             android:letterSpacing="0.1"
-                            android:text="SEH-2026-AI888"
+                            android:text=""
                             android:textColor="@color/primary"
                             android:textStyle="bold" />
 

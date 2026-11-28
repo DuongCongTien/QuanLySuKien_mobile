@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayoutMediator
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.databinding.FragmentMyEventsBinding
 import com.group29.eventapp.databinding.FragmentMyEventsPageBinding
@@ -77,6 +78,7 @@ class MyEventsFragment : Fragment() {
                         is UiState.Loading -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                         }
                         is UiState.Success -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
@@ -87,6 +89,7 @@ class MyEventsFragment : Fragment() {
                                 attended = state.data.attended,
                                 cancelled = state.data.cancelled
                             )
+                            MotionHelper.fadeInStaggered(listOf(binding.viewPagerMyEvents))
                         }
                         is UiState.Empty -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE

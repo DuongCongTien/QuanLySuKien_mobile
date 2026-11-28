@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:SmartEventHub};encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:${MSSQL_SA_PASSWORD:SmartEventHub@2026!}}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  jpa:
+    show-sql: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-key-at-least-64-characters-long-for-hs512-signing-2026}
+    access-expiration-minutes: 15
+    refresh-expiration-days: 7
+  qr:
+    hmac-secret: ${QR_HMAC_SECRET:dev-only-qr-hmac-secret-key-at-least-32-characters-2026}

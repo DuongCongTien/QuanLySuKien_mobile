@@ -42,7 +42,9 @@ class JourneyStepDetailFragment : Fragment() {
         val eventId = arguments?.getString("eventId") ?: "event_2"
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
         setupActions()

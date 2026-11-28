@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,8 +56,6 @@ class SearchFilterViewModel : ViewModel() {
     fun performSearch() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            // // MOCK: Độ trễ tìm kiếm & lọc
-            delay(600)
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -67,7 +65,7 @@ class SearchFilterViewModel : ViewModel() {
                 return@launch
             }
 
-            FakeEventRepository.searchEvents(
+            ServiceLocator.eventRepository.searchEvents(
                 query = currentQuery,
                 category = currentCategory,
                 status = currentStatus,

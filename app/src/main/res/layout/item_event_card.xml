@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.EventApp.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_12">
+    android:layout_marginBottom="@dimen/spacing_12"
+    app:cardCornerRadius="@dimen/card_corner_medium"
+    app:cardElevation="@dimen/elevation_low"
+    app:strokeColor="@color/border_stroke"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -17,11 +22,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_chip_status_neutral"
-            android:text="Công nghệ"
+            android:paddingHorizontal="@dimen/spacing_10"
+            android:paddingVertical="@dimen/spacing_4"
             android:textAppearance="@style/TextAppearance.EventApp.Caption"
             android:textColor="@color/on_surface_variant"
+            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Công nghệ" />
 
         <TextView
             android:id="@+id/tvCardStatus"
@@ -29,26 +37,28 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_8"
             android:background="@drawable/bg_chip_status_success"
-            android:text="Sắp diễn ra"
+            android:paddingHorizontal="@dimen/spacing_10"
+            android:paddingVertical="@dimen/spacing_4"
             android:textAppearance="@style/TextAppearance.EventApp.Caption"
             android:textColor="@color/status_success"
             android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@+id/tvCardCategory"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Sắp diễn ra" />
 
         <!-- Event Title -->
         <TextView
             android:id="@+id/tvCardTitle"
-            style="@style/TextAppearance.EventApp.Title"
+            style="@style/TextAppearance.EventApp.TitleLarge"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
+            android:layout_marginTop="@dimen/spacing_10"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Tên sự kiện mẫu đầy đủ"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardCategory" />
+            app:layout_constraintTop_toBottomOf="@+id/tvCardCategory"
+            tools:text="Tech Summit Danang 2026: Kỷ nguyên AI &amp; Cloud" />
 
         <!-- Event Description snippet -->
         <TextView
@@ -56,13 +66,24 @@
             style="@style/TextAppearance.EventApp.Body"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginTop="@dimen/spacing_6"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Mô tả sự kiện ngắn gọn giúp người dùng nắm bắt thông tin quan trọng..."
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardTitle" />
+            app:layout_constraintTop_toBottomOf="@+id/tvCardTitle"
+            tools:text="Diễn đàn công nghệ quy mô hàng đầu miền Trung với hơn 30 diễn giả..." />
+
+        <!-- Divider Line -->
+        <View
+            android:id="@+id/viewDivider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:background="@color/divider"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvCardDesc" />
 
         <!-- Time & Location -->
         <TextView
@@ -70,32 +91,32 @@
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
+            android:layout_marginTop="@dimen/spacing_10"
             android:drawableStart="@drawable/ic_clock"
-            android:drawablePadding="@dimen/spacing_6"
-            android:drawableTint="@color/on_surface_hint"
+            android:drawablePadding="@dimen/spacing_8"
+            android:drawableTint="@color/primary"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="20/11/2026 08:30 - 17:00"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardDesc" />
+            app:layout_constraintTop_toBottomOf="@+id/viewDivider"
+            tools:text="20/11/2026 08:30 - 17:00" />
 
         <TextView
             android:id="@+id/tvCardLocation"
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginTop="@dimen/spacing_6"
             android:drawableStart="@drawable/ic_location"
-            android:drawablePadding="@dimen/spacing_6"
+            android:drawablePadding="@dimen/spacing_8"
             android:drawableTint="@color/on_surface_hint"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Trung tâm Hội nghị Ariyana, Đà Nẵng"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardTime" />
+            app:layout_constraintTop_toBottomOf="@+id/tvCardTime"
+            tools:text="Trung tâm Hội nghị Ariyana, Đà Nẵng" />
 
         <!-- Capacity / Spots left indicator -->
         <TextView
@@ -103,12 +124,15 @@
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:text="Còn 58 chỗ trống / 150"
+            android:layout_marginTop="@dimen/spacing_10"
+            android:background="@drawable/bg_chip_status_neutral"
+            android:paddingHorizontal="@dimen/spacing_10"
+            android:paddingVertical="@dimen/spacing_4"
             android:textColor="@color/primary"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardLocation" />
+            app:layout_constraintTop_toBottomOf="@+id/tvCardLocation"
+            tools:text="Còn 58 chỗ trống / 150" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

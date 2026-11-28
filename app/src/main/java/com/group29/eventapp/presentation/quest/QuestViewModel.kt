@@ -3,9 +3,10 @@ package com.group29.eventapp.presentation.quest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeQuestRepository
 import com.group29.eventapp.data.model.QuestCompletionStatus
 import com.group29.eventapp.data.model.QuestModel
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.QuestRepository
 import com.group29.eventapp.presentation.quest.adapter.LeaderboardUser
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class QuestViewModel(
-    private val questRepo: QuestRepository = FakeQuestRepository
+    private val questRepo: QuestRepository = ServiceLocator.questRepository
 ) : ViewModel() {
 
     private val _questsState = MutableStateFlow<UiState<List<QuestModel>>>(UiState.Loading)
@@ -25,6 +26,7 @@ class QuestViewModel(
 
     private var allQuests: List<QuestModel> = emptyList()
     private var currentFilterIndex = 0
+    private var currentEventId: String = "event_2"
 
     val totalPoints: Int
         get() = allQuests.filter { it.completionStatus == QuestCompletionStatus.Completed }.sumOf { it.points }
@@ -35,23 +37,49 @@ class QuestViewModel(
     val totalCount: Int
         get() = allQuests.size
 
-    fun loadQuests(eventId: String = "evt_01") {
+    fun loadQuests(eventId: String = "event_2") {
+        currentEventId = eventId
         viewModelScope.launch {
             _questsState.value = UiState.Loading
-            questRepo.getQuests(eventId).collect { list ->
-                allQuests = list
-                applyFilter()
+            try {
+                questRepo.getQuests(eventId).collect { list ->
+                    allQuests = list
+                    applyFilter()
+                }
+            } catch (e: Exception) {
+                _questsState.value = UiState.Error(
+                    com.group29.eventapp.common.AppError.NETWORK_SIMULATED_ERROR,
+                    e.message ?: "Lỗi tải danh sách nhiệm vụ"
+                )
             }
         }
 
-        // Dữ liệu bảng xếp hạng mẫu
-        _leaderboardUsers.value = listOf(
-            LeaderboardUser(1, "Trần Hoàng Nam", "AI Researcher @ DaNang Tech", 420),
-            LeaderboardUser(2, "Lê Thị Bích", "Product Manager @ FPT", 360),
-            LeaderboardUser(3, "Nguyễn Văn An (Bạn)", "Mobile Developer @ Group 29", 250),
-            LeaderboardUser(4, "Đặng Quang Huy", "Data Scientist @ Viettel", 210),
-            LeaderboardUser(5, "Phạm Minh Trang", "UI/UX Designer", 180)
-        )
+        viewModelScope.launch {
+            runCatching {
+                val res = ApiClient.apiService.getLeaderboard(eventId)
+                if (res.isSuccessful && res.body() != null) {
+                    _leaderboardUsers.value = res.body()!!.map {
+                        LeaderboardUser(it.rank, it.name, it.subtitle, it.totalPoints)
+                    }
+                }
+            }
+        }
+    }
+
+    fun completeQuest(questId: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.apiService.completeQuest(questId)
+                if (res.isSuccessful) {
+                    loadQuests(currentEventId)
+                    onResult(true, "Hoàn thành nhiệm vụ và cộng EXP thành công!")
+                } else {
+                    onResult(false, ApiClient.extractErrorMessage(res, "Không thể hoàn thành nhiệm vụ."))
+                }
+            } catch (e: Exception) {
+                onResult(false, e.message ?: "Lỗi kết nối máy chủ.")
+            }
+        }
     }
 
     fun setFilterIndex(index: Int) {

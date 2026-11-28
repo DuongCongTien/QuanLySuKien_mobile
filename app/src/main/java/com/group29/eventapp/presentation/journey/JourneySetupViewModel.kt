@@ -2,7 +2,7 @@ package com.group29.eventapp.presentation.journey
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.group29.eventapp.data.mock.FakeJourneyRepository
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.JourneyRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class JourneySetupViewModel(
-    private val journeyRepo: JourneyRepository = FakeJourneyRepository
+    private val journeyRepo: JourneyRepository = ServiceLocator.journeyRepository
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(false)
@@ -18,7 +18,7 @@ class JourneySetupViewModel(
 
     fun createJourney(
         eventId: String = "event_2",
-        userId: String = "user_demo_attendee",
+        userId: String = com.group29.eventapp.common.SessionManager.currentUserId.value,
         goal: String,
         topics: List<String>,
         availableTime: String,

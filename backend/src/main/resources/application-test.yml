@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+app:
+  jwt:
+    secret: test-only-jwt-secret-key-at-least-64-characters-long-for-hs512-signing-2026
+    access-expiration-minutes: 15
+    refresh-expiration-days: 7
+  qr:
+    hmac-secret: test-only-qr-hmac-secret-key-at-least-32-characters-2026
+  rate-limit:
+    login-max-per-minute: 100
+    forgot-password-max-per-minute: 100

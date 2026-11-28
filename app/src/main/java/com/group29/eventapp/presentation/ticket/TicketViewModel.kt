@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeEventRepository
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.RegistrationModel
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,8 +28,6 @@ class TicketViewModel : ViewModel() {
     fun loadTicket(eventId: String?, ticketCode: String?) {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            // // MOCK: Độ trễ tải thông tin vé điện tử
-            delay(600)
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -42,7 +39,7 @@ class TicketViewModel : ViewModel() {
 
             try {
                 val userId = SessionManager.currentUserId.value
-                val registrations = FakeRegistrationRepository.getUserRegistrations(userId).first()
+                val registrations = ServiceLocator.registrationRepository.getUserRegistrations(userId).first()
 
                 val matchedReg = if (!ticketCode.isNullOrBlank()) {
                     registrations.find { it.ticketCode.equals(ticketCode, ignoreCase = true) }
@@ -57,7 +54,7 @@ class TicketViewModel : ViewModel() {
                     return@launch
                 }
 
-                val event = FakeEventRepository.getEventById(matchedReg.eventId)
+                val event = ServiceLocator.eventRepository.getEventById(matchedReg.eventId)
                 if (event == null) {
                     _uiState.value = UiState.Error(AppError.EVENT_CLOSED, "Sự kiện liên kết với vé không tồn tại.")
                     return@launch

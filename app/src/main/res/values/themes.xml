@@ -6,13 +6,13 @@
         <item name="colorPrimaryVariant">@color/primary_dark</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_light</item>
-        <item name="colorOnPrimaryContainer">@color/primary_dark</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
 
         <!-- Secondary Colors -->
         <item name="colorSecondary">@color/secondary</item>
         <item name="colorOnSecondary">@color/on_secondary</item>
         <item name="colorSecondaryContainer">@color/secondary_light</item>
-        <item name="colorOnSecondaryContainer">@color/secondary</item>
+        <item name="colorOnSecondaryContainer">@color/secondary_dark</item>
 
         <!-- Background & Surface -->
         <item name="android:colorBackground">@color/background</item>
@@ -20,6 +20,7 @@
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorOutline">@color/border_stroke</item>
 
         <!-- Status Bar & Navigation Bar -->
         <item name="android:statusBarColor">@color/surface</item>
@@ -34,11 +35,14 @@
         <item name="bottomNavigationStyle">@style/Widget.EventApp.BottomNavigationView</item>
     </style>
 
-    <!-- Material Button Style -->
+    <!-- Material Button Styles -->
     <style name="Widget.EventApp.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
         <item name="android:textAppearance">@style/TextAppearance.EventApp.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="elevation">@dimen/elevation_none</item>
     </style>
 
     <style name="Widget.EventApp.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
@@ -48,25 +52,42 @@
         <item name="strokeWidth">1.5dp</item>
         <item name="android:textColor">@color/primary</item>
         <item name="android:textAppearance">@style/TextAppearance.EventApp.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
     </style>
 
     <style name="Widget.EventApp.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
+        <item name="backgroundTint">@color/primary_light</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="iconTint">@color/primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.EventApp.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.EventApp.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="cornerRadius">@dimen/button_corner_radius</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="iconTint">@color/primary</item>
         <item name="android:textAppearance">@style/TextAppearance.EventApp.Button</item>
     </style>
 
     <!-- Text Input Layout Style -->
     <style name="Widget.EventApp.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">@dimen/card_corner_small</item>
-        <item name="boxCornerRadiusTopEnd">@dimen/card_corner_small</item>
-        <item name="boxCornerRadiusBottomStart">@dimen/card_corner_small</item>
-        <item name="boxCornerRadiusBottomEnd">@dimen/card_corner_small</item>
+        <item name="boxCornerRadiusTopStart">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/input_corner_radius</item>
         <item name="boxStrokeColor">@color/primary</item>
         <item name="hintTextColor">@color/primary</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
     </style>
 
-    <!-- CardView Style -->
+    <!-- CardView Style (Editorial / Bento Cards) -->
     <style name="Widget.EventApp.CardView" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">@dimen/card_corner_medium</item>
         <item name="cardElevation">@dimen/elevation_low</item>
@@ -74,13 +95,19 @@
         <item name="strokeWidth">0dp</item>
     </style>
 
-    <!-- Outlined CardView -->
     <style name="Widget.EventApp.CardView.Outlined" parent="Widget.Material3.CardView.Outlined">
         <item name="cardCornerRadius">@dimen/card_corner_medium</item>
         <item name="cardElevation">@dimen/elevation_none</item>
         <item name="strokeColor">@color/border_stroke</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardBackgroundColor">@color/surface_card</item>
+    </style>
+
+    <style name="Widget.EventApp.CardView.Hero" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">@dimen/hero_corner</item>
+        <item name="cardElevation">@dimen/elevation_medium</item>
+        <item name="cardBackgroundColor">@color/surface_card</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
     <!-- Bottom Navigation Style -->
@@ -90,13 +117,34 @@
         <item name="itemTextColor">@color/selector_nav_item</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.EventApp.NavIndicator</item>
         <item name="elevation">@dimen/elevation_medium</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemIconSize">@dimen/bottom_nav_icon_size</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.EventApp.BottomNav.Active</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.EventApp.BottomNav.Inactive</item>
+    </style>
+
+    <style name="TextAppearance.EventApp.BottomNav.Active" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.EventApp.BottomNav.Inactive" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
 
     <style name="Widget.EventApp.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/primary_light</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.EventApp.Pill</item>
     </style>
 
-    <!-- Typography Styles -->
+    <style name="ShapeAppearance.EventApp.Pill" parent="ShapeAppearance.Material3.Corner.Full">
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Typography Styles (Material 3 Hierarchy) -->
     <style name="TextAppearance.EventApp.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">@dimen/text_subhead</item>
         <item name="android:textStyle">bold</item>
@@ -120,6 +168,12 @@
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
+    <style name="TextAppearance.EventApp.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">@dimen/text_title_large</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
     <style name="TextAppearance.EventApp.Title" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">@dimen/text_title</item>
         <item name="android:textStyle">bold</item>
@@ -128,6 +182,12 @@
 
     <style name="TextAppearance.EventApp.Body" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="TextAppearance.EventApp.BodySecondary" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/text_body_secondary</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 

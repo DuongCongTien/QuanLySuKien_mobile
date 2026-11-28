@@ -5,18 +5,29 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.children
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.group29.eventapp.MainActivity
+import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
+import com.group29.eventapp.common.ButtonLoadingHelper
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UserRole
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.UpdateInterestsRequestDto
+import com.group29.eventapp.data.remote.UpdateProfileRequestDto
 import com.group29.eventapp.databinding.FragmentProfileBinding
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
+
+    private var currentCompany: String? = null
+    private var currentBio: String? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
@@ -28,7 +39,49 @@ class ProfileFragment : Fragment() {
 
         setupRoleView()
         setupSimulationSwitch()
+        setupReduceMotionSwitch()
         setupActions()
+        loadProfileFromBackend()
+    }
+
+    private fun loadProfileFromBackend() {
+        binding.etEmail.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                val res = ApiClient.apiService.getProfile()
+                if (res.isSuccessful && res.body() != null) {
+                    val p = res.body()!!
+                    currentCompany = p.company
+                    currentBio = p.bio
+                    binding.etFullName.setText(p.fullName)
+                    binding.etEmail.setText(p.email)
+                    binding.etTitle.setText(p.jobTitle ?: "")
+                    SessionManager.setAuthenticatedSession(p.id, p.fullName, p.email, p.role)
+                    setupRoleView()
+
+                    if (p.interests.isNotEmpty()) {
+                        val normalized = p.interests.map { it.lowercase() }
+                        binding.chipGroupInterests.children.filterIsInstance<Chip>().forEach { chip ->
+                            val chipLabel = chip.text.toString().lowercase()
+                            chip.isChecked = normalized.any { chipLabel.contains(it) || it.contains(chipLabel) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupReduceMotionSwitch() {
+        binding.switchReduceMotion.isChecked = SessionManager.reduceMotion.value
+        binding.switchReduceMotion.setOnCheckedChangeListener { _, isChecked ->
+            SessionManager.setReduceMotion(isChecked)
+            val msg = if (isChecked) {
+                "Đã bật: Giảm hiệu ứng chuyển động. Giao diện ưu tiên ổn định tối đa."
+            } else {
+                "Đã tắt: Bật lại đầy đủ hiệu ứng 3D & chuyển cảnh mượt mà."
+            }
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupRoleView() {
@@ -54,8 +107,60 @@ class ProfileFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.applyPressFeedback(binding.btnSaveProfile)
+        MotionHelper.applyPressFeedback(binding.btnLogout)
+
         binding.btnSaveProfile.setOnClickListener {
-            Toast.makeText(requireContext(), getString(R.string.profile_saved_success), Toast.LENGTH_SHORT).show()
+            val fullName = binding.etFullName.text?.toString()?.trim().orEmpty()
+            val jobTitle = binding.etTitle.text?.toString()?.trim()
+            if (fullName.isEmpty()) {
+                binding.tilFullName.error = getString(R.string.val_field_required)
+                return@setOnClickListener
+            }
+            binding.tilFullName.error = null
+            ButtonLoadingHelper.showLoading(binding.btnSaveProfile, "Đang lưu...")
+
+            val selectedInterests = binding.chipGroupInterests.children
+                .filterIsInstance<Chip>()
+                .filter { it.isChecked }
+                .map { it.text.toString() }
+                .toList()
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val profileRes = ApiClient.apiService.updateProfile(
+                        UpdateProfileRequestDto(
+                            fullName = fullName,
+                            company = currentCompany,
+                            jobTitle = jobTitle,
+                            bio = currentBio
+                        )
+                    )
+                    ApiClient.apiService.updateInterests(
+                        UpdateInterestsRequestDto(interests = selectedInterests)
+                    )
+                    ButtonLoadingHelper.hideLoading(binding.btnSaveProfile)
+                    if (profileRes.isSuccessful && profileRes.body() != null) {
+                        val updated = profileRes.body()!!
+                        SessionManager.setAuthenticatedSession(
+                            updated.id,
+                            updated.fullName,
+                            updated.email,
+                            updated.role
+                        )
+                        Toast.makeText(requireContext(), getString(R.string.profile_saved_success), Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            ApiClient.extractErrorMessage(profileRes, "Lưu hồ sơ thất bại"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    ButtonLoadingHelper.hideLoading(binding.btnSaveProfile)
+                    Toast.makeText(requireContext(), e.message ?: "Lỗi kết nối máy chủ", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         binding.btnLogout.setOnClickListener {

@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.databinding.ItemEventCardSmallBinding
@@ -33,6 +34,9 @@ class RecommendedEventAdapter(
             tvSmallCardTitle.text = event.title
             tvSmallCardTime.text = DateTimeUtils.formatDateTime(event.startTime)
             tvSmallCardStatus.text = event.status.displayName
+
+            // Phản hồi chạm tương tác
+            MotionHelper.applyPressFeedback(root)
 
             when (event.status) {
                 EventStatus.Ongoing -> {

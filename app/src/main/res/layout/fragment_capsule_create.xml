@@ -165,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:minHeight="48dp"
-                        android:text="Đính kèm ảnh / video kỷ niệm (Mô phỏng)"
+                        android:text="Đính kèm ảnh / video kỷ niệm"
                         app:icon="@drawable/ic_onboarding_1" />
 
                 </LinearLayout>
@@ -210,7 +210,7 @@
                             android:inputType="none"
                             android:focusable="false"
                             android:clickable="true"
-                            android:text="Sau 3 ngày (Mô phỏng)" />
+                            android:text="" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- AI Preview Disclosure -->

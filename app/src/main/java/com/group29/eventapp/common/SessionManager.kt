@@ -1,5 +1,6 @@
 package com.group29.eventapp.common
 
+import com.group29.eventapp.data.remote.TokenStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,13 +14,13 @@ object SessionManager {
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
-    private val _currentUserId = MutableStateFlow("user_demo_attendee")
+    private val _currentUserId = MutableStateFlow("")
     val currentUserId: StateFlow<String> = _currentUserId.asStateFlow()
 
-    private val _currentUserName = MutableStateFlow("Nguyễn Văn A")
+    private val _currentUserName = MutableStateFlow("")
     val currentUserName: StateFlow<String> = _currentUserName.asStateFlow()
 
-    private val _currentUserEmail = MutableStateFlow("attendee@group29.vn")
+    private val _currentUserEmail = MutableStateFlow("")
     val currentUserEmail: StateFlow<String> = _currentUserEmail.asStateFlow()
 
     private val _currentRole = MutableStateFlow(UserRole.ATTENDEE)
@@ -33,23 +34,41 @@ object SessionManager {
     private val _isProfileSearchable = MutableStateFlow(true)
     val isProfileSearchable: StateFlow<Boolean> = _isProfileSearchable.asStateFlow()
 
-    fun loginAsAttendee() {
-        _currentUserId.value = "user_demo_attendee"
-        _currentUserName.value = "Nguyễn Văn A (Người tham dự)"
-        _currentUserEmail.value = "attendee@group29.vn"
-        _currentRole.value = UserRole.ATTENDEE
+    // Tùy chọn giảm hiệu ứng chuyển động (Reduce Motion)
+    private val _reduceMotion = MutableStateFlow(false)
+    val reduceMotion: StateFlow<Boolean> = _reduceMotion.asStateFlow()
+
+    fun setReduceMotion(enabled: Boolean) {
+        _reduceMotion.value = enabled
+    }
+
+    fun setAuthenticatedSession(userId: String, name: String, email: String, role: String) {
+        _currentUserId.value = userId
+        _currentUserName.value = name
+        _currentUserEmail.value = email
+        _currentRole.value = if (role.equals("ORGANIZER", ignoreCase = true)) {
+            UserRole.ORGANIZER
+        } else {
+            UserRole.ATTENDEE
+        }
         _isLoggedIn.value = true
     }
 
-    fun loginAsOrganizer() {
-        _currentUserId.value = "user_demo_organizer"
-        _currentUserName.value = "Trần Thị B (Ban tổ chức)"
-        _currentUserEmail.value = "organizer@group29.vn"
-        _currentRole.value = UserRole.ORGANIZER
-        _isLoggedIn.value = true
+    fun restoreFromTokenStore() {
+        val token = TokenStore.getAccessToken()
+        val uid = TokenStore.getUserId()
+        if (!token.isNullOrBlank() && !uid.isNullOrBlank()) {
+            setAuthenticatedSession(
+                userId = uid,
+                name = TokenStore.getUserName() ?: "Người dùng",
+                email = TokenStore.getUserEmail() ?: "",
+                role = TokenStore.getUserRole() ?: "ATTENDEE"
+            )
+        }
     }
 
     fun logout() {
+        TokenStore.clear()
         _isLoggedIn.value = false
         _currentUserId.value = ""
         _currentRole.value = UserRole.ATTENDEE

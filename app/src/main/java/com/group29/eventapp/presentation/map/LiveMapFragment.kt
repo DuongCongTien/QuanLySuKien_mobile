@@ -10,16 +10,18 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
-import com.group29.eventapp.data.mock.MockData
 import com.group29.eventapp.data.model.MapMarkerModel
+import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import com.group29.eventapp.databinding.DialogMapMarkerDetailBinding
 import com.group29.eventapp.databinding.FragmentLiveMapBinding
+import kotlinx.coroutines.launch
 
 class LiveMapFragment : Fragment() {
 
@@ -35,10 +37,20 @@ class LiveMapFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigateUp()
+            }
         }
 
-        setupMarkers(MockData.sampleMapMarkers)
+        val eventId = arguments?.getString("eventId") ?: "event_2"
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                val res = ApiClient.apiService.getMapMarkers(eventId)
+                if (res.isSuccessful && res.body() != null) {
+                    setupMarkers(res.body()!!.map { it.toModel() })
+                }
+            }
+        }
     }
 
     private fun setupMarkers(markers: List<MapMarkerModel>) {

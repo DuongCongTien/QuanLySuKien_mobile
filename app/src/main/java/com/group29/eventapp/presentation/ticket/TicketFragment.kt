@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.CheckInStatus
 import com.group29.eventapp.databinding.FragmentTicketBinding
@@ -44,25 +45,38 @@ class TicketFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
+            if (!findNavController().popBackStack()) {
+                findNavController().navigate(R.id.homeFragment)
+            }
         }
 
         binding.btnBackToEvent.setOnClickListener {
-            if (eventId != null) {
-                val bundle = bundleOf("eventId" to eventId)
-                findNavController().navigate(R.id.eventDetailFragment, bundle)
-            } else {
-                findNavController().navigateUp()
+            if (!findNavController().popBackStack(R.id.eventDetailFragment, false)) {
+                if (eventId != null) {
+                    val bundle = bundleOf("eventId" to eventId)
+                    findNavController().navigate(R.id.eventDetailFragment, bundle)
+                } else {
+                    if (!findNavController().popBackStack()) {
+                        findNavController().navigate(R.id.homeFragment)
+                    }
+                }
             }
         }
 
         binding.btnBackToHome.setOnClickListener {
-            findNavController().navigate(R.id.homeFragment)
+            if (!findNavController().popBackStack(R.id.homeFragment, false)) {
+                findNavController().navigate(R.id.homeFragment)
+            }
         }
 
         binding.includeError.btnRetry.setOnClickListener {
             viewModel.loadTicket(eventId, ticketCode)
         }
+
+        // Tương tác chạm nút
+        MotionHelper.applyPressFeedback(binding.btnBackToEvent)
+        MotionHelper.applyPressFeedback(binding.btnBackToHome)
+        MotionHelper.apply3DTilt(binding.cardTicket, maxTiltDegree = 2.0f)
 
         observeData()
         viewModel.loadTicket(eventId, ticketCode)
@@ -76,6 +90,7 @@ class TicketFragment : Fragment() {
                         is UiState.Loading -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                         }
                         is UiState.Success -> {
                             binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
@@ -83,6 +98,9 @@ class TicketFragment : Fragment() {
                             val event = state.data.event
                             val reg = state.data.registration
                             eventId = event.id
+
+                            // Reveal animation nhẹ cho vé
+                            MotionHelper.fadeInStaggered(listOf(binding.cardTicket))
 
                             with(binding) {
                                 tvTicketEventCategory.text = "${event.category} • Vé tham dự chính thức"
@@ -97,6 +115,7 @@ class TicketFragment : Fragment() {
                                     tvTicketCheckInStatus.text = "Đã check-in$checkInTimeStr"
                                     tvTicketCheckInStatus.setBackgroundResource(R.drawable.bg_chip_status_success)
                                     tvTicketCheckInStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_success))
+                                    MotionHelper.popCelebration(tvTicketCheckInStatus)
                                 } else {
                                     tvTicketCheckInStatus.text = "Chưa check-in"
                                     tvTicketCheckInStatus.setBackgroundResource(R.drawable.bg_chip_status_info)

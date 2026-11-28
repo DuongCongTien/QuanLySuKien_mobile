@@ -7,7 +7,7 @@
     <!-- Điều hướng chính - Người tham gia -->
     <string name="nav_home">Trang chủ</string>
     <string name="nav_explore">Khám phá</string>
-    <string name="nav_my_events">Sự kiện của tôi</string>
+    <string name="nav_my_events">Sự kiện</string>
     <string name="nav_networking">Kết nối</string>
     <string name="nav_profile">Cá nhân</string>
 
@@ -154,6 +154,8 @@
     <!-- Cài đặt & Mock -->
     <string name="setting_simulate_network_error">Giả lập lỗi kết nối mạng</string>
     <string name="setting_simulate_network_error_desc">Bật để mô phỏng trạng thái lỗi kết nối mạng trên tất cả danh sách</string>
+    <string name="setting_reduce_motion">Giảm hiệu ứng chuyển động</string>
+    <string name="setting_reduce_motion_desc">Tắt hiệu ứng nghiêng 3D, parallax và chuyển sang animation fade nhẹ</string>
     <string name="setting_privacy_profile">Cho phép người khác tìm thấy bạn trên Smart Match</string>
     <string name="setting_role_current">Vai trò hiện tại:</string>
     <string name="role_attendee">Người tham gia</string>

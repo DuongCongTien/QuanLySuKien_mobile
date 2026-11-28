@@ -3,10 +3,10 @@ package com.group29.eventapp.presentation.organizer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
-import com.group29.eventapp.data.mock.FakeRegistrationRepository
 import com.group29.eventapp.data.model.CheckInStatus
 import com.group29.eventapp.data.model.RegistrationModel
 import com.group29.eventapp.data.model.RegistrationStatus
+import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.RegistrationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,13 +18,13 @@ enum class AttendeeFilter {
 }
 
 class OrganizerAttendeesViewModel(
-    private val registrationRepo: RegistrationRepository = FakeRegistrationRepository
+    private val registrationRepo: RegistrationRepository = ServiceLocator.registrationRepository
 ) : ViewModel() {
 
     private val _attendeesState = MutableStateFlow<UiState<List<RegistrationModel>>>(UiState.Loading)
     val attendeesState: StateFlow<UiState<List<RegistrationModel>>> = _attendeesState.asStateFlow()
 
-    private var currentEventId: String = "evt_01"
+    private var currentEventId: String = "event_2"
     private var allAttendees: List<RegistrationModel> = emptyList()
     private var searchQuery: String = ""
     private var currentFilter: AttendeeFilter = AttendeeFilter.ALL
