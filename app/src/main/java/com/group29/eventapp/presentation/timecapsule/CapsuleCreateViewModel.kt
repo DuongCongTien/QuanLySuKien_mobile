@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 import java.util.concurrent.TimeUnit
 
 class CapsuleCreateViewModel(
@@ -27,6 +28,7 @@ class CapsuleCreateViewModel(
         type: TimeCapsuleType,
         isPublic: Boolean,
         unlockAt: Long,
+        attachmentParts: List<MultipartBody.Part> = emptyList(),
         onResult: (Boolean, String) -> Unit
     ) {
         viewModelScope.launch {
@@ -47,10 +49,24 @@ class CapsuleCreateViewModel(
             )
 
             val result = capsuleRepo.createCapsule(capsule)
-            _isLoading.value = false
             if (result.isSuccess) {
+                val created = result.getOrThrow()
+                if (attachmentParts.isNotEmpty()) {
+                    val uploadResult = capsuleRepo.uploadAttachments(created.id, attachmentParts)
+                    _isLoading.value = false
+                    if (uploadResult.isFailure) {
+                        onResult(
+                            true,
+                            "Đã tạo Hộp thời gian, nhưng tải tệp đính kèm gặp lỗi: ${uploadResult.exceptionOrNull()?.message}"
+                        )
+                        return@launch
+                    }
+                } else {
+                    _isLoading.value = false
+                }
                 onResult(true, "Đã niêm phong Hộp thời gian thành công!")
             } else {
+                _isLoading.value = false
                 onResult(false, result.exceptionOrNull()?.message ?: "Không thể tạo hộp thời gian.")
             }
         }

@@ -52,8 +52,9 @@ class OrganizerAttendeesViewModel(
 
     fun manualCheckIn(registration: RegistrationModel, onResult: (Boolean, String) -> Unit) {
         viewModelScope.launch {
-            val result = registrationRepo.verifyAndCheckInTicket(registration.ticketCode)
+            val result = registrationRepo.verifyAndCheckInTicket(registration.ticketCode, currentEventId)
             if (result.isSuccess) {
+                loadAttendees(currentEventId)
                 onResult(true, "Check-in thành công cho ${registration.userName}!")
             } else {
                 onResult(false, result.exceptionOrNull()?.message ?: "Check-in thất bại")

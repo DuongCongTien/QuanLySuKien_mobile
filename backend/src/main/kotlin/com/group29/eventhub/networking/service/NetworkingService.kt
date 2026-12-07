@@ -298,13 +298,13 @@ class NetworkingService(
         reason: String,
         invitation: ConnectionInvitationEntity?
     ): NetworkingMatchDto {
-        val connStatus = invitation?.status ?: "NONE"
+        val connStatus = ConnectionStatusDto.fromDbStatus(invitation?.status)
         val direction = when {
             invitation == null -> "NONE"
             invitation.senderId == currentUserId -> "SENT"
             else -> "RECEIVED"
         }
-        val showEmail = privacy?.showEmailToConnections == true && connStatus == "ACCEPTED"
+        val showEmail = privacy?.showEmailToConnections == true && connStatus == ConnectionStatusDto.ACCEPTED
 
         return NetworkingMatchDto(
             user = MatchedUserDto(

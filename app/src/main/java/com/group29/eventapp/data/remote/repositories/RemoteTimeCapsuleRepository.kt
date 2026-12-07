@@ -1,5 +1,7 @@
 package com.group29.eventapp.data.remote.repositories
 
+import com.group29.eventapp.data.model.CapsuleAttachmentModel
+import com.group29.eventapp.data.model.CapsuleReplyModel
 import com.group29.eventapp.data.model.TimeCapsuleModel
 import com.group29.eventapp.data.model.TimeCapsuleType
 import com.group29.eventapp.data.remote.*
@@ -8,6 +10,7 @@ import com.group29.eventapp.domain.repository.TimeCapsuleRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
+import okhttp3.MultipartBody
 
 class RemoteTimeCapsuleRepository(
     private val api: EventHubApiService = ApiClient.apiService
@@ -69,6 +72,52 @@ class RemoteTimeCapsuleRepository(
             val model = response.body()!!.toModel()
             capsulesFlow.value = capsulesFlow.value.map { if (it.id == model.id) model else it }
             model
+        }
+    }
+
+    override suspend fun uploadAttachments(
+        capsuleId: String,
+        parts: List<MultipartBody.Part>
+    ): Result<List<CapsuleAttachmentModel>> {
+        return runCatching {
+            val response = api.uploadCapsuleAttachments(capsuleId, parts)
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Tải lên tệp đính kèm thất bại."))
+            }
+            response.body()!!.map { it.toModel() }
+        }
+    }
+
+    override suspend fun getReplies(capsuleId: String): Result<List<CapsuleReplyModel>> {
+        return runCatching {
+            val response = api.getCapsuleReplies(capsuleId)
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Không thể tải phản hồi."))
+            }
+            response.body()!!.items.map { it.toModel() }
+        }
+    }
+
+    override suspend fun addReply(capsuleId: String, content: String): Result<CapsuleReplyModel> {
+        return runCatching {
+            val response = api.addCapsuleReply(capsuleId, CreateCapsuleReplyRequestDto(content = content))
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Gửi phản hồi thất bại."))
+            }
+            response.body()!!.toModel()
+        }
+    }
+
+    override suspend fun createShareLink(
+        capsuleId: String,
+        expiresInHours: Long?
+    ): Result<CapsuleShareCreatedDto> {
+        return runCatching {
+            val response = api.createCapsuleShare(capsuleId, CreateCapsuleShareRequestDto(expiresInHours = expiresInHours))
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Không thể tạo liên kết chia sẻ."))
+            }
+            response.body()!!
         }
     }
 }

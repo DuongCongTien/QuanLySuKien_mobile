@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
@@ -19,6 +20,7 @@ import com.group29.eventapp.data.remote.ApiClient
 import com.group29.eventapp.data.remote.UpdateInterestsRequestDto
 import com.group29.eventapp.data.remote.UpdateProfileRequestDto
 import com.group29.eventapp.databinding.FragmentProfileBinding
+import com.group29.eventapp.di.ServiceLocator
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
@@ -164,8 +166,15 @@ class ProfileFragment : Fragment() {
         }
 
         binding.btnLogout.setOnClickListener {
-            SessionManager.logout()
-            findNavController().navigate(R.id.loginFragment)
+            binding.btnLogout.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                ServiceLocator.authRemoteRepository.logout()
+                binding.btnLogout.isEnabled = true
+                val options = NavOptions.Builder()
+                    .setPopUpTo(R.id.nav_graph, inclusive = true)
+                    .build()
+                findNavController().navigate(R.id.loginFragment, null, options)
+            }
         }
     }
 

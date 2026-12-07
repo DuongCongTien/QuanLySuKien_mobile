@@ -8,13 +8,33 @@ import io.swagger.v3.oas.models.security.SecurityScheme
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing
+import org.springframework.scheduling.annotation.EnableAsync
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.web.servlet.LocaleResolver
 import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver
 import java.util.Locale
+import java.util.concurrent.Executor
 
 @Configuration
 @EnableJpaAuditing
 class JpaAuditingConfig
+
+@Configuration
+@EnableAsync
+class AsyncConfig {
+    @Bean(name = ["appTaskExecutor"])
+    fun appTaskExecutor(): Executor {
+        return ThreadPoolTaskExecutor().apply {
+            corePoolSize = 2
+            maxPoolSize = 8
+            queueCapacity = 200
+            setThreadNamePrefix("eventhub-async-")
+            setWaitForTasksToCompleteOnShutdown(true)
+            setAwaitTerminationSeconds(5)
+            initialize()
+        }
+    }
+}
 
 @Configuration
 class LocaleConfig {

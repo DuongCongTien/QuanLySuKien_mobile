@@ -1,5 +1,6 @@
 package com.group29.eventapp.data.remote
 
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -18,10 +19,18 @@ interface EventHubApiService {
     @POST("api/v1/auth/forgot-password")
     suspend fun forgotPassword(@Body request: ForgotPasswordRequestDto): Response<ForgotPasswordResponseDto>
 
+    @POST("api/v1/auth/reset-password")
+    suspend fun resetPassword(@Body request: ResetPasswordRequestDto): Response<Map<String, String>>
+
     @POST("api/v1/auth/logout")
-    suspend fun logout(@Body request: RefreshTokenRequestDto? = null): Response<Map<String, String>>
+    suspend fun logout(@Body request: LogoutRequestDto? = null): Response<Map<String, String>>
 
     // ==================== PROFILE & ORGANIZER DASHBOARD ====================
+    @POST("api/v1/profile/device-token")
+    suspend fun registerDeviceToken(@Body request: RegisterDeviceTokenRequestDto): Response<Map<String, String>>
+
+    @DELETE("api/v1/profile/device-token")
+    suspend fun unregisterDeviceToken(@Query("fcmToken") fcmToken: String? = null): Response<Map<String, String>>
     @GET("api/v1/profile")
     suspend fun getProfile(): Response<ProfileDto>
 
@@ -76,6 +85,9 @@ interface EventHubApiService {
     @POST("api/v1/checkin/scan")
     suspend fun scanQrTicket(@Body request: ScanQrRequestDto): Response<ScanQrResponseDto>
 
+    @POST("api/v1/checkin/manual")
+    suspend fun manualCheckIn(@Body request: ManualCheckInRequestDto): Response<ScanQrResponseDto>
+
     @GET("api/v1/organizer/events/{eventIdOrCode}/attendees")
     suspend fun getOrganizerEventAttendees(
         @Path("eventIdOrCode") eventIdOrCode: String,
@@ -99,11 +111,27 @@ interface EventHubApiService {
         @Body request: CreateQuestRequestDto
     ): Response<QuestDto>
 
+    @PUT("api/v1/organizer/quests/{questIdOrCode}")
+    suspend fun updateQuest(
+        @Path("questIdOrCode") questIdOrCode: String,
+        @Body request: CreateQuestRequestDto
+    ): Response<QuestDto>
+
+    @DELETE("api/v1/organizer/quests/{questIdOrCode}")
+    suspend fun deleteQuest(@Path("questIdOrCode") questIdOrCode: String): Response<Map<String, String>>
+
     @GET("api/v1/events/{eventIdOrCode}/missions")
     suspend fun getSecretMissions(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<SecretMissionDto>>
 
     @POST("api/v1/missions/{missionIdOrCode}/unlock-hint")
     suspend fun unlockMissionHint(@Path("missionIdOrCode") missionIdOrCode: String): Response<SecretMissionDto>
+
+    @Multipart
+    @POST("api/v1/missions/{missionIdOrCode}/evidence/upload")
+    suspend fun uploadMissionEvidence(
+        @Path("missionIdOrCode") missionIdOrCode: String,
+        @Part file: MultipartBody.Part
+    ): Response<EvidenceUploadResponseDto>
 
     @POST("api/v1/missions/{missionIdOrCode}/submit")
     suspend fun submitMissionEvidence(
@@ -168,6 +196,12 @@ interface EventHubApiService {
         @Body request: SkipStepRequestDto
     ): Response<JourneyStepDto>
 
+    @POST("api/v1/journey/steps/{stepIdOrCode}/apply-alternative")
+    suspend fun applyJourneyAlternative(
+        @Path("stepIdOrCode") stepIdOrCode: String,
+        @Body request: ApplyAlternativeRequestDto
+    ): Response<UserJourneyDto>
+
     @POST("api/v1/organizer/events/{eventIdOrCode}/schedule-change")
     suspend fun triggerScheduleChange(
         @Path("eventIdOrCode") eventIdOrCode: String,
@@ -186,6 +220,32 @@ interface EventHubApiService {
 
     @POST("api/v1/capsules/{capsuleIdOrCode}/open")
     suspend fun openCapsule(@Path("capsuleIdOrCode") capsuleIdOrCode: String): Response<TimeCapsuleDto>
+
+    @Multipart
+    @POST("api/v1/capsules/{capsuleIdOrCode}/attachments")
+    suspend fun uploadCapsuleAttachments(
+        @Path("capsuleIdOrCode") capsuleIdOrCode: String,
+        @Part files: List<MultipartBody.Part>
+    ): Response<List<CapsuleAttachmentDto>>
+
+    @GET("api/v1/capsules/{capsuleIdOrCode}/replies")
+    suspend fun getCapsuleReplies(
+        @Path("capsuleIdOrCode") capsuleIdOrCode: String,
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 50
+    ): Response<PagedResponseDto<CapsuleReplyDto>>
+
+    @POST("api/v1/capsules/{capsuleIdOrCode}/replies")
+    suspend fun addCapsuleReply(
+        @Path("capsuleIdOrCode") capsuleIdOrCode: String,
+        @Body request: CreateCapsuleReplyRequestDto
+    ): Response<CapsuleReplyDto>
+
+    @POST("api/v1/capsules/{capsuleIdOrCode}/share")
+    suspend fun createCapsuleShare(
+        @Path("capsuleIdOrCode") capsuleIdOrCode: String,
+        @Body request: CreateCapsuleShareRequestDto = CreateCapsuleShareRequestDto()
+    ): Response<CapsuleShareCreatedDto>
 
     // ==================== WAITLIST ====================
     @GET("api/v1/organizer/events/{eventIdOrCode}/waitlist")
@@ -224,6 +284,21 @@ interface EventHubApiService {
 
     @GET("api/v1/events/{eventIdOrCode}/map")
     suspend fun getMapMarkers(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<MapMarkerDto>>
+
+    @POST("api/v1/organizer/events/{eventIdOrCode}/map/markers")
+    suspend fun createMapMarker(
+        @Path("eventIdOrCode") eventIdOrCode: String,
+        @Body request: UpsertMapMarkerRequestDto
+    ): Response<MapMarkerDto>
+
+    @PUT("api/v1/organizer/map/markers/{markerIdOrCode}")
+    suspend fun updateMapMarker(
+        @Path("markerIdOrCode") markerIdOrCode: String,
+        @Body request: UpsertMapMarkerRequestDto
+    ): Response<MapMarkerDto>
+
+    @DELETE("api/v1/organizer/map/markers/{markerIdOrCode}")
+    suspend fun deleteMapMarker(@Path("markerIdOrCode") markerIdOrCode: String): Response<Map<String, String>>
 
     @GET("api/v1/events/{eventIdOrCode}/memory")
     suspend fun getEventMemory(@Path("eventIdOrCode") eventIdOrCode: String): Response<EventMemoryDto>

@@ -2,6 +2,7 @@ package com.group29.eventapp.data.remote.repositories
 
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.data.remote.*
+import com.group29.eventapp.fcm.FcmTokenManager
 
 class RemoteAuthRepository(
     private val api: EventHubApiService = ApiClient.apiService
@@ -37,6 +38,25 @@ class RemoteAuthRepository(
         }
     }
 
+    suspend fun resetPassword(token: String, newPassword: String): Result<String> {
+        return runCatching {
+            val response = api.resetPassword(ResetPasswordRequestDto(token = token, newPassword = newPassword))
+            if (!response.isSuccessful) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Đặt lại mật khẩu thất bại."))
+            }
+            response.body()?.get("message") ?: "Đổi mật khẩu thành công!"
+        }
+    }
+
+    suspend fun logout() {
+        val refreshToken = TokenStore.getRefreshToken()
+        val fcmToken = TokenStore.getFcmToken()
+        runCatching {
+            api.logout(LogoutRequestDto(refreshToken = refreshToken, fcmToken = fcmToken))
+        }
+        SessionManager.logout()
+    }
+
     private fun persistSession(auth: AuthResponseDto): AuthResponseDto {
         TokenStore.saveSession(
             accessToken = auth.accessToken,
@@ -52,6 +72,7 @@ class RemoteAuthRepository(
             email = auth.user.email,
             role = auth.user.role
         )
+        FcmTokenManager.syncCurrentTokenAsync()
         return auth
     }
 }

@@ -31,7 +31,8 @@ data class RefreshTokenRequest(
 )
 
 data class LogoutRequest(
-    val refreshToken: String? = null
+    val refreshToken: String? = null,
+    val fcmToken: String? = null
 )
 
 data class ForgotPasswordRequest(
@@ -40,9 +41,10 @@ data class ForgotPasswordRequest(
 )
 
 data class ResetPasswordRequest(
-    @field:NotBlank
+    @field:NotBlank(message = "Mã đặt lại mật khẩu không được để trống")
     val token: String,
-    @field:NotBlank @field:Size(min = 6)
+    @field:NotBlank(message = "Mật khẩu mới không được để trống")
+    @field:Size(min = 8, max = 128, message = "Mật khẩu mới phải từ 8 đến 128 ký tự")
     val newPassword: String
 )
 

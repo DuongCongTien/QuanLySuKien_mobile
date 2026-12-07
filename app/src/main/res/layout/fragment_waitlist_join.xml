@@ -73,6 +73,16 @@
                         android:layout_marginTop="12dp"
                         android:checked="true"
                         android:text="@string/waitlist_fifo_agree" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnJoinWaitlist"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="48dp"
+                        android:text="Tham gia danh sách chờ"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

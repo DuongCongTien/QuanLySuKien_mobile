@@ -11,6 +11,7 @@ object TokenStore {
     private const val KEY_USER_NAME = "user_name"
     private const val KEY_USER_EMAIL = "user_email"
     private const val KEY_USER_ROLE = "user_role"
+    private const val KEY_FCM_TOKEN = "fcm_token"
 
     @Volatile
     private var prefs: SharedPreferences? = null
@@ -58,9 +59,23 @@ object TokenStore {
     fun getUserEmail(): String? = prefs?.getString(KEY_USER_EMAIL, null)
     fun getUserRole(): String? = prefs?.getString(KEY_USER_ROLE, null)
 
+    fun saveFcmToken(token: String) {
+        if (token.isBlank()) return
+        prefs?.edit()?.putString(KEY_FCM_TOKEN, token.trim())?.apply()
+    }
+
+    fun getFcmToken(): String? = prefs?.getString(KEY_FCM_TOKEN, null)
+
     fun clear() {
         memoryAccessToken = null
         memoryRefreshToken = null
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit()
+            ?.remove(KEY_ACCESS_TOKEN)
+            ?.remove(KEY_REFRESH_TOKEN)
+            ?.remove(KEY_USER_ID)
+            ?.remove(KEY_USER_NAME)
+            ?.remove(KEY_USER_EMAIL)
+            ?.remove(KEY_USER_ROLE)
+            ?.apply()
     }
 }

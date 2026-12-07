@@ -10,14 +10,22 @@ import com.group29.eventhub.common.util.UuidV7Generator
 import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.service.EventService
 import com.group29.eventhub.event.repository.EventRepository
+import com.group29.eventhub.registration.dto.CheckInStatusDto
 import com.group29.eventhub.registration.dto.MyEventItemDto
 import com.group29.eventhub.registration.dto.MyEventsResponse
 import com.group29.eventhub.registration.dto.RegistrationDto
 import com.group29.eventhub.registration.entity.RegistrationEntity
 import com.group29.eventhub.registration.repository.CheckInRepository
 import com.group29.eventhub.registration.repository.RegistrationRepository
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.client.j2se.MatrixToImageWriter
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.CannotAcquireLockException
+import java.io.ByteArrayOutputStream
+import java.nio.charset.StandardCharsets
 import java.sql.SQLException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
@@ -150,7 +158,11 @@ class RegistrationService(
                 userName = profile?.fullName ?: user?.email ?: "",
                 userEmail = user?.email ?: "",
                 status = reg.status,
-                checkInStatus = if (reg.status == "ATTENDED" || checkInMap.containsKey(reg.id)) "CheckedIn" else "NotCheckedIn",
+                checkInStatus = if (reg.status == "ATTENDED" || checkInMap.containsKey(reg.id)) {
+                    CheckInStatusDto.CHECKED_IN
+                } else {
+                    CheckInStatusDto.NOT_CHECKED_IN
+                },
                 ticketCode = reg.ticketCode,
                 qrToken = reg.qrToken,
                 registeredAtMillis = reg.registeredAt.toEpochMilli(),
@@ -189,6 +201,25 @@ class RegistrationService(
         return toDto(reg)
     }
 
+    @Transactional(readOnly = true)
+    fun getTicketQrPng(userId: UUID, registrationIdOrEventCode: String, size: Int = 512): ByteArray {
+        val ticket = getTicket(userId, registrationIdOrEventCode)
+        if (ticket.status.uppercase() == "CANCELLED") {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Vé đã bị hủy nên không thể tạo mã QR check-in.")
+        }
+        val clampedSize = size.coerceIn(128, 1024)
+        val hints = mapOf(
+            EncodeHintType.CHARACTER_SET to StandardCharsets.UTF_8.name(),
+            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
+            EncodeHintType.MARGIN to 2
+        )
+        val bitMatrix = QRCodeWriter().encode(ticket.qrToken, BarcodeFormat.QR_CODE, clampedSize, clampedSize, hints)
+        return ByteArrayOutputStream().use { out ->
+            MatrixToImageWriter.writeToStream(bitMatrix, "PNG", out)
+            out.toByteArray()
+        }
+    }
+
     fun toDto(reg: RegistrationEntity): RegistrationDto {
         val user = userRepository.findById(reg.userId).orElse(null)
         val profile = userProfileRepository.findById(reg.userId).orElse(null)
@@ -201,7 +232,11 @@ class RegistrationService(
             userName = profile?.fullName ?: user?.email ?: "",
             userEmail = user?.email ?: "",
             status = reg.status,
-            checkInStatus = if (reg.status == "ATTENDED" || checkIn != null) "CheckedIn" else "NotCheckedIn",
+            checkInStatus = if (reg.status == "ATTENDED" || checkIn != null) {
+                CheckInStatusDto.CHECKED_IN
+            } else {
+                CheckInStatusDto.NOT_CHECKED_IN
+            },
             ticketCode = reg.ticketCode,
             qrToken = reg.qrToken,
             registeredAtMillis = reg.registeredAt.toEpochMilli(),

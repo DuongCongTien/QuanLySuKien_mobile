@@ -14,3 +14,4 @@ app:
   rate-limit:
     login-max-per-minute: 100
     forgot-password-max-per-minute: 100
+    forgot-password-per-email-max-per-minute: 100

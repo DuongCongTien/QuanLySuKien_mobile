@@ -96,6 +96,9 @@ class LoginFragment : Fragment() {
         val dialogBinding = DialogForgotPasswordBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
             .setView(dialogBinding.root)
+            .setNeutralButton("Đã có mã đổi MK?") { _, _ ->
+                findNavController().navigate(R.id.resetPasswordFragment)
+            }
             .create()
 
         dialogBinding.btnCancelForgot.setOnClickListener {
@@ -113,7 +116,11 @@ class LoginFragment : Fragment() {
                     dialogBinding.btnSubmitForgot.isEnabled = true
                     result.onSuccess { msg ->
                         dialog.dismiss()
-                        Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                        Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG)
+                            .setAction("Nhập mã đổi MK") {
+                                findNavController().navigate(R.id.resetPasswordFragment)
+                            }
+                            .show()
                     }.onFailure { err ->
                         dialogBinding.tilForgotEmail.error = err.message ?: "Không thể gửi yêu cầu"
                     }

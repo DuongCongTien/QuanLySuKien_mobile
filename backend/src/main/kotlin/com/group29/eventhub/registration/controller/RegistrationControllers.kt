@@ -7,7 +7,9 @@ import com.group29.eventhub.registration.service.RegistrationService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -52,6 +54,20 @@ class RegistrationController(
         @PathVariable idOrEventCode: String
     ): ResponseEntity<RegistrationDto> {
         return ResponseEntity.ok(registrationService.getTicket(principal.userId, idOrEventCode))
+    }
+
+    @GetMapping("/{idOrEventCode}/qr.png", produces = [MediaType.IMAGE_PNG_VALUE])
+    @Operation(summary = "Lấy ảnh PNG mã QR đã ký của vé điện tử (chỉ chủ sở hữu vé)")
+    fun getTicketQrPng(
+        @AuthenticationPrincipal principal: UserPrincipal,
+        @PathVariable idOrEventCode: String,
+        @RequestParam(defaultValue = "512") size: Int
+    ): ResponseEntity<ByteArray> {
+        val pngBytes = registrationService.getTicketQrPng(principal.userId, idOrEventCode, size)
+        return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .cacheControl(CacheControl.noStore())
+            .body(pngBytes)
     }
 }
 

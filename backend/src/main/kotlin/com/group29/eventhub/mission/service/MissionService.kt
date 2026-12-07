@@ -86,9 +86,25 @@ class MissionService(
 
     @Transactional
     fun uploadEvidenceFile(userId: UUID, missionIdOrCode: String, file: MultipartFile): EvidenceUploadResponse {
-        resolveMission(missionIdOrCode)
-        if (file.isEmpty) {
+        val mission = resolveMission(missionIdOrCode)
+        val submission = getOrCreateSubmission(mission, userId)
+        ensureNotExpiredOrTerminal(mission, submission)
+
+        if (file.isEmpty || file.size <= 0L) {
             throw BusinessException(ErrorCode.BAD_REQUEST, "Tệp bằng chứng không được để trống.")
+        }
+        if (file.size > 10 * 1024 * 1024L) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Dung lượng tệp bằng chứng tối đa 10MB.")
+        }
+        val ext = file.originalFilename?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        val mime = file.contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+        val allowedExts = setOf("jpg", "jpeg", "png", "webp", "gif", "pdf")
+        val allowedMimes = setOf("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
+        if (ext !in allowedExts || mime !in allowedMimes) {
+            throw BusinessException(
+                ErrorCode.BAD_REQUEST,
+                "Tệp bằng chứng chỉ chấp nhận định dạng ảnh (JPG, PNG, WEBP, GIF) hoặc PDF."
+            )
         }
         val url = storageService.store(file, "mission-evidence")
         return EvidenceUploadResponse(fileUrl = url)

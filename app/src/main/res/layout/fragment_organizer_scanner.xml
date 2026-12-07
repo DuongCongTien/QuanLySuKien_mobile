@@ -24,7 +24,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="#212121"
-        app:layout_constraintBottom_toTopOf="@+id/layoutSimulationControls"
+        app:layout_constraintBottom_toTopOf="@+id/layoutScannerActions"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/toolbar">
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_12"
-            android:text="Chạm khung quét hoặc chọn kịch bản để xác thực vé qua Server"
+            android:text="Chạm khung quét hoặc bấm nút bên dưới để soát vé"
             android:textColor="#B0BEC5"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -70,7 +70,39 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Simulation Controls Panel -->
+    <!-- Production Scanner Actions Bar -->
+    <LinearLayout
+        android:id="@+id/layoutScannerActions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="@dimen/elevation_high"
+        android:orientation="horizontal"
+        android:padding="@dimen/spacing_16"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenCameraScan"
+            style="@style/Widget.EventApp.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_6"
+            android:layout_weight="1"
+            android:text="Quét QR Camera" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnManualTicketInput"
+            style="@style/Widget.EventApp.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_6"
+            android:layout_weight="1"
+            android:text="Nhập mã vé" />
+    </LinearLayout>
+
+    <!-- Simulation Controls Panel (hidden in production UI) -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/layoutSimulationControls"
         android:layout_width="0dp"
@@ -78,6 +110,7 @@
         android:background="@color/surface"
         android:elevation="@dimen/elevation_high"
         android:fillViewport="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">

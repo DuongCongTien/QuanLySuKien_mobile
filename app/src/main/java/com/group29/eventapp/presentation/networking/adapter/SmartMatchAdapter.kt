@@ -34,16 +34,28 @@ class SmartMatchAdapter(
             binding.tvMatchReason.text = "Lý do: ${item.matchReason}"
             binding.tvBio.text = user.bio
 
-            if (item.connectionStatus == ConnectionStatus.Pending) {
-                binding.btnConnect.isEnabled = false
-                binding.btnConnect.text = binding.root.context.getString(R.string.invitation_sent)
-            } else if (item.connectionStatus == ConnectionStatus.Accepted) {
-                binding.btnConnect.isEnabled = false
-                binding.btnConnect.text = "Đã kết nối"
-            } else {
-                binding.btnConnect.isEnabled = true
-                binding.btnConnect.text = binding.root.context.getString(R.string.btn_send_invitation)
-                binding.btnConnect.setOnClickListener { onSendInviteClick(item) }
+            when (item.connectionStatus) {
+                ConnectionStatus.Pending -> {
+                    binding.btnConnect.isEnabled = false
+                    binding.btnConnect.text = binding.root.context.getString(R.string.invitation_sent)
+                }
+                ConnectionStatus.Accepted -> {
+                    binding.btnConnect.isEnabled = false
+                    binding.btnConnect.text = "Đã kết nối"
+                }
+                ConnectionStatus.Declined -> {
+                    binding.btnConnect.isEnabled = false
+                    binding.btnConnect.text = "Đã từ chối"
+                }
+                ConnectionStatus.Blocked -> {
+                    binding.btnConnect.isEnabled = false
+                    binding.btnConnect.text = "Đã chặn"
+                }
+                ConnectionStatus.None -> {
+                    binding.btnConnect.isEnabled = true
+                    binding.btnConnect.text = binding.root.context.getString(R.string.btn_send_invitation)
+                    binding.btnConnect.setOnClickListener { onSendInviteClick(item) }
+                }
             }
         }
     }

@@ -11,6 +11,11 @@ enum class ScanResult {
     EVENT_ENDED
 }
 
+enum class CheckInStatusDto {
+    CHECKED_IN,
+    NOT_CHECKED_IN
+}
+
 data class RegisterEventRequest(
     @field:NotBlank(message = "eventId không được để trống")
     val eventId: String
@@ -24,7 +29,7 @@ data class RegistrationDto(
     val userName: String,
     val userEmail: String,
     val status: String,
-    val checkInStatus: String,
+    val checkInStatus: CheckInStatusDto,
     val ticketCode: String,
     val qrToken: String,
     val registeredAtMillis: Long,

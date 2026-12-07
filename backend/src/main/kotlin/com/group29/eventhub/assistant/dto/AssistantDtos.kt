@@ -1,6 +1,7 @@
 package com.group29.eventhub.assistant.dto
 
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import java.util.UUID
 
 data class ChatMessageDto(
@@ -10,7 +11,8 @@ data class ChatMessageDto(
     val message: String,
     val timestampMillis: Long,
     val isFromAi: Boolean,
-    val sourceReference: String?
+    val sourceReference: String?,
+    val source: String? = null
 )
 
 data class FaqSuggestionDto(
@@ -24,6 +26,8 @@ data class FaqSuggestionDto(
 )
 
 data class AskAssistantRequest(
-    @field:NotBlank val question: String,
+    @field:NotBlank(message = "Câu hỏi không được để trống")
+    @field:Size(max = 1000, message = "Câu hỏi tối đa 1000 ký tự")
+    val question: String,
     val eventId: String? = null
 )

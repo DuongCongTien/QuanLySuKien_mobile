@@ -1,17 +1,25 @@
 package com.group29.eventapp.presentation.secretmission
 
+import android.app.AlertDialog
+import android.net.Uri
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.group29.eventapp.R
 import com.group29.eventapp.common.ButtonLoadingHelper
 import com.group29.eventapp.common.DateTimeUtils
@@ -21,6 +29,9 @@ import com.group29.eventapp.data.model.MissionAssignmentStatus
 import com.group29.eventapp.data.model.SecretMissionModel
 import com.group29.eventapp.databinding.FragmentSecretMissionDetailBinding
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 class SecretMissionDetailFragment : Fragment() {
 
@@ -29,6 +40,14 @@ class SecretMissionDetailFragment : Fragment() {
 
     private val viewModel: SecretMissionDetailViewModel by viewModels()
     private var countDownTimer: CountDownTimer? = null
+    private var uploadedFileUrl: String? = null
+
+    private val pickEvidenceImageLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri != null) {
+                uploadSelectedImage(uri)
+            }
+        }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSecretMissionDetailBinding.inflate(inflater, container, false)
@@ -63,24 +82,23 @@ class SecretMissionDetailFragment : Fragment() {
         }
 
         binding.btnMockScanQr.setOnClickListener {
-            binding.etEvidence.setText("QR_CODE_AI_HIDDEN_BOOTH_NPU_999")
-            Toast.makeText(requireContext(), "Đã điền mã QR ẩn vào bằng chứng.", Toast.LENGTH_SHORT).show()
+            scanMissionQrCode()
         }
 
         binding.btnMockUploadPhoto.setOnClickListener {
-            binding.etEvidence.setText("PHOTO_EVIDENCE_ATTACHED_01.JPG (Ảnh chụp tại khu vực trưng bày)")
-            Toast.makeText(requireContext(), "Đã đính kèm ảnh chụp bằng chứng.", Toast.LENGTH_SHORT).show()
+            pickEvidenceImageLauncher.launch("image/*")
         }
 
         binding.btnSubmitEvidence.setOnClickListener {
             val text = binding.etEvidence.text.toString().trim()
-            if (text.isEmpty()) {
+            if (text.isEmpty() && uploadedFileUrl.isNullOrBlank()) {
                 binding.tilEvidence.error = getString(R.string.val_field_required)
                 return@setOnClickListener
             }
+            val finalEvidenceText = text.ifBlank { "Đã đính kèm ảnh minh chứng: ${uploadedFileUrl.orEmpty()}" }
             binding.tilEvidence.error = null
             ButtonLoadingHelper.showLoading(binding.btnSubmitEvidence, "Đang gửi minh chứng...")
-            viewModel.submitEvidence(text) { success, msg ->
+            viewModel.submitEvidence(finalEvidenceText, uploadedFileUrl) { _, msg ->
                 ButtonLoadingHelper.hideLoading(binding.btnSubmitEvidence)
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             }
@@ -193,6 +211,81 @@ class SecretMissionDetailFragment : Fragment() {
                 binding.tvCountdown.text = "Thời gian: Đã hết hạn!"
             }
         }.start()
+    }
+
+    private fun scanMissionQrCode() {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+        runCatching {
+            GmsBarcodeScanning.getClient(requireContext(), options)
+                .startScan()
+                .addOnSuccessListener { barcode ->
+                    val raw = barcode.rawValue?.trim().orEmpty()
+                    if (raw.isNotEmpty()) {
+                        binding.etEvidence.setText(raw)
+                        Toast.makeText(requireContext(), "Đã quét mã QR vào minh chứng.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .addOnFailureListener {
+                    showManualQrFallbackDialog()
+                }
+        }.onFailure {
+            showManualQrFallbackDialog()
+        }
+    }
+
+    private fun showManualQrFallbackDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = "Nhập mã QR tại điểm nhiệm vụ"
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Nhập mã QR nhiệm vụ")
+            .setView(input)
+            .setPositiveButton("Xác nhận") { _, _ ->
+                val value = input.text?.toString()?.trim().orEmpty()
+                if (value.isNotEmpty()) {
+                    binding.etEvidence.setText(value)
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    private fun uploadSelectedImage(uri: Uri) {
+        val resolver = requireContext().contentResolver
+        val mimeType = resolver.getType(uri) ?: "image/jpeg"
+        val fileName = resolveFileName(uri)
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+        if (bytes == null || bytes.isEmpty()) {
+            Toast.makeText(requireContext(), "Không thể đọc tệp ảnh đã chọn.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val body = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+        val part = MultipartBody.Part.createFormData("file", fileName, body)
+
+        ButtonLoadingHelper.showLoading(binding.btnMockUploadPhoto, "Đang tải ảnh...")
+        viewModel.uploadEvidencePhoto(part) { success, fileUrl, msg ->
+            ButtonLoadingHelper.hideLoading(binding.btnMockUploadPhoto)
+            if (success && !fileUrl.isNullOrBlank()) {
+                uploadedFileUrl = fileUrl
+                binding.btnMockUploadPhoto.text = "Đã tải: $fileName"
+                if (binding.etEvidence.text.isNullOrBlank()) {
+                    binding.etEvidence.setText("Ảnh minh chứng: $fileName")
+                }
+            }
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun resolveFileName(uri: Uri): String {
+        requireContext().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0) return cursor.getString(idx)
+            }
+        }
+        return "evidence_${System.currentTimeMillis()}.jpg"
     }
 
     override fun onDestroyView() {

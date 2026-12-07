@@ -1,5 +1,6 @@
 package com.group29.eventapp.presentation.ticket
 
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,7 @@ import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.CheckInStatus
+import com.group29.eventapp.data.remote.ApiClient
 import com.group29.eventapp.databinding.FragmentTicketBinding
 import kotlinx.coroutines.launch
 
@@ -109,6 +111,7 @@ class TicketFragment : Fragment() {
                                 tvTicketLocation.text = if (event.isOnline) "Trực tuyến" else event.location
                                 tvTicketAttendeeName.text = reg.userName
                                 tvTicketCodeNumber.text = reg.ticketCode
+                                loadQrPngImage(reg.id)
 
                                 if (reg.checkInStatus == CheckInStatus.CheckedIn) {
                                     val checkInTimeStr = reg.checkInAt?.let { " (${DateTimeUtils.formatTimeOnly(it)})" } ?: ""
@@ -133,6 +136,18 @@ class TicketFragment : Fragment() {
                             binding.includeError.tvErrorMessage.text = state.message
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private fun loadQrPngImage(registrationId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val bytes = ApiClient.fetchBinary("api/v1/registrations/$registrationId/qr.png?size=512")
+            if (bytes != null && _binding != null) {
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bitmap != null) {
+                    binding.ivQrCode.setImageBitmap(bitmap)
                 }
             }
         }

@@ -8,6 +8,8 @@ import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
 import com.group29.eventhub.organizer.service.OrganizerService
+import com.group29.eventhub.registration.dto.CheckInStatusDto
+import com.group29.eventhub.registration.dto.RegistrationDto
 import com.group29.eventhub.registration.entity.RegistrationEntity
 import com.group29.eventhub.registration.repository.CheckInRepository
 import com.group29.eventhub.registration.repository.RegistrationRepository
@@ -91,5 +93,33 @@ class OrganizerServiceTest {
             organizerService.getEventAttendees(strangerOrgId, evId.toString(), null, null)
         }
         assertEquals(ErrorCode.PERMISSION_DENIED, ex.errorCode)
+    }
+
+    @Test
+    fun `getEventAttendees filters CHECKED_IN and NOT_CHECKED_IN accurately`() {
+        val ownerId = UUID.randomUUID()
+        val evId = UUID.randomUUID()
+        val event = EventEntity(
+            id = evId, categoryId = UUID.randomUUID(), organizerId = ownerId,
+            organizerDisplayName = "DSA", title = "Workshop", location = "ĐN",
+            startTime = Instant.now(), endTime = Instant.now().plusSeconds(3600),
+            capacity = 50, status = "PUBLISHED"
+        )
+        val r1 = RegistrationEntity(id = UUID.randomUUID(), eventId = evId, userId = UUID.randomUUID(), status = "ATTENDED", ticketCode = "T1", qrToken = "Q1")
+        val r2 = RegistrationEntity(id = UUID.randomUUID(), eventId = evId, userId = UUID.randomUUID(), status = "REGISTERED", ticketCode = "T2", qrToken = "Q2")
+
+        whenever(eventService.resolveEventEntity(evId.toString())).thenReturn(event)
+        whenever(registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(evId)).thenReturn(listOf(r1, r2))
+        whenever(registrationService.toDto(r1)).thenReturn(
+            RegistrationDto(r1.id, null, evId, r1.userId, "A", "a@v.vn", "ATTENDED", CheckInStatusDto.CHECKED_IN, "T1", "Q1", 1L, 2L)
+        )
+        whenever(registrationService.toDto(r2)).thenReturn(
+            RegistrationDto(r2.id, null, evId, r2.userId, "B", "b@v.vn", "REGISTERED", CheckInStatusDto.NOT_CHECKED_IN, "T2", "Q2", 1L, null)
+        )
+
+        val checkedIn = organizerService.getEventAttendees(ownerId, evId.toString(), null, "CHECKED_IN")
+        val notCheckedIn = organizerService.getEventAttendees(ownerId, evId.toString(), null, "NOT_CHECKED_IN")
+        assertEquals(listOf("T1"), checkedIn.map { it.ticketCode })
+        assertEquals(listOf("T2"), notCheckedIn.map { it.ticketCode })
     }
 }

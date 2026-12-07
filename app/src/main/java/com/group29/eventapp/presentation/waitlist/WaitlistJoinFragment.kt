@@ -49,8 +49,21 @@ class WaitlistJoinFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.applyPressFeedback(binding.btnJoinWaitlist)
         MotionHelper.applyPressFeedback(binding.btnViewOffer)
         MotionHelper.applyPressFeedback(binding.btnLeaveWaitlist)
+
+        binding.btnJoinWaitlist.setOnClickListener {
+            if (!binding.cbAgreeFifo.isChecked) {
+                Toast.makeText(requireContext(), "Vui lòng đồng ý với quy chế FIFO trước khi tham gia.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            binding.btnJoinWaitlist.isEnabled = false
+            viewModel.joinWaitlist { _, msg ->
+                binding.btnJoinWaitlist.isEnabled = true
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         binding.btnLeaveWaitlist.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
@@ -82,10 +95,12 @@ class WaitlistJoinFragment : Fragment() {
                         if (state is UiState.Success) {
                             val entry = state.data
                             binding.cardQueueStatus.visibility = View.VISIBLE
+                            binding.btnJoinWaitlist.visibility = View.GONE
                             MotionHelper.animateCountUp(binding.tvQueuePosition, 1, entry.queuePosition, prefix = "#")
                             binding.tvJoinedTime.text = getString(R.string.waitlist_joined_time, DateTimeUtils.formatDateTime(entry.joinedAt))
                         } else {
                             binding.cardQueueStatus.visibility = View.GONE
+                            binding.btnJoinWaitlist.visibility = if (state is UiState.Empty) View.VISIBLE else View.GONE
                         }
                     }
                 }

@@ -11,6 +11,7 @@ import com.group29.eventhub.common.exception.ErrorCode
 import com.group29.eventhub.common.util.UuidV7Generator
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
 
 @Service
@@ -102,21 +103,45 @@ class ProfileService(
 
     @Transactional
     fun registerDeviceToken(userId: UUID, request: RegisterDeviceTokenRequest) {
-        val existing = deviceTokenRepository.findByFcmToken(request.fcmToken)
+        val cleanToken = request.fcmToken.trim()
+        if (cleanToken.isEmpty() || cleanToken.length > 512) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "FCM token không hợp lệ.")
+        }
+        val normalizedPlatform = request.platform.trim().uppercase().ifBlank { "ANDROID" }
+        if (normalizedPlatform !in setOf("ANDROID", "IOS", "WEB")) {
+            throw BusinessException(
+                ErrorCode.BAD_REQUEST,
+                "Nền tảng thiết bị không hợp lệ (chỉ chấp nhận ANDROID, IOS, WEB)."
+            )
+        }
+
+        val existing = deviceTokenRepository.findByFcmToken(cleanToken)
         if (existing != null) {
             existing.userId = userId
-            existing.platform = request.platform.uppercase()
+            existing.platform = normalizedPlatform
             existing.isActive = true
+            existing.updatedAt = Instant.now()
             deviceTokenRepository.save(existing)
         } else {
             deviceTokenRepository.save(
                 DeviceTokenEntity(
                     id = UuidV7Generator.next(),
                     userId = userId,
-                    fcmToken = request.fcmToken,
-                    platform = request.platform.uppercase()
+                    fcmToken = cleanToken,
+                    platform = normalizedPlatform,
+                    isActive = true
                 )
             )
+        }
+    }
+
+    @Transactional
+    fun unregisterDeviceToken(userId: UUID, fcmToken: String?) {
+        val cleanToken = fcmToken?.trim()?.takeIf { it.isNotEmpty() }
+        if (cleanToken != null) {
+            deviceTokenRepository.deleteByUserIdAndFcmToken(userId, cleanToken)
+        } else {
+            deviceTokenRepository.deleteAllByUserId(userId)
         }
     }
 }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 
 class SecretMissionDetailViewModel(
     private val questRepo: QuestRepository = ServiceLocator.questRepository
@@ -48,9 +49,20 @@ class SecretMissionDetailViewModel(
         }
     }
 
-    fun submitEvidence(evidence: String, onResult: (Boolean, String) -> Unit) {
+    fun uploadEvidencePhoto(filePart: MultipartBody.Part, onResult: (Boolean, String?, String) -> Unit) {
         viewModelScope.launch {
-            val result = questRepo.submitMissionEvidence(currentMissionId, evidence)
+            val result = questRepo.uploadMissionEvidenceFile(currentMissionId, filePart)
+            if (result.isSuccess) {
+                onResult(true, result.getOrNull(), "Đã tải ảnh minh chứng lên máy chủ!")
+            } else {
+                onResult(false, null, result.exceptionOrNull()?.message ?: "Tải ảnh thất bại.")
+            }
+        }
+    }
+
+    fun submitEvidence(evidence: String, evidenceFileUrl: String? = null, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val result = questRepo.submitMissionEvidence(currentMissionId, evidence, evidenceFileUrl)
             if (result.isSuccess) {
                 onResult(true, "Đã gửi bằng chứng! Đang chờ Ban tổ chức duyệt.")
             } else {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "868898590322",
+    "project_id": "smarteventhub",
+    "storage_bucket": "smarteventhub.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:868898590322:android:e9cf7854692c34365bfceb",
+        "android_client_info": {
+          "package_name": "com.group29.eventapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-cMi7xtmkABtW8cvkr5WJ6mA5HXbFdHk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

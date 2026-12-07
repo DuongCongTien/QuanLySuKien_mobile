@@ -18,3 +18,5 @@ local.properties
 backend/.gradle/
 backend/build/
 backend/uploads/
+*firebase-adminsdk*.json
+*-firebase-adminsdk-*.json

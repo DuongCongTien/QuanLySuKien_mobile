@@ -6,11 +6,13 @@ import org.springframework.dao.CannotAcquireLockException
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.AuthenticationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.multipart.MaxUploadSizeExceededException
 import java.time.Instant
 
 @RestControllerAdvice
@@ -48,6 +50,20 @@ class GlobalExceptionHandler(
                 code = ErrorCode.VALIDATION_ERROR.name,
                 message = msg,
                 details = mapOf("fields" to fieldErrors),
+                timestamp = Instant.now()
+            )
+        )
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun handleMessageNotReadable(ex: HttpMessageNotReadableException): ResponseEntity<ApiErrorResponse> {
+        val locale = LocaleContextHolder.getLocale()
+        val msg = messageSource.getMessage("error.validation", null, "Dữ liệu không hợp lệ", locale)!!
+        return ResponseEntity.badRequest().body(
+            ApiErrorResponse(
+                code = ErrorCode.VALIDATION_ERROR.name,
+                message = msg,
+                details = mapOf("reason" to "MALFORMED_JSON_OR_INVALID_TYPE"),
                 timestamp = Instant.now()
             )
         )
@@ -97,6 +113,17 @@ class GlobalExceptionHandler(
             ApiErrorResponse(
                 code = "CONCURRENT_CONFLICT",
                 message = "Hệ thống đang có nhiều thao tác đồng thời. Vui lòng thử lại.",
+                timestamp = Instant.now()
+            )
+        )
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException::class)
+    fun handleMaxUploadSize(ex: MaxUploadSizeExceededException): ResponseEntity<ApiErrorResponse> {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(
+            ApiErrorResponse(
+                code = ErrorCode.VALIDATION_ERROR.name,
+                message = "Dung lượng tệp tải lên vượt quá giới hạn cho phép của máy chủ.",
                 timestamp = Instant.now()
             )
         )

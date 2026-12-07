@@ -38,6 +38,7 @@ enum class QuestCompletionStatus(val displayName: String) {
 }
 
 enum class ConnectionStatus(val displayName: String) {
+    None("Chưa kết nối"),
     Pending("Chờ phản hồi"),
     Accepted("Đã kết nối"),
     Declined("Đã từ chối"),
@@ -186,6 +187,7 @@ data class SecretMissionModel(
     val assignmentStatus: MissionAssignmentStatus,
     val expiresAt: Long,
     val evidenceSubmitted: String? = null,
+    val evidenceFileUrl: String? = null,
     val rejectionReason: String? = null,
     val isClaimed: Boolean = false
 )
@@ -253,6 +255,18 @@ data class NotificationModel(
     val targetId: String? = null
 )
 
+data class JourneyAlternativeModel(
+    val id: String,
+    val alternativeSessionId: String? = null,
+    val alternativeTitle: String,
+    val alternativeLocation: String,
+    val startTime: Long,
+    val endTime: Long,
+    val reason: String,
+    val fitScore: Int,
+    val isApplied: Boolean = false
+)
+
 data class JourneyStepModel(
     val id: String,
     val journeyId: String,
@@ -269,7 +283,9 @@ data class JourneyStepModel(
     val requiresCheckIn: Boolean = true,
     val isCheckedIn: Boolean = false,
     val prerequisiteStepId: String? = null,
-    val skipReason: String? = null
+    val skipReason: String? = null,
+    val hasConflict: Boolean = false,
+    val alternatives: List<JourneyAlternativeModel> = emptyList()
 )
 
 data class UserJourneyModel(
@@ -285,6 +301,24 @@ data class UserJourneyModel(
     val progressPercent: Int
 )
 
+data class CapsuleAttachmentModel(
+    val id: String,
+    val fileName: String,
+    val contentType: String,
+    val size: Long,
+    val downloadUrl: String,
+    val createdAt: Long
+)
+
+data class CapsuleReplyModel(
+    val id: String,
+    val capsuleId: String,
+    val authorUserId: String,
+    val authorName: String,
+    val content: String,
+    val createdAt: Long
+)
+
 data class TimeCapsuleModel(
     val id: String,
     val eventId: String,
@@ -298,7 +332,9 @@ data class TimeCapsuleModel(
     val createdAt: Long,
     val unlockAt: Long,
     val openedAt: Long? = null,
-    val isPublic: Boolean = false
+    val isPublic: Boolean = false,
+    val attachmentCount: Int = 0,
+    val attachments: List<CapsuleAttachmentModel> = emptyList()
 )
 
 data class WaitlistEntryModel(
