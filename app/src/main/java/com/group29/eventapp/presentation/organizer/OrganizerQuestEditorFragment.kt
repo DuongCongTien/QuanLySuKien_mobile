@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.group29.eventapp.R
 import com.group29.eventapp.common.UiState
+import com.group29.eventapp.data.model.QuestModel
 import com.group29.eventapp.databinding.DialogAddQuestBinding
 import com.group29.eventapp.databinding.FragmentOrganizerQuestEditorBinding
 import com.group29.eventapp.presentation.organizer.adapter.OrganizerQuestAdapter
@@ -53,7 +54,7 @@ class OrganizerQuestEditorFragment : Fragment() {
 
     private fun setupRecyclerView() {
         questAdapter = OrganizerQuestAdapter { quest ->
-            Toast.makeText(requireContext(), "Nhiệm vụ: ${quest.title}", Toast.LENGTH_SHORT).show()
+            showQuestActionDialog(quest)
         }
         binding.rvQuests.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -109,6 +110,78 @@ class OrganizerQuestEditorFragment : Fragment() {
         }
 
         dialog.show()
+    }
+
+    private fun showQuestActionDialog(quest: QuestModel) {
+        val options = arrayOf("Chỉnh sửa nhiệm vụ", "Xóa nhiệm vụ")
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(quest.title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showEditQuestDialog(quest)
+                    1 -> confirmDeleteQuest(quest)
+                }
+            }
+            .setNegativeButton(R.string.btn_close, null)
+            .show()
+    }
+
+    private fun showEditQuestDialog(quest: QuestModel) {
+        val dialogBinding = DialogAddQuestBinding.inflate(layoutInflater)
+        dialogBinding.etQuestTitle.setText(quest.title)
+        dialogBinding.etQuestDesc.setText(quest.description)
+        dialogBinding.etQuestPoints.setText(quest.points.toString())
+        dialogBinding.etQuestMaxAttempts.setText(quest.maxAttempts.toString())
+        dialogBinding.etQuestVerification.setText(quest.verificationMethod)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogBinding.root)
+            .create()
+
+        dialogBinding.btnCancelDialog.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialogBinding.btnSaveQuest.setOnClickListener {
+            val title = dialogBinding.etQuestTitle.text.toString().trim()
+            val desc = dialogBinding.etQuestDesc.text.toString().trim()
+            val pointsStr = dialogBinding.etQuestPoints.text.toString().trim()
+            val maxAttemptsStr = dialogBinding.etQuestMaxAttempts.text.toString().trim()
+            val verification = dialogBinding.etQuestVerification.text.toString().trim()
+
+            if (title.isEmpty()) {
+                dialogBinding.tilQuestTitle.error = getString(R.string.val_field_required)
+                return@setOnClickListener
+            }
+            if (desc.isEmpty()) {
+                dialogBinding.tilQuestDesc.error = getString(R.string.val_field_required)
+                return@setOnClickListener
+            }
+            val points = pointsStr.toIntOrNull() ?: quest.points
+            val maxAttempts = maxAttemptsStr.toIntOrNull() ?: quest.maxAttempts
+
+            viewModel.updateQuest(quest, title, desc, points, maxAttempts, verification) { success, msg ->
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                if (success) {
+                    dialog.dismiss()
+                }
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun confirmDeleteQuest(quest: QuestModel) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Xóa nhiệm vụ?")
+            .setMessage("Bạn chắc chắn muốn xóa nhiệm vụ \"${quest.title}\"?")
+            .setPositiveButton("Xóa") { _, _ ->
+                viewModel.deleteQuest(quest.id) { _, msg ->
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun observeViewModel() {

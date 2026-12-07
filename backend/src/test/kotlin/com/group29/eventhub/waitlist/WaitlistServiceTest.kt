@@ -12,6 +12,7 @@ import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
 import com.group29.eventhub.notification.dto.NotificationDto
 import com.group29.eventhub.notification.service.NotificationService
+import com.group29.eventhub.registration.dto.CheckInStatusDto
 import com.group29.eventhub.registration.dto.RegistrationDto
 import com.group29.eventhub.registration.repository.RegistrationRepository
 import com.group29.eventhub.registration.service.RegistrationService
@@ -100,7 +101,7 @@ class WaitlistServiceTest {
         whenever(registrationRepository.save(any())).thenAnswer { it.arguments[0] }
         whenever(registrationService.toDto(any())).thenAnswer { inv ->
             val r = inv.arguments[0] as com.group29.eventhub.registration.entity.RegistrationEntity
-            RegistrationDto(r.id, null, r.eventId, r.userId, "User", "u@b.vn", r.status, "NotCheckedIn", r.ticketCode, r.qrToken, 0L, null)
+            RegistrationDto(r.id, null, r.eventId, r.userId, "User", "u@b.vn", r.status, CheckInStatusDto.NOT_CHECKED_IN, r.ticketCode, r.qrToken, 0L, null)
         }
 
         val res = waitlistService.respondToSeatOffer(userId, offerId.toString(), true)

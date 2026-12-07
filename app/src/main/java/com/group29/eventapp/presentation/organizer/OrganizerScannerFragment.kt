@@ -11,11 +11,15 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.group29.eventapp.R
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.data.remote.ApiClient
+import com.group29.eventapp.data.remote.ManualCheckInRequestDto
 import com.group29.eventapp.data.remote.RegistrationDto
 import com.group29.eventapp.data.remote.ScanQrRequestDto
 import com.group29.eventapp.databinding.DialogScanResultBinding
@@ -54,6 +58,14 @@ class OrganizerScannerFragment : Fragment() {
 
     private fun setupScannerActions() {
         binding.ivScannerFrame.setOnClickListener {
+            launchCameraQrScanner()
+        }
+
+        binding.btnOpenCameraScan.setOnClickListener {
+            launchCameraQrScanner()
+        }
+
+        binding.btnManualTicketInput.setOnClickListener {
             showManualTicketInputDialog()
         }
 
@@ -134,12 +146,43 @@ class OrganizerScannerFragment : Fragment() {
         }.getOrDefault(emptyList())
     }
 
+    private fun launchCameraQrScanner() {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .build()
+        runCatching {
+            GmsBarcodeScanning.getClient(requireContext(), options)
+                .startScan()
+                .addOnSuccessListener { barcode ->
+                    val raw = barcode.rawValue?.trim()
+                    if (!raw.isNullOrEmpty()) {
+                        executeServerScan(qrOrTicket = raw, targetEventId = null)
+                    } else {
+                        Toast.makeText(requireContext(), "Không đọc được nội dung mã QR.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .addOnFailureListener {
+                    showManualTicketInputDialog()
+                }
+        }.onFailure {
+            showManualTicketInputDialog()
+        }
+    }
+
     private fun executeServerScan(qrOrTicket: String, targetEventId: String?) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val res = ApiClient.apiService.scanQrTicket(
-                    ScanQrRequestDto(qrToken = qrOrTicket, eventId = targetEventId)
-                )
+                val trimmed = qrOrTicket.trim()
+                val isSignedQrToken = trimmed.count { it == '.' } >= 2
+                val res = if (isSignedQrToken) {
+                    ApiClient.apiService.scanQrTicket(
+                        ScanQrRequestDto(qrToken = trimmed, eventId = targetEventId)
+                    )
+                } else {
+                    ApiClient.apiService.manualCheckIn(
+                        ManualCheckInRequestDto(ticketCode = trimmed, eventId = targetEventId)
+                    )
+                }
                 val body = res.body()
                 if (!res.isSuccessful || body == null) {
                     showScanResult(

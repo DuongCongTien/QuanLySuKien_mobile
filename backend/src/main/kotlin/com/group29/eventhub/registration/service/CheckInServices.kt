@@ -90,17 +90,25 @@ class CheckInService(
         }
 
         if (reg == null) {
-            val msg = "Mã QR không hợp lệ hoặc không tồn tại trong hệ thống."
+            val trimmedToken = request.qrToken.trim()
+            val isRawTicketCode = trimmedToken.startsWith("SEH-", ignoreCase = true) ||
+                registrationRepository.findByTicketCodeAndDeletedAtIsNull(trimmedToken) != null
+            val detailCode = if (isRawTicketCode) "RAW_TICKET_CODE_NOT_ALLOWED" else "INVALID_SIGNATURE_OR_NOT_FOUND"
+            val msg = if (isRawTicketCode) {
+                "Endpoint /api/v1/checkin/scan chỉ chấp nhận mã QR đã ký. Để check-in thủ công bằng ticketCode, vui lòng dùng POST /api/v1/checkin/manual."
+            } else {
+                "Mã QR không hợp lệ hoặc không tồn tại trong hệ thống."
+            }
             scanLogRecorder.record(
                 eventId = targetEvent?.id,
                 registrationId = null,
                 token = request.qrToken,
                 result = ScanResult.INVALID_TICKET,
-                detailCode = "INVALID_SIGNATURE_OR_NOT_FOUND",
+                detailCode = detailCode,
                 detailMessage = msg,
                 scannerUserId = scannerUserId
             )
-            return ScanQrResponse(ScanResult.INVALID_TICKET, "INVALID_SIGNATURE_OR_NOT_FOUND", msg, null, null, null, null)
+            return ScanQrResponse(ScanResult.INVALID_TICKET, detailCode, msg, null, null, null, null)
         }
 
         val event = targetEvent ?: eventRepository.findByIdAndDeletedAtIsNull(reg.eventId)
@@ -175,16 +183,47 @@ class CheckInService(
 
     @Transactional
     fun manualCheckIn(organizerId: UUID, request: ManualCheckInRequest): ScanQrResponse {
+        val cleanTicketCode = request.ticketCode?.trim()?.takeIf { it.isNotEmpty() }
+        if (request.registrationId == null && cleanTicketCode == null) {
+            throw BusinessException(ErrorCode.BAD_REQUEST, "Cần cung cấp registrationId hoặc ticketCode.")
+        }
+
+        val targetEvent = request.eventId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            val ev = eventService.resolveEventEntity(it)
+            if (ev.organizerId != organizerId) {
+                throw BusinessException(ErrorCode.PERMISSION_DENIED, "Chỉ Ban tổ chức sở hữu sự kiện mới được check-in.")
+            }
+            ev
+        }
+
+        val tokenLabel = cleanTicketCode ?: request.registrationId.toString()
         val reg = when {
             request.registrationId != null -> registrationRepository.findByIdAndDeletedAtIsNull(request.registrationId)
-            !request.ticketCode.isNullOrBlank() -> registrationRepository.findByTicketCodeAndDeletedAtIsNull(request.ticketCode.trim())
-            else -> throw BusinessException(ErrorCode.BAD_REQUEST, "Cần cung cấp registrationId hoặc ticketCode.")
-        } ?: throw BusinessException(ErrorCode.REGISTRATION_NOT_FOUND)
+            cleanTicketCode != null -> registrationRepository.findByTicketCodeAndDeletedAtIsNull(cleanTicketCode)
+            else -> null
+        }
 
-        val event = eventRepository.findByIdAndDeletedAtIsNull(reg.eventId)
+        if (reg == null) {
+            val msg = "Không tìm thấy vé với mã đã cung cấp."
+            scanLogRecorder.record(targetEvent?.id, null, tokenLabel, ScanResult.INVALID_TICKET, "TICKET_NOT_FOUND", msg, organizerId)
+            return ScanQrResponse(ScanResult.INVALID_TICKET, "TICKET_NOT_FOUND", msg, null, null, cleanTicketCode, null)
+        }
+
+        val regEvent = eventRepository.findByIdAndDeletedAtIsNull(reg.eventId)
             ?: throw BusinessException(ErrorCode.EVENT_NOT_FOUND)
 
-        if (event.organizerId != organizerId) {
+        if (targetEvent != null && reg.eventId != targetEvent.id) {
+            val sameOwner = regEvent.organizerId == organizerId
+            val attendeeUser = if (sameOwner) userRepository.findById(reg.userId).orElse(null) else null
+            val attendeeProfile = if (sameOwner) userProfileRepository.findById(reg.userId).orElse(null) else null
+            val attendeeName = attendeeProfile?.fullName ?: attendeeUser?.email
+            val attendeeEmail = attendeeUser?.email
+            val msg = "Vé không thuộc sự kiện đang chọn."
+            scanLogRecorder.record(targetEvent.id, reg.id, tokenLabel, ScanResult.INVALID_TICKET, "WRONG_EVENT", msg, organizerId)
+            return ScanQrResponse(ScanResult.INVALID_TICKET, "WRONG_EVENT", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
+        }
+
+        if (regEvent.organizerId != organizerId) {
             throw BusinessException(ErrorCode.PERMISSION_DENIED, "Chỉ Ban tổ chức sở hữu sự kiện mới được check-in.")
         }
 
@@ -194,18 +233,24 @@ class CheckInService(
         val attendeeEmail = attendeeUser?.email
 
         if (reg.status == "CANCELLED") {
-            throw BusinessException(ErrorCode.BAD_REQUEST, "Vé đã bị hủy.")
+            val msg = "Vé này đã bị hủy trước đó."
+            scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.INVALID_TICKET, "CANCELLED_TICKET", msg, organizerId)
+            return ScanQrResponse(ScanResult.INVALID_TICKET, "CANCELLED_TICKET", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
         }
-        if (event.status in setOf("ENDED", "CANCELLED")) {
-            return ScanQrResponse(ScanResult.EVENT_ENDED, "EVENT_ENDED", "Sự kiện đã kết thúc.", attendeeName, attendeeEmail, reg.ticketCode, null)
+        if (regEvent.status in setOf("ENDED", "CANCELLED")) {
+            val msg = "Sự kiện đã kết thúc hoặc đã bị hủy."
+            scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, organizerId)
+            return ScanQrResponse(ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
         }
 
         val existing = checkInRepository.findByRegistrationId(reg.id)
         if (reg.status == "ATTENDED" || existing != null) {
+            val msg = "Người tham dự đã check-in trước đó."
+            scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.ALREADY_CHECKED_IN, "ALREADY_CHECKED_IN", msg, organizerId)
             return ScanQrResponse(
                 ScanResult.ALREADY_CHECKED_IN,
                 "ALREADY_CHECKED_IN",
-                "Người tham dự đã check-in trước đó.",
+                msg,
                 attendeeName,
                 attendeeEmail,
                 reg.ticketCode,
@@ -218,7 +263,7 @@ class CheckInService(
             CheckInEntity(
                 id = UuidV7Generator.next(),
                 registrationId = reg.id,
-                eventId = event.id,
+                eventId = regEvent.id,
                 checkedInAt = now,
                 method = "MANUAL",
                 performedByUserId = organizerId,
@@ -228,6 +273,8 @@ class CheckInService(
         reg.status = "ATTENDED"
         registrationRepository.save(reg)
 
-        return ScanQrResponse(ScanResult.VALID, "OK", "Check-in thủ công thành công!", attendeeName, attendeeEmail, reg.ticketCode, now.toEpochMilli())
+        val okMsg = "Check-in thủ công thành công!"
+        scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.VALID, "OK", okMsg, organizerId)
+        return ScanQrResponse(ScanResult.VALID, "OK", okMsg, attendeeName, attendeeEmail, reg.ticketCode, now.toEpochMilli())
     }
 }

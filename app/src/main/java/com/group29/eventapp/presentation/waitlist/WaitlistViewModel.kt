@@ -24,8 +24,10 @@ class WaitlistViewModel(
     val activeOffer: StateFlow<SeatOfferModel?> = _activeOffer.asStateFlow()
 
     private var currentEntryId: String = ""
+    private var currentEventId: String = "event_4"
 
     fun loadStatus(eventId: String = "event_4", userId: String = com.group29.eventapp.common.SessionManager.currentUserId.value) {
+        currentEventId = eventId
         viewModelScope.launch {
             _entryState.value = UiState.Loading
             val entry = waitlistRepo.getUserWaitlistEntry(eventId, userId)
@@ -44,6 +46,23 @@ class WaitlistViewModel(
                 } else {
                     _activeOffer.value = null
                 }
+            }
+        }
+    }
+
+    fun joinWaitlist(onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val uid = com.group29.eventapp.common.SessionManager.currentUserId.value
+            val uname = com.group29.eventapp.common.SessionManager.currentUserName.value
+            val uemail = com.group29.eventapp.common.SessionManager.currentUserEmail.value
+            val result = waitlistRepo.joinWaitlist(currentEventId, uid, uname, uemail)
+            if (result.isSuccess) {
+                val entry = result.getOrThrow()
+                currentEntryId = entry.id
+                _entryState.value = UiState.Success(entry)
+                onResult(true, "Đã tham gia danh sách chờ (vị trí #${entry.queuePosition})!")
+            } else {
+                onResult(false, result.exceptionOrNull()?.message ?: "Không thể tham gia danh sách chờ.")
             }
         }
     }

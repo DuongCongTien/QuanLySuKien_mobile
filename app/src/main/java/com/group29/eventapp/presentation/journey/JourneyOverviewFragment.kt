@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.group29.eventapp.R
+import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.UserJourneyStatus
@@ -88,18 +89,43 @@ class JourneyOverviewFragment : Fragment() {
     }
 
     private fun showAlternativeBottomSheet() {
+        val currentJourney = (viewModel.journeyState.value as? UiState.Success)?.data
+        val candidateStep = currentJourney?.steps?.firstOrNull { it.alternatives.isNotEmpty() }
+        val candidateAlt = candidateStep?.alternatives?.firstOrNull { !it.isApplied }
+            ?: candidateStep?.alternatives?.firstOrNull()
+
         val dialog = BottomSheetDialog(requireContext())
         val dialogBinding = BottomSheetJourneyAlternativeBinding.inflate(layoutInflater)
         dialog.setContentView(dialogBinding.root)
+
+        if (candidateStep != null && candidateAlt != null) {
+            dialogBinding.tvAlternativeTitle.text =
+                "${candidateAlt.alternativeTitle} (${DateTimeUtils.formatTimeOnly(candidateAlt.startTime)})"
+            dialogBinding.tvAlternativeDesc.text =
+                "Địa điểm: ${candidateAlt.alternativeLocation}\n${candidateAlt.reason}"
+            dialogBinding.btnAcceptAlternative.isEnabled = true
+        } else {
+            dialogBinding.tvAlternativeTitle.text = "Chưa có phương án thay thế"
+            dialogBinding.tvAlternativeDesc.text = "Hành trình hiện tại không có phiên thay thế cần áp dụng."
+            dialogBinding.btnAcceptAlternative.isEnabled = false
+        }
 
         dialogBinding.btnDismissAlternative.setOnClickListener {
             dialog.dismiss()
         }
 
         dialogBinding.btnAcceptAlternative.setOnClickListener {
-            Toast.makeText(requireContext(), "Đã áp dụng phương án thay thế thành công!", Toast.LENGTH_SHORT).show()
-            binding.cardNeedsUpdate.visibility = View.GONE
-            dialog.dismiss()
+            if (candidateStep == null || candidateAlt == null) return@setOnClickListener
+            dialogBinding.btnAcceptAlternative.isEnabled = false
+            viewModel.applyAlternative(candidateStep.id, candidateAlt.id) { success, msg ->
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                if (success) {
+                    binding.cardNeedsUpdate.visibility = View.GONE
+                    dialog.dismiss()
+                } else {
+                    dialogBinding.btnAcceptAlternative.isEnabled = true
+                }
+            }
         }
 
         dialog.show()

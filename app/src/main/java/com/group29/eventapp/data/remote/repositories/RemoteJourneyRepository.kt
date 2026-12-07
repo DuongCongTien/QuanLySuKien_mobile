@@ -97,6 +97,18 @@ class RemoteJourneyRepository(
         }
     }
 
+    override suspend fun applyAlternative(stepId: String, alternativeId: String): Result<UserJourneyModel> {
+        return runCatching {
+            val response = api.applyJourneyAlternative(stepId, ApplyAlternativeRequestDto(alternativeId = alternativeId))
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Không thể áp dụng phương án thay thế."))
+            }
+            val model = response.body()!!.toModel()
+            journeyFlow.value = model
+            model
+        }
+    }
+
     override suspend fun simulateScheduleChange(eventId: String): Boolean {
         val response = api.triggerScheduleChange(eventId)
         if (response.isSuccessful) {

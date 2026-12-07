@@ -54,19 +54,24 @@ class RemoteRegistrationRepository(
         return api.cancelRegistration(registrationId).isSuccessful
     }
 
-    override suspend fun verifyAndCheckInTicket(ticketCode: String): Result<RegistrationModel> {
+    override suspend fun verifyAndCheckInTicket(ticketCode: String, eventId: String?): Result<RegistrationModel> {
         return runCatching {
-            val response = api.scanQrTicket(ScanQrRequestDto(qrToken = ticketCode))
+            val response = api.manualCheckIn(
+                ManualCheckInRequestDto(
+                    ticketCode = ticketCode,
+                    eventId = eventId
+                )
+            )
             if (!response.isSuccessful || response.body() == null) {
                 throw IllegalStateException(ApiClient.extractErrorMessage(response, "Check-in thất bại."))
             }
             val scan = response.body()!!
-            if (scan.scanResult != "VALID") {
+            if (scan.scanResult != "VALID" && scan.scanResult != "ALREADY_CHECKED_IN") {
                 throw IllegalStateException(scan.message)
             }
             RegistrationModel(
                 id = scan.ticketCode ?: ticketCode,
-                eventId = "",
+                eventId = eventId ?: "",
                 userId = "",
                 userName = scan.attendeeName ?: "Người tham dự",
                 userEmail = scan.attendeeEmail ?: "",

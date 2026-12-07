@@ -47,18 +47,20 @@
             android:padding="@dimen/padding_medium">
 
             <TextView
+                android:id="@+id/tvAlternativeTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Phương án thay thế đề xuất: Phiên Edge AI (10:30)"
+                android:text="Phương án thay thế đề xuất"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="@color/color_primary"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvAlternativeDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Chuyển sang theo dõi phiên Demo Lab trực tiếp tại Tầng 2, tránh bị trùng giờ với phiên Báo cáo chính."
+                android:text="Chưa có phương án thay thế từ máy chủ."
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="@color/color_on_surface_variant" />
         </LinearLayout>

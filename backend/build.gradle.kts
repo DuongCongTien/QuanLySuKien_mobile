@@ -28,6 +28,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
 
     // Kotlin & Jackson
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -45,6 +46,13 @@ dependencies {
 
     // OpenAPI / Swagger UI
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5")
+
+    // Firebase Admin SDK (FCM Push Notifications)
+    implementation("com.google.firebase:firebase-admin:9.4.3")
+
+    // ZXing QR Code PNG Generator
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:javase:3.5.3")
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")

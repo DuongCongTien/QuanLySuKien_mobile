@@ -13,6 +13,8 @@ import com.group29.eventhub.event.entity.EventEntity
 import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.registration.dto.CheckInStatusDto
+import com.group29.eventhub.registration.entity.CheckInEntity
 import com.group29.eventhub.registration.entity.RegistrationEntity
 import com.group29.eventhub.registration.repository.CheckInRepository
 import com.group29.eventhub.registration.repository.RegistrationRepository
@@ -113,8 +115,23 @@ class RegistrationServiceTest {
         val reg = registrationService.registerEvent(userId, "event_1")
         assertEquals(2, calls.get())
         assertEquals("REGISTERED", reg.status)
+        assertEquals(CheckInStatusDto.NOT_CHECKED_IN, reg.checkInStatus)
         assertNotNull(qrTokenService.verifySignature(reg.qrToken))
         assertNotEquals(reg.ticketCode, reg.qrToken)
+    }
+
+    @Test
+    fun `toDto returns CHECKED_IN when checkIn record exists or status is ATTENDED`() {
+        val userId = UUID.randomUUID()
+        val eventId = UUID.randomUUID()
+        val regId = UUID.randomUUID()
+        val reg = RegistrationEntity(id = regId, eventId = eventId, userId = userId, status = "ATTENDED", ticketCode = "SEH-9", qrToken = "tok")
+        whenever(userRepository.findById(userId)).thenReturn(Optional.of(UserEntity(id = userId, email = "a@b.vn", passwordHash = "h")))
+        whenever(userProfileRepository.findById(userId)).thenReturn(Optional.of(UserProfileEntity(userId, "Nguyễn Văn A")))
+        whenever(checkInRepository.findByRegistrationId(regId)).thenReturn(CheckInEntity(registrationId = regId, eventId = eventId, performedByUserId = UUID.randomUUID()))
+
+        val dto = registrationService.toDto(reg)
+        assertEquals(CheckInStatusDto.CHECKED_IN, dto.checkInStatus)
     }
 
     @Test

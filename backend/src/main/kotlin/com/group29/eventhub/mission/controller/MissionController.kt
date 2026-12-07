@@ -40,7 +40,10 @@ class MissionController(
     }
 
     @PostMapping(
-        "/missions/{missionIdOrCode}/evidence-file",
+        value = [
+            "/missions/{missionIdOrCode}/evidence-file",
+            "/missions/{missionIdOrCode}/evidence/upload"
+        ],
         consumes = [MediaType.MULTIPART_FORM_DATA_VALUE]
     )
     @Operation(summary = "Tải lên ảnh/tệp bằng chứng Secret Mission")

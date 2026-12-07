@@ -51,12 +51,22 @@ class ProfileController(
     }
 
     @PostMapping("/device-token")
-    @Operation(summary = "Đăng ký FCM device token nhận thông báo đẩy")
+    @Operation(summary = "Đăng ký hoặc cập nhật FCM device token nhận thông báo đẩy")
     fun registerDeviceToken(
         @AuthenticationPrincipal principal: UserPrincipal,
         @Valid @RequestBody request: RegisterDeviceTokenRequest
     ): ResponseEntity<Map<String, String>> {
         profileService.registerDeviceToken(principal.userId, request)
         return ResponseEntity.ok(mapOf("message" to "Đã lưu device token"))
+    }
+
+    @DeleteMapping("/device-token")
+    @Operation(summary = "Hủy đăng ký FCM device token (1 thiết bị hoặc tất cả thiết bị của người dùng)")
+    fun unregisterDeviceToken(
+        @AuthenticationPrincipal principal: UserPrincipal,
+        @RequestParam(required = false) fcmToken: String?
+    ): ResponseEntity<Map<String, String>> {
+        profileService.unregisterDeviceToken(principal.userId, fcmToken)
+        return ResponseEntity.ok(mapOf("message" to "Đã gỡ device token"))
     }
 }

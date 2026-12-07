@@ -40,4 +40,16 @@ class JourneyOverviewViewModel(
             journeyRepo.simulateScheduleChange(currentEventId)
         }
     }
+
+    fun applyAlternative(stepId: String, alternativeId: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val result = journeyRepo.applyAlternative(stepId, alternativeId)
+            if (result.isSuccess) {
+                _journeyState.value = UiState.Success(result.getOrThrow())
+                onResult(true, "Đã áp dụng phương án thay thế thành công!")
+            } else {
+                onResult(false, result.exceptionOrNull()?.message ?: "Không thể áp dụng phương án thay thế.")
+            }
+        }
+    }
 }

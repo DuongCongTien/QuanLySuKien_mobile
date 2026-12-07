@@ -24,24 +24,68 @@ spring:
     baseline-on-migrate: false
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 15MB
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:15MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:50MB}
   messages:
     basename: messages
     encoding: UTF-8
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+management:
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
 
 server:
   port: ${SERVER_PORT:8080}
 
 app:
   timezone: Asia/Ho_Chi_Minh
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  reset-password-url-template: ${RESET_PASSWORD_URL_TEMPLATE:eventhub://reset-password?token={token}}
+  auth:
+    reset-token-ttl-minutes: ${RESET_PASSWORD_TTL_MINUTES:20}
+    expose-dev-reset-token: ${AUTH_EXPOSE_DEV_RESET_TOKEN:false}
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:noreply@eventhub.local}
+    smtp-auth: ${MAIL_SMTP_AUTH:true}
+    start-tls: ${MAIL_STARTTLS_ENABLE:true}
   storage:
+    root: ${STORAGE_ROOT:${STORAGE_LOCAL_DIR:./uploads}}
     local-dir: ${STORAGE_LOCAL_DIR:./uploads}
+  capsule:
+    max-attachments-per-capsule: ${CAPSULE_MAX_ATTACHMENTS:5}
+    max-file-size-bytes: ${CAPSULE_MAX_FILE_SIZE_BYTES:10485760}
+    default-share-expiry-hours: ${CAPSULE_SHARE_DEFAULT_EXPIRY_HOURS:168}
   waitlist:
     offer-ttl-minutes: 15
+  firebase:
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
+    credentials-json: ${FIREBASE_CREDENTIALS_JSON:}
+  notification:
+    sse-heartbeat-ms: ${SSE_HEARTBEAT_MS:25000}
+  ai:
+    provider: ${AI_PROVIDER:rule}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:}
+    base-url: ${AI_BASE_URL:}
+    timeout-ms: ${AI_TIMEOUT_MS:8000}
+    max-context-chars: ${AI_MAX_CONTEXT_CHARS:6000}
+    max-history-turns: ${AI_MAX_HISTORY_TURNS:4}
   rate-limit:
-    login-max-per-minute: 10
-    forgot-password-max-per-minute: 5
+    login-max-per-minute: ${RATE_LIMIT_LOGIN_PER_MIN:10}
+    forgot-password-max-per-minute: ${RATE_LIMIT_FORGOT_PASSWORD_PER_MIN:5}
+    forgot-password-per-email-max-per-minute: ${RATE_LIMIT_FORGOT_EMAIL_PER_MIN:3}
+    public-capsule-max-per-minute: ${RATE_LIMIT_PUBLIC_CAPSULE_PER_MIN:30}
+    assistant-max-per-minute: ${RATE_LIMIT_ASSISTANT_PER_MIN:20}
 
 springdoc:
   api-docs:

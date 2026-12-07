@@ -139,6 +139,7 @@ object RemoteMappers {
         },
         expiresAt = expiresAtMillis,
         evidenceSubmitted = evidenceSubmitted,
+        evidenceFileUrl = evidenceFileUrl,
         rejectionReason = rejectionReason,
         isClaimed = isClaimed
     )
@@ -161,6 +162,7 @@ object RemoteMappers {
         },
         expiresAt = System.currentTimeMillis() + 3_600_000L,
         evidenceSubmitted = evidenceSubmitted,
+        evidenceFileUrl = evidenceFileUrl,
         rejectionReason = rejectionReason,
         isClaimed = isClaimed
     )
@@ -183,10 +185,11 @@ object RemoteMappers {
         matchScore = matchScore,
         matchReason = matchReason,
         connectionStatus = when (connectionStatus.uppercase()) {
+            "PENDING" -> ConnectionStatus.Pending
             "ACCEPTED" -> ConnectionStatus.Accepted
             "DECLINED" -> ConnectionStatus.Declined
             "BLOCKED" -> ConnectionStatus.Blocked
-            else -> ConnectionStatus.Pending
+            else -> ConnectionStatus.None
         }
     )
 
@@ -197,6 +200,18 @@ object RemoteMappers {
         timestamp = timestampMillis,
         isFromAi = isFromAi,
         sourceReference = sourceReference
+    )
+
+    fun JourneyAlternativeDto.toModel(): JourneyAlternativeModel = JourneyAlternativeModel(
+        id = id,
+        alternativeSessionId = alternativeSessionId,
+        alternativeTitle = alternativeTitle,
+        alternativeLocation = alternativeLocation,
+        startTime = startTimeMillis,
+        endTime = endTimeMillis,
+        reason = reason,
+        fitScore = fitScore,
+        isApplied = isApplied
     )
 
     fun JourneyStepDto.toModel(): JourneyStepModel = JourneyStepModel(
@@ -224,7 +239,9 @@ object RemoteMappers {
         requiresCheckIn = requiresCheckIn,
         isCheckedIn = isCheckedIn,
         prerequisiteStepId = prerequisiteStepId,
-        skipReason = skipReason
+        skipReason = skipReason,
+        hasConflict = hasConflict,
+        alternatives = alternatives.map { it.toModel() }
     )
 
     fun UserJourneyDto.toModel(): UserJourneyModel = UserJourneyModel(
@@ -246,6 +263,24 @@ object RemoteMappers {
         },
         steps = steps.map { it.toModel() },
         progressPercent = progressPercent
+    )
+
+    fun CapsuleAttachmentDto.toModel(): CapsuleAttachmentModel = CapsuleAttachmentModel(
+        id = id,
+        fileName = fileName,
+        contentType = contentType,
+        size = size,
+        downloadUrl = downloadUrl,
+        createdAt = createdAtMillis
+    )
+
+    fun CapsuleReplyDto.toModel(): CapsuleReplyModel = CapsuleReplyModel(
+        id = id,
+        capsuleId = capsuleId,
+        authorUserId = authorUserId,
+        authorName = authorName,
+        content = content,
+        createdAt = createdAtMillis
     )
 
     fun TimeCapsuleDto.toModel(): TimeCapsuleModel = TimeCapsuleModel(
@@ -273,7 +308,9 @@ object RemoteMappers {
         createdAt = createdAtMillis,
         unlockAt = unlockAtMillis,
         openedAt = openedAtMillis,
-        isPublic = isPublic
+        isPublic = isPublic,
+        attachmentCount = attachmentCount,
+        attachments = attachments.map { it.toModel() }
     )
 
     fun WaitlistEntryDto.toModel(): WaitlistEntryModel = WaitlistEntryModel(

@@ -10,6 +10,7 @@ import com.group29.eventapp.domain.repository.QuestRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
+import okhttp3.MultipartBody
 
 class RemoteQuestRepository(
     private val api: EventHubApiService = ApiClient.apiService
@@ -62,9 +63,29 @@ class RemoteQuestRepository(
         }
     }
 
-    override suspend fun submitMissionEvidence(missionId: String, evidence: String): Result<SecretMissionModel> {
+    override suspend fun uploadMissionEvidenceFile(missionId: String, filePart: MultipartBody.Part): Result<String> {
         return runCatching {
-            val response = api.submitMissionEvidence(missionId, SubmitMissionEvidenceRequestDto(evidenceText = evidence))
+            val response = api.uploadMissionEvidence(missionId, filePart)
+            if (!response.isSuccessful || response.body() == null) {
+                throw IllegalStateException(ApiClient.extractErrorMessage(response, "Tải ảnh minh chứng thất bại."))
+            }
+            response.body()!!.fileUrl
+        }
+    }
+
+    override suspend fun submitMissionEvidence(
+        missionId: String,
+        evidence: String,
+        evidenceFileUrl: String?
+    ): Result<SecretMissionModel> {
+        return runCatching {
+            val response = api.submitMissionEvidence(
+                missionId,
+                SubmitMissionEvidenceRequestDto(
+                    evidenceText = evidence,
+                    evidenceFileUrl = evidenceFileUrl
+                )
+            )
             if (!response.isSuccessful || response.body() == null) {
                 throw IllegalStateException(ApiClient.extractErrorMessage(response, "Gửi bằng chứng thất bại."))
             }
@@ -118,6 +139,34 @@ class RemoteQuestRepository(
         )
         if (response.isSuccessful && response.body() != null) {
             questsFlow.value = listOf(response.body()!!.toModel()) + questsFlow.value
+            return true
+        }
+        return false
+    }
+
+    override suspend fun updateQuest(quest: QuestModel): Boolean {
+        val response = api.updateQuest(
+            questIdOrCode = quest.id,
+            request = CreateQuestRequestDto(
+                title = quest.title,
+                description = quest.description,
+                points = quest.points,
+                maxAttempts = quest.maxAttempts,
+                verificationMethod = quest.verificationMethod
+            )
+        )
+        if (response.isSuccessful && response.body() != null) {
+            val updated = response.body()!!.toModel()
+            questsFlow.value = questsFlow.value.map { if (it.id == updated.id) updated else it }
+            return true
+        }
+        return false
+    }
+
+    override suspend fun deleteQuest(questId: String): Boolean {
+        val response = api.deleteQuest(questId)
+        if (response.isSuccessful) {
+            questsFlow.value = questsFlow.value.filterNot { it.id == questId }
             return true
         }
         return false

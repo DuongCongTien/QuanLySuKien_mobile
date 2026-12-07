@@ -1,8 +1,16 @@
 package com.group29.eventapp
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,6 +24,7 @@ import androidx.navigation.fragment.NavHostFragment
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UserRole
 import com.group29.eventapp.databinding.ActivityMainBinding
+import com.group29.eventapp.fcm.FcmTokenManager
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -23,6 +32,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private var isSyncingBottomNav = false
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* no-op */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +52,81 @@ class MainActivity : AppCompatActivity() {
         setupWindowInsets()
         setupBottomNavigation()
         observeSession()
+        requestNotificationPermissionIfNeeded()
+        handleIncomingIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun handleIncomingIntent(incoming: Intent?) {
+        if (incoming == null) return
+        val deepLinkUri: Uri? = incoming.data ?: incoming.getStringExtra("deepLink")
+            ?.takeIf { it.isNotBlank() }
+            ?.let(Uri::parse)
+
+        val typeExtra = incoming.getStringExtra("type")
+        val targetId = incoming.getStringExtra("targetId")
+        val eventId = incoming.getStringExtra("eventId")
+
+        if (deepLinkUri != null && deepLinkUri.scheme == "eventhub") {
+            when (deepLinkUri.host) {
+                "reset-password" -> {
+                    val token = deepLinkUri.getQueryParameter("token").orEmpty()
+                    navController.navigate(R.id.resetPasswordFragment, bundleOf("token" to token))
+                    return
+                }
+                "waitlist" -> if (SessionManager.isLoggedIn.value) {
+                    val dest = if (deepLinkUri.path?.contains("offer") == true) {
+                        R.id.seatOfferFragment
+                    } else {
+                        R.id.waitlistJoinFragment
+                    }
+                    navController.navigate(dest, bundleOf("eventId" to (eventId ?: deepLinkUri.getQueryParameter("eventId") ?: "event_4")))
+                    return
+                }
+                "capsules" -> if (SessionManager.isLoggedIn.value) {
+                    val capsuleId = targetId ?: deepLinkUri.getQueryParameter("targetId")
+                    if (!capsuleId.isNullOrBlank()) {
+                        navController.navigate(R.id.capsuleDetailFragment, bundleOf("capsuleId" to capsuleId))
+                    } else {
+                        navController.navigate(R.id.capsuleVaultFragment)
+                    }
+                    return
+                }
+                "missions" -> if (SessionManager.isLoggedIn.value) {
+                    val missionId = targetId ?: deepLinkUri.getQueryParameter("targetId")
+                    if (!missionId.isNullOrBlank()) {
+                        navController.navigate(
+                            R.id.secretMissionDetailFragment,
+                            bundleOf("missionId" to missionId, "eventId" to (eventId ?: "event_2"))
+                        )
+                    } else {
+                        navController.navigate(R.id.secretMissionInboxFragment)
+                    }
+                    return
+                }
+                "networking" -> if (SessionManager.isLoggedIn.value) {
+                    navController.navigate(R.id.smartMatchFragment)
+                    return
+                }
+            }
+        }
+
+        if (!typeExtra.isNullOrBlank() && SessionManager.isLoggedIn.value) {
+            navController.navigate(R.id.notificationFragment)
+        }
     }
 
     private fun setupWindowInsets() {
@@ -120,7 +207,8 @@ class MainActivity : AppCompatActivity() {
             when (destination.id) {
                 R.id.splashFragment,
                 R.id.loginFragment,
-                R.id.registerFragment -> {
+                R.id.registerFragment,
+                R.id.resetPasswordFragment -> {
                     binding.bottomNav.visibility = View.GONE
                 }
                 R.id.homeFragment,
@@ -162,13 +250,22 @@ class MainActivity : AppCompatActivity() {
     private fun observeSession() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                SessionManager.currentRole.collect { role ->
-                    if (role == UserRole.ORGANIZER) {
-                        binding.bottomNav.menu.clear()
-                        binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_organizer)
-                    } else {
-                        binding.bottomNav.menu.clear()
-                        binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_attendee)
+                launch {
+                    SessionManager.currentRole.collect { role ->
+                        if (role == UserRole.ORGANIZER) {
+                            binding.bottomNav.menu.clear()
+                            binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_organizer)
+                        } else {
+                            binding.bottomNav.menu.clear()
+                            binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_attendee)
+                        }
+                    }
+                }
+                launch {
+                    SessionManager.isLoggedIn.collect { loggedIn ->
+                        if (loggedIn) {
+                            FcmTokenManager.syncCurrentTokenAsync()
+                        }
                     }
                 }
             }

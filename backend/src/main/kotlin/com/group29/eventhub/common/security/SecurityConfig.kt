@@ -28,7 +28,10 @@ import java.util.concurrent.atomic.AtomicInteger
 @ConfigurationProperties(prefix = "app.rate-limit")
 data class RateLimitProperties(
     val loginMaxPerMinute: Int = 10,
-    val forgotPasswordMaxPerMinute: Int = 5
+    val forgotPasswordMaxPerMinute: Int = 5,
+    val forgotPasswordPerEmailMaxPerMinute: Int = 3,
+    val publicCapsuleMaxPerMinute: Int = 30,
+    val assistantMaxPerMinute: Int = 20
 )
 
 @Component
@@ -78,6 +81,7 @@ class RateLimitingFilter(
         val limit = when {
             path == "/api/v1/auth/login" && request.method == "POST" -> rateLimitProperties.loginMaxPerMinute
             path == "/api/v1/auth/forgot-password" && request.method == "POST" -> rateLimitProperties.forgotPasswordMaxPerMinute
+            path.startsWith("/api/v1/public/capsules/") && request.method == "GET" -> rateLimitProperties.publicCapsuleMaxPerMinute
             else -> null
         }
 
@@ -142,6 +146,7 @@ class SecurityConfig(
                 ).permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
+                        "/api/v1/public/capsules/**",
                         "/api/v1/categories/**",
                         "/api/v1/events",
                         "/api/v1/events/home",

@@ -56,6 +56,13 @@
         android:label="Register"
         tools:layout="@layout/fragment_register" />
 
+    <!-- 3b. Reset Password -->
+    <fragment
+        android:id="@+id/resetPasswordFragment"
+        android:name="com.group29.eventapp.presentation.auth.ResetPasswordFragment"
+        android:label="ResetPassword"
+        tools:layout="@layout/fragment_reset_password" />
+
     <!-- 4. Home (Attendee BottomNav) -->
     <fragment
         android:id="@+id/homeFragment"

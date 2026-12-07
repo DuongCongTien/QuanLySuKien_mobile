@@ -62,4 +62,41 @@ class OrganizerQuestEditorViewModel(
             }
         }
     }
+
+    fun updateQuest(
+        original: QuestModel,
+        title: String,
+        desc: String,
+        points: Int,
+        maxAttempts: Int,
+        verification: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val updated = original.copy(
+                title = title,
+                description = desc,
+                points = points,
+                maxAttempts = maxAttempts,
+                verificationMethod = verification
+            )
+            val success = questRepo.updateQuest(updated)
+            if (success) {
+                onResult(true, "Đã cập nhật nhiệm vụ!")
+            } else {
+                onResult(false, "Không thể cập nhật nhiệm vụ.")
+            }
+        }
+    }
+
+    fun deleteQuest(questId: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val success = questRepo.deleteQuest(questId)
+            if (success) {
+                onResult(true, "Đã xóa nhiệm vụ!")
+            } else {
+                onResult(false, "Không thể xóa nhiệm vụ.")
+            }
+        }
+    }
 }

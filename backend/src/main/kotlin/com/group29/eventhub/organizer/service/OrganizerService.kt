@@ -6,6 +6,7 @@ import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
 import com.group29.eventhub.organizer.dto.OrganizerDashboardDto
+import com.group29.eventhub.registration.dto.CheckInStatusDto
 import com.group29.eventhub.registration.dto.RegistrationDto
 import com.group29.eventhub.registration.repository.CheckInRepository
 import com.group29.eventhub.registration.repository.RegistrationRepository
@@ -77,8 +78,8 @@ class OrganizerService(
             .map { registrationService.toDto(it) }
 
         val byFilter = when (filter?.uppercase()) {
-            "CHECKED_IN" -> all.filter { it.checkInStatus == "CheckedIn" && it.status != "CANCELLED" }
-            "NOT_CHECKED_IN" -> all.filter { it.checkInStatus != "CheckedIn" && it.status != "CANCELLED" }
+            "CHECKED_IN" -> all.filter { it.checkInStatus == CheckInStatusDto.CHECKED_IN && it.status != "CANCELLED" }
+            "NOT_CHECKED_IN" -> all.filter { it.checkInStatus == CheckInStatusDto.NOT_CHECKED_IN && it.status != "CANCELLED" }
             "CANCELLED" -> all.filter { it.status == "CANCELLED" }
             else -> all
         }

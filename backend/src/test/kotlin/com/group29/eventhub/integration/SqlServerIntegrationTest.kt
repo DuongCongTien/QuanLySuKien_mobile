@@ -116,8 +116,22 @@ class SqlServerIntegrationTest {
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.ticketCode").isNotEmpty)
             .andExpect(jsonPath("$.qrToken").isNotEmpty)
+            .andExpect(jsonPath("$.checkInStatus").value("NOT_CHECKED_IN"))
             .andReturn()
-        val qrToken = objectMapper.readTree(regRes.response.contentAsString)["qrToken"].asText()
+        val regJson = objectMapper.readTree(regRes.response.contentAsString)
+        val qrToken = regJson["qrToken"].asText()
+        val ticketCode = regJson["ticketCode"].asText()
+
+        // 4b. Quét ticketCode thô ở /scan bị từ chối và hướng dẫn dùng /manual
+        mockMvc.perform(
+            post("/api/v1/checkin/scan")
+                .header("Authorization", "Bearer $organizerToken")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"qrToken":"$ticketCode"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.scanResult").value("INVALID_TICKET"))
+            .andExpect(jsonPath("$.detailCode").value("RAW_TICKET_CODE_NOT_ALLOWED"))
 
         // 5. Organizer quét QR -> VALID, quét lại -> ALREADY_CHECKED_IN
         mockMvc.perform(
@@ -134,6 +148,15 @@ class SqlServerIntegrationTest {
                 .header("Authorization", "Bearer $organizerToken")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"qrToken":"$qrToken"}""")
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.scanResult").value("ALREADY_CHECKED_IN"))
+
+        mockMvc.perform(
+            post("/api/v1/checkin/manual")
+                .header("Authorization", "Bearer $organizerToken")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"ticketCode":"$ticketCode","eventId":"event_1"}""")
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.scanResult").value("ALREADY_CHECKED_IN"))
@@ -166,6 +189,31 @@ class SqlServerIntegrationTest {
                 .header("Authorization", "Bearer $attendeeToken")
         )
             .andExpect(status().isBadRequest)
+
+        // 7b. Time Capsule đã mở khóa (tc_3 seed): reply & chia sẻ liên kết công khai (V6)
+        mockMvc.perform(
+            post("/api/v1/capsules/tc_3/replies")
+                .header("Authorization", "Bearer $attendeeToken")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"content":"Kỷ niệm rất đáng nhớ!"}""")
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.content").value("Kỷ niệm rất đáng nhớ!"))
+
+        val shareRes = mockMvc.perform(
+            post("/api/v1/capsules/tc_3/share")
+                .header("Authorization", "Bearer $attendeeToken")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"expiresInHours":24}""")
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.shareUrl").isNotEmpty)
+            .andReturn()
+        val shareToken = objectMapper.readTree(shareRes.response.contentAsString)["shareUrl"].asText().substringAfterLast('/')
+
+        mockMvc.perform(get("/api/v1/public/capsules/$shareToken"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.title").isNotEmpty)
 
         // 8. Secret Mission endpoint yêu cầu JWT khi chưa đăng nhập -> 401
         mockMvc.perform(get("/api/v1/events/event_2/missions"))

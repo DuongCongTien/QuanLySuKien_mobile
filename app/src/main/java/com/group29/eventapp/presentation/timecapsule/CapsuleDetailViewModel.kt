@@ -3,6 +3,7 @@ package com.group29.eventapp.presentation.timecapsule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.group29.eventapp.common.UiState
+import com.group29.eventapp.data.model.CapsuleReplyModel
 import com.group29.eventapp.data.model.TimeCapsuleModel
 import com.group29.eventapp.di.ServiceLocator
 import com.group29.eventapp.domain.repository.TimeCapsuleRepository
@@ -41,6 +42,35 @@ class CapsuleDetailViewModel(
                 onResult(true, "Mở khóa Hộp thời gian thành công!")
             } else {
                 onResult(false, result.exceptionOrNull()?.message ?: "Chưa tới thời điểm mở khóa.")
+            }
+        }
+    }
+
+    fun loadReplies(onResult: (Result<List<CapsuleReplyModel>>) -> Unit) {
+        viewModelScope.launch {
+            onResult(capsuleRepo.getReplies(currentCapsuleId))
+        }
+    }
+
+    fun addReply(content: String, onResult: (Boolean, String) -> Unit) {
+        viewModelScope.launch {
+            val res = capsuleRepo.addReply(currentCapsuleId, content)
+            if (res.isSuccess) {
+                onResult(true, "Đã gửi phản hồi thông điệp!")
+            } else {
+                onResult(false, res.exceptionOrNull()?.message ?: "Không thể gửi phản hồi.")
+            }
+        }
+    }
+
+    fun createShareLink(onResult: (Boolean, String?, String) -> Unit) {
+        viewModelScope.launch {
+            val res = capsuleRepo.createShareLink(currentCapsuleId)
+            if (res.isSuccess) {
+                val url = res.getOrThrow().shareUrl
+                onResult(true, url, "Đã tạo liên kết chia sẻ!")
+            } else {
+                onResult(false, null, res.exceptionOrNull()?.message ?: "Không thể tạo liên kết chia sẻ.")
             }
         }
     }

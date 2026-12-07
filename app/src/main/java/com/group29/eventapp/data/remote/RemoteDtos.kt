@@ -21,7 +21,10 @@ data class PagedResponseDto<T>(
 data class LoginRequestDto(val email: String, val password: String)
 data class RegisterRequestDto(val fullName: String, val email: String, val password: String, val role: String = "ATTENDEE")
 data class RefreshTokenRequestDto(val refreshToken: String)
+data class LogoutRequestDto(val refreshToken: String? = null, val fcmToken: String? = null)
 data class ForgotPasswordRequestDto(val email: String)
+data class ResetPasswordRequestDto(val token: String, val newPassword: String)
+data class RegisterDeviceTokenRequestDto(val fcmToken: String, val platform: String = "ANDROID")
 
 data class AuthUserDto(
     val id: String,
@@ -203,6 +206,13 @@ data class MyEventsResponseDto(
 
 data class ScanQrRequestDto(val qrToken: String, val eventId: String? = null)
 
+data class ManualCheckInRequestDto(
+    val registrationId: String? = null,
+    val ticketCode: String? = null,
+    val eventId: String? = null,
+    val notes: String? = null
+)
+
 data class ScanQrResponseDto(
     val scanResult: String,
     val detailCode: String,
@@ -253,8 +263,13 @@ data class SecretMissionDto(
     val assignmentStatus: String,
     val expiresAtMillis: Long,
     val evidenceSubmitted: String? = null,
+    val evidenceFileUrl: String? = null,
     val rejectionReason: String? = null,
     val isClaimed: Boolean = false
+)
+
+data class EvidenceUploadResponseDto(
+    val fileUrl: String
 )
 
 data class SubmitMissionEvidenceRequestDto(
@@ -282,6 +297,7 @@ data class OrganizerMissionSubmissionDto(
     val badgeName: String,
     val assignmentStatus: String,
     val evidenceSubmitted: String? = null,
+    val evidenceFileUrl: String? = null,
     val rejectionReason: String? = null,
     val isClaimed: Boolean = false
 )
@@ -321,12 +337,25 @@ data class ChatMessageDto(
     val message: String,
     val timestampMillis: Long,
     val isFromAi: Boolean,
-    val sourceReference: String? = null
+    val sourceReference: String? = null,
+    val source: String? = null
 )
 
 data class AskAssistantRequestDto(val question: String, val eventId: String? = null)
 
 // ==================== JOURNEY & TIME CAPSULE ====================
+
+data class JourneyAlternativeDto(
+    val id: String,
+    val alternativeSessionId: String? = null,
+    val alternativeTitle: String,
+    val alternativeLocation: String,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val reason: String,
+    val fitScore: Int,
+    val isApplied: Boolean = false
+)
 
 data class JourneyStepDto(
     val id: String,
@@ -345,7 +374,9 @@ data class JourneyStepDto(
     val requiresCheckIn: Boolean = true,
     val isCheckedIn: Boolean = false,
     val prerequisiteStepId: String? = null,
-    val skipReason: String? = null
+    val skipReason: String? = null,
+    val hasConflict: Boolean = false,
+    val alternatives: List<JourneyAlternativeDto> = emptyList()
 )
 
 data class UserJourneyDto(
@@ -370,7 +401,17 @@ data class SetupJourneyRequestDto(
 )
 
 data class SkipStepRequestDto(val reason: String)
+data class ApplyAlternativeRequestDto(val alternativeId: String)
 data class ScheduleChangeRequestDto(val changeSummary: String = "Ban tổ chức điều chỉnh lịch trình")
+
+data class CapsuleAttachmentDto(
+    val id: String,
+    val fileName: String,
+    val contentType: String,
+    val size: Long,
+    val downloadUrl: String,
+    val createdAtMillis: Long
+)
 
 data class TimeCapsuleDto(
     val id: String,
@@ -387,7 +428,28 @@ data class TimeCapsuleDto(
     val unlockAtMillis: Long,
     val openedAtMillis: Long? = null,
     val isPublic: Boolean = false,
-    val isLocked: Boolean = true
+    val isLocked: Boolean = true,
+    val attachmentCount: Int = 0,
+    val attachments: List<CapsuleAttachmentDto> = emptyList()
+)
+
+data class CapsuleReplyDto(
+    val id: String,
+    val capsuleId: String,
+    val authorUserId: String,
+    val authorName: String,
+    val content: String,
+    val createdAtMillis: Long
+)
+
+data class CreateCapsuleReplyRequestDto(val content: String)
+data class CreateCapsuleShareRequestDto(val expiresInHours: Long? = null)
+data class CapsuleShareCreatedDto(
+    val id: String,
+    val capsuleId: String,
+    val shareUrl: String,
+    val expiresAtMillis: Long? = null,
+    val createdAtMillis: Long
 )
 
 data class CreateTimeCapsuleRequestDto(
@@ -467,6 +529,14 @@ data class MapMarkerDto(
     val category: String,
     val xPercent: Float,
     val yPercent: Float,
+    val currentActivity: String
+)
+
+data class UpsertMapMarkerRequestDto(
+    val title: String,
+    val markerType: String,
+    val xPercent: Double,
+    val yPercent: Double,
     val currentActivity: String
 )
 

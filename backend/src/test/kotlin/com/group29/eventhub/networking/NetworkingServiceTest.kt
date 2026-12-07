@@ -9,6 +9,7 @@ import com.group29.eventhub.auth.repository.UserProfileRepository
 import com.group29.eventhub.auth.repository.UserRepository
 import com.group29.eventhub.event.entity.EventEntity
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.networking.dto.ConnectionStatusDto
 import com.group29.eventhub.networking.dto.SendConnectionInvitationRequest
 import com.group29.eventhub.networking.entity.MatchScoreEntity
 import com.group29.eventhub.networking.repository.ConnectionInvitationRepository
@@ -89,6 +90,7 @@ class NetworkingServiceTest {
 
         assertEquals(1, matches.size)
         assertEquals("Ngọc", matches[0].user.name)
+        assertEquals(ConnectionStatusDto.NONE, matches[0].connectionStatus)
         assertNull(matches[0].user.email)
     }
 
@@ -119,7 +121,7 @@ class NetworkingServiceTest {
             SendConnectionInvitationRequest(eventId = "event_2", targetUserId = targetId.toString())
         )
 
-        assertEquals("PENDING", result.connectionStatus)
+        assertEquals(ConnectionStatusDto.PENDING, result.connectionStatus)
         assertEquals("SENT", result.direction)
         verify(notificationService, times(1)).createAndPush(
             eq(targetId), eq("NETWORKING"), any(), any(), anyOrNull(), anyOrNull()

@@ -39,8 +39,16 @@ interface RefreshTokenRepository : JpaRepository<RefreshTokenEntity, UUID> {
 
 interface PasswordResetTokenRepository : JpaRepository<PasswordResetTokenEntity, UUID> {
     fun findByTokenHash(tokenHash: String): PasswordResetTokenEntity?
+
+    @Modifying
+    @Query("UPDATE PasswordResetTokenEntity t SET t.usedAt = :now WHERE t.userId = :userId AND t.usedAt IS NULL")
+    fun invalidateAllUnusedByUserId(@Param("userId") userId: UUID, @Param("now") now: Instant): Int
 }
 
 interface DeviceTokenRepository : JpaRepository<DeviceTokenEntity, UUID> {
     fun findByFcmToken(fcmToken: String): DeviceTokenEntity?
+    fun findAllByUserIdAndIsActiveTrue(userId: UUID): List<DeviceTokenEntity>
+    fun deleteByUserIdAndFcmToken(userId: UUID, fcmToken: String): Int
+    fun deleteAllByUserId(userId: UUID): Int
+    fun deleteByFcmTokenIn(fcmTokens: Collection<String>): Int
 }

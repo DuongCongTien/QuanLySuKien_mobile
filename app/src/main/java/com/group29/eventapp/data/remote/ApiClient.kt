@@ -3,6 +3,8 @@ package com.group29.eventapp.data.remote
 import com.google.gson.Gson
 import com.group29.eventapp.BuildConfig
 import com.group29.eventapp.common.SessionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -150,5 +152,20 @@ object ApiClient {
             }
         }
         return fallback
+    }
+
+    suspend fun fetchBinary(pathOrUrl: String): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching {
+            val trimmed = pathOrUrl.trim()
+            val url = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                trimmed
+            } else {
+                "${BuildConfig.API_BASE_URL.trimEnd('/')}/${trimmed.trimStart('/')}"
+            }
+            val request = Request.Builder().url(url).get().build()
+            okHttpClient.newCall(request).execute().use { res ->
+                if (res.isSuccessful) res.body?.bytes() else null
+            }
+        }.getOrNull()
     }
 }
