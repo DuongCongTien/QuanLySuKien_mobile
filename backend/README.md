@@ -29,7 +29,7 @@ Backend REST API & Realtime SSE cho ứng dụng Android **Smart Event Hub**, x�
 ## 4. Kết nối từ Android Emulator
 - Backend chạy trên host port `8080`.
 - Trên Android App (`app/build.gradle.kts`), biến `BuildConfig.API_BASE_URL` ở bản `debug` được cấu hình sẵn là `http://10.0.2.2:8080/`.
-- Lớp `ServiceLocator` điều phối giữa `Remote*Repository` (Retrofit + OkHttp + JWT Auto-Refresh) và `Fake*Repository` (fallback offline/demo).
+- Lớp `ServiceLocator` cung cấp các `Remote*Repository` (Retrofit + OkHttp + JWT Auto-Refresh) kết nối trực tiếp backend.
 
 ## 5. Lệnh kiểm thử
 - Unit tests + build JAR:
