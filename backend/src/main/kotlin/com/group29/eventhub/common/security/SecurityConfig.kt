@@ -146,6 +146,7 @@ class SecurityConfig(
                 ).permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
+                        "/api/v1/media/**",
                         "/api/v1/public/capsules/**",
                         "/api/v1/categories/**",
                         "/api/v1/events",

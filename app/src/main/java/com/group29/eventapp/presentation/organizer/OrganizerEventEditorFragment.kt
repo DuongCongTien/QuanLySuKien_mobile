@@ -3,7 +3,9 @@ package com.group29.eventapp.presentation.organizer
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -16,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -30,7 +33,11 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.group29.eventapp.R
 import com.group29.eventapp.common.ButtonLoadingHelper
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.data.model.MapMarkerModel
 import com.group29.eventapp.data.remote.ApiClient
@@ -92,6 +99,12 @@ class OrganizerEventEditorFragment : Fragment() {
         "conference" to "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&q=80",
         "music" to "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80"
     )
+
+    private val pickCoverLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            uploadSelectedCover(uri)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,6 +169,9 @@ class OrganizerEventEditorFragment : Fragment() {
     }
 
     private fun setupCoverSection() {
+        binding.btnPickCoverGallery.setOnClickListener {
+            pickCoverLauncher.launch("image/*")
+        }
         binding.chipCoverTech.setOnClickListener {
             val url = presetCovers["tech"]!!
             binding.etCoverUrl.setText(url)
@@ -182,19 +198,70 @@ class OrganizerEventEditorFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val url = s?.toString()?.trim().orEmpty()
-                if (url.startsWith("http://") || url.startsWith("https://")) {
+                if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/api/v1/media/")) {
                     renderCoverPreview(url)
                 }
             }
         })
     }
 
+    private fun uploadSelectedCover(uri: Uri) {
+        binding.imgCoverPreview.load(uri) { crossfade(true) }
+        binding.btnPickCoverGallery.isEnabled = false
+        binding.btnPickCoverGallery.text = "Đang tải ảnh lên máy chủ..."
+
+        lifecycleScope.launch {
+            try {
+                val resolver = requireContext().contentResolver
+                val mimeType = resolver.getType(uri) ?: "image/jpeg"
+                var fileName = "event_cover.jpg"
+                resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (idx >= 0) fileName = cursor.getString(idx) ?: fileName
+                    }
+                }
+                val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+                if (bytes == null || bytes.isEmpty()) {
+                    throw IllegalStateException("Không đọc được tệp ảnh từ bộ sưu tập.")
+                }
+                val body = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+                val part = MultipartBody.Part.createFormData("file", fileName, body)
+                val res = ApiClient.apiService.uploadEventCover(part)
+                if (!isAdded || _binding == null) return@launch
+
+                if (res.isSuccessful && res.body() != null) {
+                    val uploadedUrl = res.body()!!.coverUrl.ifBlank { res.body()!!.url }
+                    binding.etCoverUrl.setText(uploadedUrl)
+                    renderCoverPreview(uploadedUrl)
+                    Toast.makeText(requireContext(), "Đã tải ảnh bìa từ bộ sưu tập thành công!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Snackbar.make(
+                        binding.root,
+                        ApiClient.extractErrorMessage(res, "Tải ảnh bìa thất bại."),
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+            } catch (ex: Exception) {
+                if (isAdded && _binding != null) {
+                    Snackbar.make(binding.root, "Lỗi tải ảnh: ${ex.localizedMessage ?: "Thử lại sau"}", Snackbar.LENGTH_LONG).show()
+                }
+            } finally {
+                if (isAdded && _binding != null) {
+                    binding.btnPickCoverGallery.isEnabled = true
+                    binding.btnPickCoverGallery.text = "Chọn ảnh bìa từ bộ sưu tập thiết bị"
+                }
+            }
+        }
+    }
+
     private fun renderCoverPreview(url: String?) {
-        if (url.isNullOrBlank()) {
+        val resolved = EventVisualHelper.resolveMediaUrl(url)
+        if (resolved.isNullOrBlank()) {
             binding.imgCoverPreview.setImageResource(R.drawable.bg_cover_tech)
             return
         }
-        binding.imgCoverPreview.load(url) {
+        binding.imgCoverPreview.load(resolved) {
             crossfade(true)
             placeholder(R.drawable.bg_cover_tech)
             error(R.drawable.bg_cover_tech)

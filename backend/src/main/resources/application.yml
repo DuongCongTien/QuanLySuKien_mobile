@@ -24,8 +24,8 @@ spring:
     baseline-on-migrate: false
   servlet:
     multipart:
-      max-file-size: ${MULTIPART_MAX_FILE_SIZE:15MB}
-      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:50MB}
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:50MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:55MB}
   messages:
     basename: messages
     encoding: UTF-8

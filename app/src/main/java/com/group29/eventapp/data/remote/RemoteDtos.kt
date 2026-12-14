@@ -376,8 +376,119 @@ data class NetworkingMatchDto(
     val direction: String = "NONE"
 )
 
-data class SendConnectionInvitationRequestDto(val eventId: String, val targetUserId: String)
+data class SendConnectionInvitationRequestDto(val eventId: String? = null, val targetUserId: String)
 data class RespondConnectionInvitationRequestDto(val accepted: Boolean, val eventId: String? = null)
+
+// ==================== MEDIA UPLOAD & MULTICHAT MESSAGING ====================
+
+data class MediaUploadResponseDto(
+    val url: String,
+    val coverUrl: String = "",
+    val fileName: String = "",
+    val contentType: String = "",
+    val fileSizeBytes: Long = 0L,
+    val messageType: String = "IMAGE",
+    val sha256: String = ""
+)
+
+data class ChatMemberDto(
+    val userId: String,
+    val fullName: String,
+    val email: String = "",
+    val role: String = "MEMBER",
+    val isOnline: Boolean = false
+)
+
+data class ChatReactionSummaryDto(
+    val emoji: String,
+    val count: Int,
+    val reactedByMe: Boolean = false
+)
+
+data class SharedContactDto(
+    val userId: String,
+    val fullName: String,
+    val email: String = "",
+    val jobTitle: String = ""
+)
+
+data class DirectChatMessageDto(
+    val id: String,
+    val roomId: String,
+    val senderId: String,
+    val senderName: String,
+    val isMine: Boolean = false,
+    val messageType: String = "TEXT", // TEXT | STICKER | IMAGE | VIDEO | VOICE | FILE | CONTACT_CARD | SYSTEM
+    val content: String = "",
+    val mediaUrl: String? = null,
+    val fileName: String? = null,
+    val fileSizeBytes: Long? = null,
+    val fileSha256: String? = null,
+    val durationSeconds: Int? = null,
+    val replyToMessageId: String? = null,
+    val replyToPreview: String? = null,
+    val forwardedFromName: String? = null,
+    val ttlSeconds: Int? = null,
+    val expiresAtMillis: Long? = null,
+    val isExpired: Boolean = false,
+    val sharedContact: SharedContactDto? = null,
+    val isRecalled: Boolean = false,
+    val isPinned: Boolean = false,
+    val deliveryStatus: String = "SENT", // SENDING | SENT | DELIVERED | SEEN
+    val isSeenByOthers: Boolean = false,
+    val reactions: List<ChatReactionSummaryDto> = emptyList(),
+    val createdAtMillis: Long = 0L
+)
+
+data class ChatRoomSummaryDto(
+    val id: String,
+    val roomType: String = "DIRECT", // DIRECT | GROUP
+    val roomCode: String? = null,
+    val title: String = "",
+    val subtitle: String = "",
+    val avatarUrl: String? = null,
+    val otherUserId: String? = null,
+    val otherUserEmail: String? = null,
+    val isOnline: Boolean = false,
+    val isBlockedByMe: Boolean = false,
+    val isPinned: Boolean = false,
+    val isMuted: Boolean = false,
+    val nickname: String? = null,
+    val memberCount: Int = 2,
+    val unreadCount: Int = 0,
+    val lastMessagePreview: String = "",
+    val lastMessageAtMillis: Long = 0L,
+    val pinnedMessage: DirectChatMessageDto? = null,
+    val members: List<ChatMemberDto> = emptyList()
+)
+
+data class RoomMediaResponseDto(
+    val media: List<DirectChatMessageDto> = emptyList(),
+    val files: List<DirectChatMessageDto> = emptyList()
+)
+
+data class OpenDirectChatRequestDto(val targetUserId: String)
+data class CreateGroupChatRequestDto(val name: String, val memberIds: List<String>)
+data class InviteGroupMembersRequestDto(val memberIds: List<String>)
+data class SendDirectChatMessageRequestDto(
+    val messageType: String = "TEXT",
+    val content: String = "",
+    val mediaUrl: String? = null,
+    val fileName: String? = null,
+    val fileSizeBytes: Long? = null,
+    val fileSha256: String? = null,
+    val durationSeconds: Int? = null,
+    val replyToMessageId: String? = null,
+    val ttlSeconds: Int? = null,
+    val sharedUserId: String? = null
+)
+data class ForwardMessageRequestDto(val targetRoomId: String)
+data class UpdateRoomPreferencesRequestDto(
+    val isPinned: Boolean? = null,
+    val isMuted: Boolean? = null,
+    val nickname: String? = null
+)
+data class ReactMessageRequestDto(val emoji: String)
 
 data class ChatMessageDto(
     val id: String,

@@ -48,4 +48,23 @@ interface ConnectionInvitationRepository : JpaRepository<ConnectionInvitationEnt
         status2: String,
         receiverId: UUID
     ): List<ConnectionInvitationEntity>
+
+    @Query(
+        """
+        SELECT c FROM ConnectionInvitationEntity c
+        WHERE c.senderId = :userId OR c.receiverId = :userId
+        ORDER BY c.createdAt DESC
+        """
+    )
+    fun findAllForUser(@Param("userId") userId: UUID): List<ConnectionInvitationEntity>
+
+    @Query(
+        """
+        SELECT COUNT(c) > 0 FROM ConnectionInvitationEntity c
+        WHERE c.status = 'ACCEPTED'
+          AND ((c.senderId = :userA AND c.receiverId = :userB)
+            OR (c.senderId = :userB AND c.receiverId = :userA))
+        """
+    )
+    fun areUsersConnected(@Param("userA") userA: UUID, @Param("userB") userB: UUID): Boolean
 }

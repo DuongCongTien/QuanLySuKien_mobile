@@ -8,9 +8,13 @@ import com.group29.eventhub.auth.repository.PrivacySettingRepository
 import com.group29.eventhub.auth.repository.UserInterestRepository
 import com.group29.eventhub.auth.repository.UserProfileRepository
 import com.group29.eventhub.auth.repository.UserRepository
+import com.group29.eventhub.chat.repository.UserBlockRepository
+import com.group29.eventhub.chat.service.ChatService
 import com.group29.eventhub.common.exception.BusinessException
 import com.group29.eventhub.common.exception.ErrorCode
 import com.group29.eventhub.common.util.UuidV7Generator
+import com.group29.eventhub.common.util.VietnameseTextNormalizer
+import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
 import com.group29.eventhub.networking.dto.*
 import com.group29.eventhub.networking.entity.ConnectionInvitationEntity
@@ -24,7 +28,7 @@ import java.time.Instant
 import java.util.UUID
 
 @Service
-class NetworkingService(
+class NetworkingService @org.springframework.beans.factory.annotation.Autowired constructor(
     private val matchScoreRepository: MatchScoreRepository,
     private val invitationRepository: ConnectionInvitationRepository,
     private val userRepository: UserRepository,
@@ -32,7 +36,10 @@ class NetworkingService(
     private val userInterestRepository: UserInterestRepository,
     private val privacySettingRepository: PrivacySettingRepository,
     private val eventService: EventService,
-    private val notificationService: NotificationService
+    private val notificationService: NotificationService,
+    private val eventRepository: EventRepository? = null,
+    private val chatService: ChatService? = null,
+    private val blockRepository: UserBlockRepository? = null
 ) {
 
     @Transactional
@@ -84,6 +91,163 @@ class NetworkingService(
             }
     }
 
+    /**
+     * Khám phá & tìm kiếm người dùng toàn hệ thống:
+     * - Gợi ý theo sở thích trong phần Cài đặt hồ sơ (tính điểm realtime từ dbo.user_interests)
+     * - Hỗ trợ tìm kiếm theo Tên (không dấu), Gmail/Email hoặc từ khóa Sở thích
+     */
+    @Transactional(readOnly = true)
+    fun discoverPeople(
+        userId: UUID,
+        query: String?,
+        interestFilter: String?,
+        eventIdOrCode: String?
+    ): List<NetworkingMatchDto> {
+        chatService?.markUserActive(userId)
+        val defaultEventId = resolveDefaultEventId(eventIdOrCode)
+        val candidates = userRepository.findAllByDeletedAtIsNullAndStatus("ACTIVE")
+            .filter { it.id != userId }
+        if (candidates.isEmpty()) return emptyList()
+
+        val blockedByMe = blockRepository?.findAllByIdBlockerId(userId)?.map { it.id.blockedId }?.toSet().orEmpty()
+        val blockedMe = blockRepository?.findAllByIdBlockedId(userId)?.map { it.id.blockerId }?.toSet().orEmpty()
+
+        val candidateIds = candidates.map { it.id }
+        val allIds = (candidateIds + userId).distinct()
+        val profilesById = userProfileRepository.findAllById(candidateIds).associateBy { it.userId }
+        val privacyById = privacySettingRepository.findAllById(candidateIds).associateBy { it.userId }
+        val interestsByUser = userInterestRepository.findAllByUserIdIn(allIds).groupBy { it.userId }
+        val allMyInvitations = invitationRepository.findAllForUser(userId)
+
+        val selfInterests = interestsByUser[userId].orEmpty()
+            .map { it.interestName.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+
+        val cleanQuery = query?.trim().orEmpty()
+        val normQuery = if (cleanQuery.isNotBlank()) VietnameseTextNormalizer.normalizeForSearch(cleanQuery) else ""
+        val isEmailSearch = cleanQuery.contains("@")
+        val cleanInterest = interestFilter?.trim().orEmpty()
+        val normInterest = if (cleanInterest.isNotBlank() && !cleanInterest.equals("Tất cả", ignoreCase = true)) {
+            VietnameseTextNormalizer.normalizeForSearch(cleanInterest)
+        } else ""
+
+        return candidates.mapNotNull { target ->
+            if (target.id in blockedMe) return@mapNotNull null
+
+            val privacy = privacyById[target.id]
+            val inv = pickBestInvitation(allMyInvitations, userId, target.id)
+            val connStatus = ConnectionStatusDto.fromDbStatus(inv?.status)
+
+            // Nếu đã tắt tìm kiếm và chưa kết nối, chỉ ẩn khi không tìm đúng email chính xác
+            if (privacy != null && (!privacy.isProfileSearchable || !privacy.allowSmartMatch) && connStatus != ConnectionStatusDto.ACCEPTED) {
+                val exactEmailMatch = isEmailSearch && target.email.equals(cleanQuery, ignoreCase = true)
+                if (!exactEmailMatch) return@mapNotNull null
+            }
+
+            val profile = profilesById[target.id]
+            val targetInterests = interestsByUser[target.id].orEmpty()
+            val targetInterestNames = targetInterests.map { it.interestName.trim() }.filter { it.isNotBlank() }.distinct()
+
+            // Lọc theo sở thích cụ thể nếu người dùng chọn chip lọc
+            if (normInterest.isNotBlank()) {
+                val hasInterest = targetInterestNames.any { interestMatches(it, normInterest) }
+                if (!hasInterest) return@mapNotNull null
+            }
+
+            // Lọc theo từ khóa tìm kiếm (Tên không dấu / Gmail / Sở thích / Chức danh)
+            if (normQuery.isNotBlank()) {
+                val normName = VietnameseTextNormalizer.normalizeForSearch(profile?.fullName ?: "")
+                val normEmail = target.email.lowercase()
+                val normTitle = VietnameseTextNormalizer.normalizeForSearch("${profile?.jobTitle ?: ""} ${profile?.company ?: ""}")
+                val matchesName = normName.contains(normQuery)
+                val matchesEmail = normEmail.contains(cleanQuery.lowercase())
+                val matchesInterest = targetInterestNames.any { interestMatches(it, normQuery) }
+                val matchesTitle = normTitle.contains(normQuery)
+                if (!matchesName && !matchesEmail && !matchesInterest && !matchesTitle) {
+                    return@mapNotNull null
+                }
+            }
+
+            // Tính điểm tương đồng dựa trên sở thích trong hồ sơ
+            val overlap = targetInterestNames.filter { candInt ->
+                selfInterests.any { selfInt -> interestMatches(candInt, VietnameseTextNormalizer.normalizeForSearch(selfInt)) }
+            }
+            val score = when {
+                isEmailSearch && target.email.equals(cleanQuery, ignoreCase = true) -> 99
+                overlap.isNotEmpty() -> (68 + overlap.size * 10).coerceIn(70, 98)
+                normQuery.isNotBlank() -> 75
+                else -> 62
+            }
+            val reason = when {
+                isEmailSearch && target.email.contains(cleanQuery, ignoreCase = true) ->
+                    "Khớp tài khoản Gmail/Email: ${target.email}"
+                overlap.isNotEmpty() ->
+                    "Cùng ${overlap.size} sở thích: ${overlap.take(3).joinToString(", ")}"
+                targetInterestNames.isNotEmpty() ->
+                    "Quan tâm: ${targetInterestNames.take(3).joinToString(", ")}"
+                else ->
+                    "Thành viên đang hoạt động trên Smart Event Hub"
+            }
+
+            val effectiveStatus = if (target.id in blockedByMe) ConnectionStatusDto.BLOCKED else connStatus
+            val dto = buildMatchDto(
+                eventId = inv?.eventId ?: defaultEventId,
+                currentUserId = userId,
+                targetUser = target,
+                profile = profile,
+                interests = targetInterests,
+                privacy = privacy,
+                score = score,
+                reason = reason,
+                invitation = inv,
+                revealEmail = effectiveStatus == ConnectionStatusDto.ACCEPTED || isEmailSearch || privacy?.isProfileSearchable != false
+            )
+            if (effectiveStatus == ConnectionStatusDto.BLOCKED) dto.copy(connectionStatus = ConnectionStatusDto.BLOCKED) else dto
+        }.sortedWith(
+            compareByDescending<NetworkingMatchDto> { it.connectionStatus == ConnectionStatusDto.ACCEPTED }
+                .thenByDescending { it.matchScore }
+                .thenBy { it.user.name }
+        )
+    }
+
+    @Transactional(readOnly = true)
+    fun getAcceptedConnections(userId: UUID): List<NetworkingMatchDto> {
+        chatService?.markUserActive(userId)
+        val allInv = invitationRepository.findAllForUser(userId).filter { it.status == "ACCEPTED" }
+        if (allInv.isEmpty()) return emptyList()
+
+        val peerInvMap = linkedMapOf<UUID, ConnectionInvitationEntity>()
+        allInv.forEach { inv ->
+            val peerId = if (inv.senderId == userId) inv.receiverId else inv.senderId
+            peerInvMap.putIfAbsent(peerId, inv)
+        }
+        val peerIds = peerInvMap.keys.toList()
+        val usersById = userRepository.findAllById(peerIds).associateBy { it.id }
+        val profilesById = userProfileRepository.findAllById(peerIds).associateBy { it.userId }
+        val privacyById = privacySettingRepository.findAllById(peerIds).associateBy { it.userId }
+        val interestsByUser = userInterestRepository.findAllByUserIdIn(peerIds).groupBy { it.userId }
+        val blockedByMe = blockRepository?.findAllByIdBlockerId(userId)?.map { it.id.blockedId }?.toSet().orEmpty()
+
+        return peerIds.mapNotNull { peerId ->
+            val target = usersById[peerId] ?: return@mapNotNull null
+            val inv = peerInvMap[peerId]!!
+            val dto = buildMatchDto(
+                eventId = inv.eventId,
+                currentUserId = userId,
+                targetUser = target,
+                profile = profilesById[peerId],
+                interests = interestsByUser[peerId].orEmpty(),
+                privacy = privacyById[peerId],
+                score = 95,
+                reason = "Đã kết nối • Sẵn sàng nhắn tin",
+                invitation = inv,
+                revealEmail = true
+            )
+            if (peerId in blockedByMe) dto.copy(connectionStatus = ConnectionStatusDto.BLOCKED) else dto
+        }
+    }
+
     @Transactional(readOnly = true)
     fun getPendingInvitations(userId: UUID, eventIdOrCode: String?): List<NetworkingMatchDto> {
         val eventFilterId = eventIdOrCode?.takeIf { it.isNotBlank() }?.let { eventService.resolveEventEntity(it).id }
@@ -118,7 +282,7 @@ class NetworkingService(
 
     @Transactional
     fun sendInvitation(senderId: UUID, request: SendConnectionInvitationRequest): NetworkingMatchDto {
-        val event = eventService.resolveEventEntity(request.eventId)
+        val resolvedEventId = resolveDefaultEventId(request.eventId)
         val target = resolveUser(request.targetUserId)
         if (target.id == senderId) {
             throw BusinessException(ErrorCode.BAD_REQUEST, "Không thể gửi lời mời kết nối cho chính mình.")
@@ -129,15 +293,18 @@ class NetworkingService(
             throw BusinessException(ErrorCode.PERMISSION_DENIED, "Người dùng này đã tắt tính năng kết nối Smart Match.")
         }
 
-        val existing = invitationRepository.findBetweenUsersInEvent(event.id, senderId, target.id)
+        val existing = invitationRepository.findBetweenUsersInEvent(resolvedEventId, senderId, target.id)
+            ?: pickBestInvitation(invitationRepository.findAllForUser(senderId), senderId, target.id)
         val saved = if (existing != null) {
             when {
                 existing.status == "ACCEPTED" ->
-                    throw BusinessException(ErrorCode.BAD_REQUEST, "Hai bạn đã kết nối trong sự kiện này.")
+                    throw BusinessException(ErrorCode.BAD_REQUEST, "Hai bạn đã kết nối với nhau.")
                 existing.senderId == target.id && existing.status == "PENDING" -> {
                     existing.status = "ACCEPTED"
                     existing.respondedAt = Instant.now()
-                    invitationRepository.save(existing)
+                    val acceptedInv = invitationRepository.save(existing)
+                    chatService?.ensureDirectRoom(senderId, target.id)
+                    acceptedInv
                 }
                 else -> {
                     existing.senderId = senderId
@@ -151,7 +318,7 @@ class NetworkingService(
             invitationRepository.save(
                 ConnectionInvitationEntity(
                     id = UuidV7Generator.next(),
-                    eventId = event.id,
+                    eventId = resolvedEventId,
                     senderId = senderId,
                     receiverId = target.id,
                     status = "PENDING"
@@ -165,16 +332,16 @@ class NetworkingService(
             type = "NETWORKING",
             title = if (saved.status == "ACCEPTED") "Kết nối thành công!" else "Lời mời kết nối mới",
             summary = if (saved.status == "ACCEPTED") {
-                "Bạn và $senderName đã kết nối trên Smart Event Match."
+                "Bạn và $senderName đã kết nối. Hãy bắt đầu trò chuyện ngay!"
             } else {
                 "$senderName vừa gửi lời mời kết nối đến bạn."
             },
             targetId = senderId.toString()
         )
 
-        val score = matchScoreRepository.findByEventIdAndUserIdAndTargetUserId(event.id, senderId, target.id)
+        val score = matchScoreRepository.findByEventIdAndUserIdAndTargetUserId(saved.eventId, senderId, target.id)
         return buildMatchDto(
-            eventId = event.id,
+            eventId = saved.eventId,
             currentUserId = senderId,
             targetUser = target,
             profile = userProfileRepository.findById(target.id).orElse(null),
@@ -221,6 +388,9 @@ class NetworkingService(
         invitation.status = if (accepted) "ACCEPTED" else "DECLINED"
         invitation.respondedAt = Instant.now()
         val saved = invitationRepository.save(invitation)
+        if (accepted) {
+            chatService?.ensureDirectRoom(invitation.senderId, invitation.receiverId)
+        }
 
         val responderName = userProfileRepository.findById(userId).map { it.fullName }.orElse("Thành viên")
         notificationService.createAndPush(
@@ -296,7 +466,8 @@ class NetworkingService(
         privacy: PrivacySettingEntity?,
         score: Int,
         reason: String,
-        invitation: ConnectionInvitationEntity?
+        invitation: ConnectionInvitationEntity?,
+        revealEmail: Boolean = false
     ): NetworkingMatchDto {
         val connStatus = ConnectionStatusDto.fromDbStatus(invitation?.status)
         val direction = when {
@@ -304,7 +475,7 @@ class NetworkingService(
             invitation.senderId == currentUserId -> "SENT"
             else -> "RECEIVED"
         }
-        val showEmail = privacy?.showEmailToConnections == true && connStatus == ConnectionStatusDto.ACCEPTED
+        val showEmail = revealEmail || (privacy?.showEmailToConnections == true && connStatus == ConnectionStatusDto.ACCEPTED)
 
         return NetworkingMatchDto(
             user = MatchedUserDto(
@@ -327,6 +498,40 @@ class NetworkingService(
             invitationId = invitation?.id,
             direction = direction
         )
+    }
+
+    private fun resolveDefaultEventId(eventIdOrCode: String?): UUID {
+        if (!eventIdOrCode.isNullOrBlank()) {
+            runCatching { return eventService.resolveEventEntity(eventIdOrCode).id }
+        }
+        runCatching { return eventService.resolveEventEntity("event_2").id }
+        val first = eventRepository?.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT")?.firstOrNull()
+        return first?.id ?: UUID.fromString("22222222-2222-7222-8222-000000000002")
+    }
+
+    private fun pickBestInvitation(
+        allInvitations: List<ConnectionInvitationEntity>,
+        userA: UUID,
+        userB: UUID
+    ): ConnectionInvitationEntity? {
+        val pair = allInvitations.filter {
+            (it.senderId == userA && it.receiverId == userB) ||
+                (it.senderId == userB && it.receiverId == userA)
+        }
+        return pair.firstOrNull { it.status == "ACCEPTED" }
+            ?: pair.firstOrNull { it.status == "PENDING" }
+            ?: pair.firstOrNull()
+    }
+
+    private fun interestMatches(candidateInterest: String, normFilter: String): Boolean {
+        val normCand = VietnameseTextNormalizer.normalizeForSearch(candidateInterest)
+        if (normCand == normFilter || normCand.contains(normFilter) || normFilter.contains(normCand)) {
+            return true
+        }
+        // So khớp từ khóa cốt lõi (VD: "Trí tuệ nhân tạo (AI)" <-> "AI/ML")
+        val tokensA = normCand.split(Regex("[^a-z0-9]+")).filter { it.length >= 2 }.toSet()
+        val tokensB = normFilter.split(Regex("[^a-z0-9]+")).filter { it.length >= 2 }.toSet()
+        return tokensA.intersect(tokensB).isNotEmpty()
     }
 
     private fun resolveUser(userIdOrCode: String): UserEntity {

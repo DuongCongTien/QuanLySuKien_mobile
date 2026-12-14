@@ -72,6 +72,10 @@ interface EventHubApiService {
     @POST("api/v1/events/{idOrCode}/cancel")
     suspend fun cancelEvent(@Path("idOrCode") idOrCode: String): Response<EventDetailDto>
 
+    @Multipart
+    @POST("api/v1/events/cover/upload")
+    suspend fun uploadEventCover(@Part file: MultipartBody.Part): Response<MediaUploadResponseDto>
+
     // ==================== REGISTRATIONS & CHECK-IN ====================
     @GET("api/v1/registrations/my")
     suspend fun getMyEvents(): Response<MyEventsResponseDto>
@@ -151,9 +155,19 @@ interface EventHubApiService {
         @Body request: ReviewMissionRequestDto
     ): Response<OrganizerMissionSubmissionDto>
 
-    // ==================== NETWORKING ====================
+    // ==================== NETWORKING & MESSAGING (MULTICHAT) ====================
     @GET("api/v1/events/{eventIdOrCode}/networking/matches")
     suspend fun getSuggestedMatches(@Path("eventIdOrCode") eventIdOrCode: String): Response<List<NetworkingMatchDto>>
+
+    @GET("api/v1/networking/discover")
+    suspend fun discoverPeople(
+        @Query("query") query: String? = null,
+        @Query("interest") interest: String? = null,
+        @Query("eventId") eventId: String? = null
+    ): Response<List<NetworkingMatchDto>>
+
+    @GET("api/v1/networking/connections")
+    suspend fun getAcceptedConnections(): Response<List<NetworkingMatchDto>>
 
     @GET("api/v1/networking/invitations")
     suspend fun getPendingInvitations(): Response<List<NetworkingMatchDto>>
@@ -166,6 +180,79 @@ interface EventHubApiService {
         @Path("targetUserIdOrCode") targetUserIdOrCode: String,
         @Body request: RespondConnectionInvitationRequestDto
     ): Response<NetworkingMatchDto>
+
+    @GET("api/v1/chat/rooms")
+    suspend fun getChatRooms(): Response<List<ChatRoomSummaryDto>>
+
+    @POST("api/v1/chat/direct")
+    suspend fun openDirectChat(@Body request: OpenDirectChatRequestDto): Response<ChatRoomSummaryDto>
+
+    @POST("api/v1/chat/groups")
+    suspend fun createGroupChat(@Body request: CreateGroupChatRequestDto): Response<ChatRoomSummaryDto>
+
+    @GET("api/v1/chat/rooms/{roomId}")
+    suspend fun getChatRoomDetail(@Path("roomId") roomId: String): Response<ChatRoomSummaryDto>
+
+    @GET("api/v1/chat/rooms/{roomId}/media")
+    suspend fun getChatRoomMedia(@Path("roomId") roomId: String): Response<RoomMediaResponseDto>
+
+    @PATCH("api/v1/chat/rooms/{roomId}/preferences")
+    suspend fun updateChatRoomPreferences(
+        @Path("roomId") roomId: String,
+        @Body request: UpdateRoomPreferencesRequestDto
+    ): Response<ChatRoomSummaryDto>
+
+    @POST("api/v1/chat/rooms/{roomId}/clear")
+    suspend fun clearChatHistory(@Path("roomId") roomId: String): Response<Map<String, String>>
+
+    @POST("api/v1/chat/rooms/{roomId}/members")
+    suspend fun inviteGroupMembers(
+        @Path("roomId") roomId: String,
+        @Body request: InviteGroupMembersRequestDto
+    ): Response<ChatRoomSummaryDto>
+
+    @POST("api/v1/chat/rooms/{roomId}/leave")
+    suspend fun leaveChatGroup(@Path("roomId") roomId: String): Response<Map<String, String>>
+
+    @GET("api/v1/chat/rooms/{roomId}/messages")
+    suspend fun getChatMessages(
+        @Path("roomId") roomId: String,
+        @Query("query") query: String? = null
+    ): Response<List<DirectChatMessageDto>>
+
+    @POST("api/v1/chat/rooms/{roomId}/messages")
+    suspend fun sendChatMessage(
+        @Path("roomId") roomId: String,
+        @Body request: SendDirectChatMessageRequestDto
+    ): Response<DirectChatMessageDto>
+
+    @POST("api/v1/chat/messages/{messageId}/forward")
+    suspend fun forwardChatMessage(
+        @Path("messageId") messageId: String,
+        @Body request: ForwardMessageRequestDto
+    ): Response<DirectChatMessageDto>
+
+    @Multipart
+    @POST("api/v1/chat/media/upload")
+    suspend fun uploadChatMedia(@Part file: MultipartBody.Part): Response<MediaUploadResponseDto>
+
+    @POST("api/v1/chat/messages/{messageId}/react")
+    suspend fun reactChatMessage(
+        @Path("messageId") messageId: String,
+        @Body request: ReactMessageRequestDto
+    ): Response<DirectChatMessageDto>
+
+    @POST("api/v1/chat/messages/{messageId}/recall")
+    suspend fun recallChatMessage(@Path("messageId") messageId: String): Response<DirectChatMessageDto>
+
+    @POST("api/v1/chat/messages/{messageId}/pin")
+    suspend fun togglePinChatMessage(@Path("messageId") messageId: String): Response<DirectChatMessageDto>
+
+    @POST("api/v1/chat/block/{targetUserId}")
+    suspend fun blockChatUser(@Path("targetUserId") targetUserId: String): Response<Map<String, String>>
+
+    @DELETE("api/v1/chat/block/{targetUserId}")
+    suspend fun unblockChatUser(@Path("targetUserId") targetUserId: String): Response<Map<String, String>>
 
     // ==================== AI ASSISTANT ====================
     @GET("api/v1/assistant/messages")

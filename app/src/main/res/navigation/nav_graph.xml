@@ -169,6 +169,13 @@
         android:label="SmartMatch"
         tools:layout="@layout/fragment_smart_match" />
 
+    <!-- 15b. Direct & Group Chat Room (MultiChat) -->
+    <fragment
+        android:id="@+id/chatRoomFragment"
+        android:name="com.group29.eventapp.presentation.networking.ChatRoomFragment"
+        android:label="ChatRoom"
+        tools:layout="@layout/fragment_chat_room" />
+
     <!-- 16. AI Assistant -->
     <fragment
         android:id="@+id/aiAssistantFragment"

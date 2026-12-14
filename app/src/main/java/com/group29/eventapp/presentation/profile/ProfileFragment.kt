@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
@@ -13,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
 import com.group29.eventapp.common.ButtonLoadingHelper
+import com.group29.eventapp.common.ChatThemePrefs
 import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
@@ -47,7 +49,9 @@ class ProfileFragment : Fragment() {
             null
         )
         setupSimulationSwitch()
+        setupThemeAndAccentSettings()
         setupReduceMotionSwitch()
+        setupCustomInterestInput()
         setupActions()
         loadProfileFromBackend()
     }
@@ -76,11 +80,23 @@ class ProfileFragment : Fragment() {
                     setupRoleView()
 
                     if (p.interests.isNotEmpty()) {
-                        val normalized = p.interests.map { it.lowercase() }
-                        binding.chipGroupInterests.children.filterIsInstance<Chip>().forEach { chip ->
-                            val chipLabel = chip.text.toString().lowercase()
-                            chip.isChecked = normalized.any { chipLabel.contains(it) || it.contains(chipLabel) }
+                        val existingChips = binding.chipGroupInterests.children.filterIsInstance<Chip>().toList()
+                        existingChips.forEach { it.isChecked = false }
+                        p.interests.forEach { savedInterest ->
+                            val clean = savedInterest.trim()
+                            if (clean.isBlank()) return@forEach
+                            val matched = existingChips.firstOrNull { chip ->
+                                val label = chip.text.toString().lowercase()
+                                val target = clean.lowercase()
+                                label == target || label.contains(target) || target.contains(label)
+                            }
+                            if (matched != null) {
+                                matched.isChecked = true
+                            } else {
+                                addCustomInterestChip(clean, checked = true)
+                            }
                         }
+                        updateInterestCountBadge()
                     }
                 }
             }
@@ -98,6 +114,38 @@ class ProfileFragment : Fragment() {
                     MotionHelper.animateCountUp(binding.tvProfileStatCapsules, 0, capRes.body()!!.size)
                 }
             }
+        }
+    }
+
+    private fun setupThemeAndAccentSettings() {
+        val ctx = requireContext()
+        when (ChatThemePrefs.getThemeMode(ctx).uppercase()) {
+            "DARK" -> binding.chipThemeDark.isChecked = true
+            "SYSTEM" -> binding.chipThemeSystem.isChecked = true
+            else -> binding.chipThemeLight.isChecked = true
+        }
+        binding.chipThemeLight.setOnClickListener { ChatThemePrefs.setThemeMode(ctx, "LIGHT") }
+        binding.chipThemeDark.setOnClickListener { ChatThemePrefs.setThemeMode(ctx, "DARK") }
+        binding.chipThemeSystem.setOnClickListener { ChatThemePrefs.setThemeMode(ctx, "SYSTEM") }
+
+        val currentKey = ChatThemePrefs.getAccentKey(ctx)
+        binding.chipGroupAccentColors.removeAllViews()
+        ChatThemePrefs.accentPalette.forEach { option ->
+            val chip = Chip(ctx).apply {
+                id = View.generateViewId()
+                text = option.label
+                isCheckable = true
+                isChecked = option.key == currentKey
+                chipMinHeight = 32f * resources.displayMetrics.density
+                setEnsureMinTouchTargetSize(false)
+                chipStrokeWidth = 2f * resources.displayMetrics.density
+                chipStrokeColor = android.content.res.ColorStateList.valueOf(option.colorInt)
+                setOnClickListener {
+                    ChatThemePrefs.setAccentKey(ctx, option.key)
+                    Toast.makeText(ctx, "Đã chọn màu nhấn Chat: ${option.label}", Toast.LENGTH_SHORT).show()
+                }
+            }
+            binding.chipGroupAccentColors.addView(chip)
         }
     }
 
@@ -123,6 +171,67 @@ class ProfileFragment : Fragment() {
         }
         binding.tvCurrentRole.text = roleLabel
         binding.tvProfileRoleBadge.text = roleLabel
+    }
+
+    private fun setupCustomInterestInput() {
+        binding.btnAddInterest.setOnClickListener {
+            addInterestFromInput()
+        }
+        binding.etCustomInterest.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                addInterestFromInput()
+                true
+            } else {
+                false
+            }
+        }
+        binding.chipGroupInterests.children.filterIsInstance<Chip>().forEach { chip ->
+            chip.setOnCheckedChangeListener { _, _ -> updateInterestCountBadge() }
+        }
+    }
+
+    private fun addInterestFromInput() {
+        val raw = binding.etCustomInterest.text?.toString()?.trim().orEmpty()
+        if (raw.isBlank()) {
+            binding.tilCustomInterest.error = "Nhập sở thích cần thêm"
+            return
+        }
+        binding.tilCustomInterest.error = null
+
+        val existing = binding.chipGroupInterests.children
+            .filterIsInstance<Chip>()
+            .firstOrNull { it.text.toString().equals(raw, ignoreCase = true) }
+
+        if (existing != null) {
+            existing.isChecked = true
+            Toast.makeText(requireContext(), "Đã chọn sở thích \"$raw\"", Toast.LENGTH_SHORT).show()
+        } else {
+            addCustomInterestChip(raw, checked = true)
+        }
+        binding.etCustomInterest.setText("")
+        updateInterestCountBadge()
+    }
+
+    private fun addCustomInterestChip(label: String, checked: Boolean) {
+        val chip = Chip(requireContext()).apply {
+            text = label
+            isCheckable = true
+            isChecked = checked
+            isCloseIconVisible = true
+            setOnCloseIconClickListener {
+                binding.chipGroupInterests.removeView(this)
+                updateInterestCountBadge()
+            }
+            setOnCheckedChangeListener { _, _ -> updateInterestCountBadge() }
+        }
+        binding.chipGroupInterests.addView(chip)
+    }
+
+    private fun updateInterestCountBadge() {
+        val count = binding.chipGroupInterests.children
+            .filterIsInstance<Chip>()
+            .count { it.isChecked }
+        binding.tvProfileStatInterests.text = count.toString()
     }
 
     private fun setupSimulationSwitch() {

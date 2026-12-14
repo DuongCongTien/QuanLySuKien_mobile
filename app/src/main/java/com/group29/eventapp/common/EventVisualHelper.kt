@@ -3,6 +3,7 @@ package com.group29.eventapp.common
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import coil.load
+import com.group29.eventapp.BuildConfig
 import com.group29.eventapp.R
 import java.util.Calendar
 import java.util.Date
@@ -11,6 +12,16 @@ import java.util.Date
  * Centralized visual styling helpers for Event cover artwork, date badges, and user avatars.
  */
 object EventVisualHelper {
+
+    fun resolveMediaUrl(rawUrl: String?): String? {
+        val trimmed = rawUrl?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        return if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("content://") || trimmed.startsWith("file://")) {
+            trimmed
+        } else {
+            "${BuildConfig.API_BASE_URL.trimEnd('/')}/${trimmed.trimStart('/')}"
+        }
+    }
 
     @DrawableRes
     fun categoryCoverDrawable(category: String?): Int {
@@ -30,10 +41,11 @@ object EventVisualHelper {
      */
     fun bindEventCover(imageView: ImageView, coverUrl: String?, category: String?) {
         val fallback = categoryCoverDrawable(category)
-        if (coverUrl.isNullOrBlank()) {
+        val resolved = resolveMediaUrl(coverUrl)
+        if (resolved.isNullOrBlank()) {
             imageView.setImageResource(fallback)
         } else {
-            imageView.load(coverUrl) {
+            imageView.load(resolved) {
                 crossfade(true)
                 placeholder(fallback)
                 error(fallback)

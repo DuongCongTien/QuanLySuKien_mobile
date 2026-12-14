@@ -27,6 +27,25 @@ class NetworkingController(
         return ResponseEntity.ok(networkingService.getSuggestedMatches(eventIdOrCode, principal.userId))
     }
 
+    @GetMapping("/networking/discover")
+    @Operation(summary = "Tìm kiếm & gợi ý kết nối theo sở thích hồ sơ, tên hoặc Gmail/email")
+    fun discoverPeople(
+        @AuthenticationPrincipal principal: UserPrincipal,
+        @RequestParam(required = false) query: String?,
+        @RequestParam(required = false) interest: String?,
+        @RequestParam(required = false) eventId: String?
+    ): ResponseEntity<List<NetworkingMatchDto>> {
+        return ResponseEntity.ok(networkingService.discoverPeople(principal.userId, query, interest, eventId))
+    }
+
+    @GetMapping("/networking/connections")
+    @Operation(summary = "Danh sách người dùng đã kết nối (ACCEPTED) để nhắn tin 1-1 hoặc tạo nhóm")
+    fun getAcceptedConnections(
+        @AuthenticationPrincipal principal: UserPrincipal
+    ): ResponseEntity<List<NetworkingMatchDto>> {
+        return ResponseEntity.ok(networkingService.getAcceptedConnections(principal.userId))
+    }
+
     @GetMapping("/networking/invitations")
     @Operation(summary = "Danh sách lời mời kết nối đang chờ phản hồi")
     fun getPendingInvitations(

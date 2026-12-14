@@ -15,31 +15,138 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/title_smart_match"
+            app:title="Kết nối &amp; Trò chuyện"
             app:titleCentered="true"
-            app:titleTextAppearance="?attr/textAppearanceTitleMedium" />
+            app:titleTextAppearance="@style/TextAppearance.EventApp.Title" />
 
+        <!-- Search bar: Tên, Gmail hoặc Sở thích -->
         <LinearLayout
+            android:id="@+id/layoutSearchContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:paddingHorizontal="@dimen/padding_medium"
-            android:paddingBottom="@dimen/padding_small">
+            android:paddingBottom="6dp">
 
-            <TextView
-                android:layout_width="0dp"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSearchPeople"
+                style="@style/Widget.EventApp.TextInputLayout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/setting_privacy_profile"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/color_on_surface_variant" />
+                android:hint="Tìm theo tên, Gmail hoặc sở thích..."
+                app:endIconMode="clear_text"
+                app:startIconDrawable="@drawable/ic_search">
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchPrivacy"
-                android:layout_width="wrap_content"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearchPeople"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionSearch"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Lọc nhanh theo sở thích trong hồ sơ (Tab Khám phá) -->
+            <HorizontalScrollView
+                android:id="@+id/scrollInterestFilters"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true" />
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupInterestFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+
+            <!-- Bộ lọc 3 sub-tab (Tất cả | Bạn bè | Nhóm) + Dải OnlineStrip (Tab Tin nhắn) -->
+            <LinearLayout
+                android:id="@+id/layoutChatHeaderExtras"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupChatSubFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChatAll"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Tất cả"
+                        app:chipMinHeight="30dp"
+                        app:ensureMinTouchTargetSize="false" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChatDirect"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bạn bè"
+                        app:chipMinHeight="30dp"
+                        app:ensureMinTouchTargetSize="false" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipChatGroups"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nhóm"
+                        app:chipMinHeight="30dp"
+                        app:ensureMinTouchTargetSize="false" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <!-- OnlineStrip: dải cuộn ngang bạn bè đang hoạt động -->
+                <HorizontalScrollView
+                    android:id="@+id/scrollOnlineStrip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/containerOnlineStrip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/setting_privacy_profile"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/color_on_surface_variant" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchPrivacy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true" />
+            </LinearLayout>
         </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout
@@ -53,12 +160,17 @@
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tab_suggested_matches" />
+                android:text="Khám phá" />
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tab_received_invitations" />
+                android:text="Lời mời" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tin nhắn" />
         </com.google.android.material.tabs.TabLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -78,7 +190,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingVertical="@dimen/padding_small"
+                android:paddingTop="@dimen/padding_small"
+                android:paddingBottom="88dp"
                 tools:listitem="@layout/item_match_user_card" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -98,5 +211,16 @@
             android:visibility="gone" />
 
     </FrameLayout>
+
+    <!-- Nút tạo nhóm chat (Messenger/Zalo style) -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabCreateGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="Tạo nhóm chat"
+        android:visibility="gone"
+        app:icon="@drawable/ic_nav_network" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

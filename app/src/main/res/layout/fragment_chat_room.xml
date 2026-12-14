@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <!-- Top Header -->
+    <LinearLayout
+        android:id="@+id/layoutChatHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Quay lại"
+            android:src="@drawable/ic_back" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvChatTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Trò chuyện"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvChatSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Đang hoạt động"
+                android:textColor="@color/secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnToggleSearch"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Tìm tin nhắn"
+            android:src="@drawable/ic_search" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRoomOptions"
+            style="@style/Widget.EventApp.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="44dp"
+            android:minHeight="36dp"
+            android:paddingHorizontal="10dp"
+            android:text="ⓘ Chi tiết"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Collapsible Search in Chat (NFD accent-free + Prev/Next navigation) -->
+    <LinearLayout
+        android:id="@+id/layoutSearchBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_variant"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutChatHeader">
+
+        <EditText
+            android:id="@+id/etSearchInChat"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="Tìm không dấu (VD: hop nhom)..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvSearchMatchCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="6dp"
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSearchPrev"
+            style="@style/Widget.EventApp.Button.Text"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:minWidth="34dp"
+            android:minHeight="34dp"
+            android:padding="0dp"
+            android:text="▲"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSearchNext"
+            style="@style/Widget.EventApp.Button.Text"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:minWidth="34dp"
+            android:minHeight="34dp"
+            android:padding="0dp"
+            android:text="▼"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCloseSearch"
+            style="@style/Widget.EventApp.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="36dp"
+            android:minHeight="34dp"
+            android:paddingHorizontal="6dp"
+            android:text="Đóng"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Pinned Message Banner (tap to scroll to original message) -->
+    <LinearLayout
+        android:id="@+id/layoutPinnedBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/primary_light"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchBar">
+
+        <TextView
+            android:id="@+id/tvPinnedMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/on_primary_container"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUnpinMessage"
+            style="@style/Widget.EventApp.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:minHeight="36dp"
+            android:paddingVertical="4dp"
+            android:text="Bỏ ghim"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Messages RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChatMessages"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintBottom_toTopOf="@id/layoutBottomComposer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutPinnedBanner" />
+
+    <!-- Bottom Composer Area -->
+    <LinearLayout
+        android:id="@+id/layoutBottomComposer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="6dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Blocked User Banner (MultiChat USER_BLOCK) -->
+        <LinearLayout
+            android:id="@+id/layoutBlockedBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/status_error_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Bạn đã chặn người dùng này. Không thể nhắn tin qua lại."
+                android:textColor="@color/status_error"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBannerUnblock"
+                style="@style/Widget.EventApp.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
+                android:text="Bỏ chặn"
+                android:textColor="@color/status_error"
+                android:textSize="12sp"
+                app:strokeColor="@color/status_error" />
+        </LinearLayout>
+
+        <!-- @mention Popup Strip (Group Chat) -->
+        <HorizontalScrollView
+            android:id="@+id/layoutMentionPopup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/primary_light"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/containerMentions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Reply Preview -->
+        <LinearLayout
+            android:id="@+id/layoutReplyPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface_variant"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvReplyPreview"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/primary"
+                android:textSize="12sp" />
+
+            <ImageButton
+                android:id="@+id/btnCancelReply"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Hủy trả lời"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <!-- Voice Recording Active Bar -->
+        <LinearLayout
+            android:id="@+id/layoutVoiceRecording"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/status_error_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvRecordingTimer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="🔴 Đang ghi âm tin nhắn thoại (0s)... Nhấn 🎤 lần nữa để gửi"
+                android:textColor="@color/status_error"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelVoice"
+                style="@style/Widget.EventApp.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:minHeight="32dp"
+                android:text="Hủy"
+                android:textColor="@color/status_error"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 32-Sticker Picker with 3 Category Tabs (Biểu cảm | Cử chỉ | Chúc mừng) -->
+        <LinearLayout
+            android:id="@+id/layoutStickerPicker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/surface_variant"
+            android:orientation="vertical"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="4dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStickerTabExpr"
+                    style="@style/Widget.EventApp.Button.Tonal"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:minHeight="32dp"
+                    android:text="Biểu cảm"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStickerTabGesture"
+                    style="@style/Widget.EventApp.Button.Text"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginHorizontal="2dp"
+                    android:layout_weight="1"
+                    android:minHeight="32dp"
+                    android:text="Cử chỉ"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStickerTabCelebrate"
+                    style="@style/Widget.EventApp.Button.Text"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:minHeight="32dp"
+                    android:text="Chúc mừng"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="4dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/containerStickers"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- Input Bar -->
+        <LinearLayout
+            android:id="@+id/layoutComposerRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAttachMenu"
+                style="@style/Widget.EventApp.Button.Text"
+                android:layout_width="36dp"
+                android:layout_height="38dp"
+                android:minWidth="36dp"
+                android:minHeight="38dp"
+                android:padding="0dp"
+                android:text="➕"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleTtl"
+                style="@style/Widget.EventApp.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="36dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="4dp"
+                android:text="⏱"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToggleSticker"
+                style="@style/Widget.EventApp.Button.Text"
+                android:layout_width="36dp"
+                android:layout_height="38dp"
+                android:minWidth="36dp"
+                android:minHeight="38dp"
+                android:padding="0dp"
+                android:text="😊"
+                android:textSize="17sp" />
+
+            <EditText
+                android:id="@+id/etMessageInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_bottom_sheet"
+                android:hint="Nhắn tin... (gõ @ nhắc tên)"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="4"
+                android:minHeight="42dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:textColor="@color/on_surface"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoiceRecord"
+                style="@style/Widget.EventApp.Button.Text"
+                android:layout_width="36dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="4dp"
+                android:minWidth="36dp"
+                android:minHeight="38dp"
+                android:padding="0dp"
+                android:text="🎤"
+                android:textSize="17sp" />
+
+            <ImageButton
+                android:id="@+id/btnSendMessage"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_avatar_circle"
+                android:backgroundTint="@color/primary"
+                android:contentDescription="Gửi tin nhắn"
+                android:padding="9dp"
+                android:src="@drawable/ic_send"
+                app:tint="@color/white" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

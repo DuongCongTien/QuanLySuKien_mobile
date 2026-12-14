@@ -47,7 +47,7 @@ data class NetworkingMatchDto(
 )
 
 data class SendConnectionInvitationRequest(
-    @field:NotBlank val eventId: String,
+    val eventId: String? = null,
     @field:NotBlank val targetUserId: String
 )
 
