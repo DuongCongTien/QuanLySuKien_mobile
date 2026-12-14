@@ -40,7 +40,11 @@ class EventDetailViewModel : ViewModel() {
                 }
 
                 val currentUserId = SessionManager.currentUserId.value
-                val registration = ServiceLocator.registrationRepository.getRegistration(currentUserId, eventId)
+                val registration = if (SessionManager.isOrganizer()) {
+                    null
+                } else {
+                    ServiceLocator.registrationRepository.getRegistration(currentUserId, eventId)
+                }
 
                 _uiState.value = UiState.Success(
                     EventDetailData(event, registration)
@@ -84,6 +88,22 @@ class EventDetailViewModel : ViewModel() {
                 _actionMessage.value = "Hủy đăng ký thất bại."
             }
             loadEvent(reg.eventId)
+        }
+    }
+
+    fun cancelCurrentEvent() {
+        val eventId = currentEventId ?: return
+        viewModelScope.launch {
+            _uiState.value = UiState.Loading
+            val success = runCatching {
+                ServiceLocator.eventRepository.cancelEvent(eventId)
+            }.getOrDefault(false)
+            if (success) {
+                _actionMessage.value = "Đã hủy sự kiện thành công."
+            } else {
+                _actionMessage.value = "Không thể hủy sự kiện."
+            }
+            loadEvent(eventId)
         }
     }
 

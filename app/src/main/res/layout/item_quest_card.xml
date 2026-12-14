@@ -20,6 +20,7 @@
             android:id="@+id/tvQuestTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/color_on_surface"
             android:textStyle="bold"
@@ -33,37 +34,47 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:minHeight="32dp"
             android:textColor="@color/color_primary"
             android:textSize="12sp"
             app:chipCornerRadius="12dp"
+            app:chipMinHeight="28dp"
+            app:ensureMinTouchTargetSize="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="+50 EXP" />
 
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvQuestTitle,chipPoints" />
+
         <TextView
             android:id="@+id/tvQuestDesc"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/color_on_surface_variant"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvQuestTitle"
+            app:layout_constraintTop_toBottomOf="@id/barrierHeader"
             tools:text="Quét mã QR tại bàn tiếp tân gian hàng AI Tech để nhận điểm thưởng." />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:clickable="false"
-            android:minHeight="30dp"
             android:textSize="11sp"
             app:chipCornerRadius="12dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:chipMinHeight="28dp"
+            app:ensureMinTouchTargetSize="false"
+            app:layout_constraintBottom_toBottomOf="@id/btnDoQuest"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvQuestDesc"
+            app:layout_constraintTop_toTopOf="@id/btnDoQuest"
             tools:text="Đang thực hiện" />
 
         <com.google.android.material.button.MaterialButton

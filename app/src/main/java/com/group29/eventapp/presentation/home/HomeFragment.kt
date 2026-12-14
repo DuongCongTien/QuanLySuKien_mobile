@@ -71,22 +71,52 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.searchFilterFragment)
         }
 
-        // Quick Action Bento Shortcuts
+        // Quick Action Bento Shortcuts (tách riêng theo vai trò Người tham dự / Admin BTC)
         MotionHelper.applyPressFeedback(binding.qaMyTickets)
-        binding.qaMyTickets.setOnClickListener {
-            findNavController().navigate(R.id.myEventsFragment)
-        }
         MotionHelper.applyPressFeedback(binding.qaAiAssistant)
-        binding.qaAiAssistant.setOnClickListener {
-            findNavController().navigate(R.id.aiAssistantFragment)
-        }
         MotionHelper.applyPressFeedback(binding.qaSmartMatch)
-        binding.qaSmartMatch.setOnClickListener {
-            findNavController().navigate(R.id.smartMatchFragment)
-        }
         MotionHelper.applyPressFeedback(binding.qaCapsules)
-        binding.qaCapsules.setOnClickListener {
-            findNavController().navigate(R.id.capsuleVaultFragment)
+
+        if (SessionManager.isOrganizer()) {
+            binding.tvGreetingSubtitle.text = "Quản lý, chỉnh sửa và điều hành các sự kiện của bạn"
+
+            binding.ivQa1Icon.setImageResource(R.drawable.ic_nav_events)
+            binding.tvQa1Label.text = "Tạo sự kiện"
+            binding.qaMyTickets.setOnClickListener {
+                findNavController().navigate(R.id.organizerEventEditorFragment, null, MotionHelper.slideNavOptions())
+            }
+
+            binding.ivQa2Icon.setImageResource(R.drawable.ic_nav_scan)
+            binding.tvQa2Label.text = "Quét QR"
+            binding.qaAiAssistant.setOnClickListener {
+                findNavController().navigate(R.id.organizerScannerFragment, null, MotionHelper.slideNavOptions())
+            }
+
+            binding.ivQa3Icon.setImageResource(R.drawable.ic_nav_quests)
+            binding.tvQa3Label.text = "Nhiệm vụ"
+            binding.qaSmartMatch.setOnClickListener {
+                findNavController().navigate(R.id.organizerQuestEditorFragment, null, MotionHelper.slideNavOptions())
+            }
+
+            binding.ivQa4Icon.setImageResource(R.drawable.ic_nav_dashboard)
+            binding.tvQa4Label.text = "Tổng quan"
+            binding.qaCapsules.setOnClickListener {
+                findNavController().navigate(R.id.organizerDashboardFragment, null, MotionHelper.slideNavOptions())
+            }
+        } else {
+            binding.tvGreetingSubtitle.text = "Khám phá sự kiện nổi bật dành riêng cho bạn"
+            binding.qaMyTickets.setOnClickListener {
+                findNavController().navigate(R.id.myEventsFragment)
+            }
+            binding.qaAiAssistant.setOnClickListener {
+                findNavController().navigate(R.id.aiAssistantFragment)
+            }
+            binding.qaSmartMatch.setOnClickListener {
+                findNavController().navigate(R.id.smartMatchFragment)
+            }
+            binding.qaCapsules.setOnClickListener {
+                findNavController().navigate(R.id.capsuleVaultFragment)
+            }
         }
         MotionHelper.fadeInStaggered(
             listOf(binding.qaMyTickets, binding.qaAiAssistant, binding.qaSmartMatch, binding.qaCapsules),

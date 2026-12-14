@@ -21,6 +21,7 @@ import com.group29.eventapp.common.ButtonLoadingHelper
 import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
+import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
@@ -64,6 +65,11 @@ class EventDetailFragment : Fragment() {
         MotionHelper.attachHeroParallax(binding.scrollContent, binding.ivDetailCover)
 
         observeData()
+        viewModel.loadEvent(eventId)
+    }
+
+    override fun onResume() {
+        super.onResume()
         viewModel.loadEvent(eventId)
     }
 
@@ -183,7 +189,107 @@ class EventDetailFragment : Fragment() {
             binding.utilMemory.root,
             binding.utilCapsule.root,
             binding.utilWaitlist.root
-        ).forEach { MotionHelper.applyPressFeedback(it) }
+        ).forEach {
+            it.alpha = 1.0f
+            MotionHelper.applyPressFeedback(it)
+        }
+
+        if (SessionManager.isOrganizer()) {
+            binding.toolbar.title = "Quản lý sự kiện"
+            binding.tvUtilitiesSectionTitle.text = "Công cụ quản trị sự kiện"
+            binding.tvUtilitiesSectionSubtitle.text = "Thêm, sửa, xóa nội dung, duyệt nhiệm vụ và điều hành check-in"
+
+            // 1. Người tham dự & Điểm danh thủ công
+            with(binding.utilJourney) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_nav_network)
+                tvUtilityTitle.text = "Người tham dự"
+                tvUtilitySubtitle.text = "${event.registeredCount}/${event.capacity} đã đăng ký"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerAttendeesFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 2. Quét QR Check-in
+            with(binding.utilQuest) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_nav_scan)
+                tvUtilityTitle.text = "Quét QR Check-in"
+                tvUtilitySubtitle.text = "Quét mã & nhập vé"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerScannerFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 3. Quản lý Nhiệm vụ (Quest CRUD)
+            with(binding.utilSecretMission) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_nav_quests)
+                tvUtilityTitle.text = "Quản lý Nhiệm vụ"
+                tvUtilitySubtitle.text = "Thêm, sửa, xóa Quest"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerQuestEditorFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 4. Duyệt Secret Mission
+            with(binding.utilAi) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_lock_key)
+                tvUtilityTitle.text = "Duyệt Secret Mission"
+                tvUtilitySubtitle.text = "Kiểm duyệt bằng chứng"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerMissionReviewFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 5. Quản lý Sơ đồ mặt bằng (CRUD Markers)
+            with(binding.utilMap) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_location)
+                tvUtilityTitle.text = "Quản lý Bản đồ"
+                tvUtilitySubtitle.text = "Thêm, sửa, xóa điểm"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.liveMapFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 6. Quản lý Danh sách chờ (Waitlist)
+            with(binding.utilMemory) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_nav_dashboard)
+                tvUtilityTitle.text = "Quản lý Waitlist"
+                tvUtilitySubtitle.text = "Điều phối hàng đợi"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerWaitlistFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 7. Sửa thông tin sự kiện
+            with(binding.utilCapsule) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_nav_events)
+                tvUtilityTitle.text = "Sửa thông tin"
+                tvUtilitySubtitle.text = "Cập nhật nội dung"
+                root.setOnClickListener {
+                    findNavController().navigate(R.id.organizerEventEditorFragment, bundle, MotionHelper.slideNavOptions())
+                }
+            }
+
+            // 8. Hủy sự kiện
+            with(binding.utilWaitlist) {
+                ivUtilityIcon.setImageResource(R.drawable.ic_clock)
+                val canCancel = event.status != EventStatus.Cancelled && event.status != EventStatus.Completed
+                tvUtilityTitle.text = if (event.status == EventStatus.Cancelled) "Sự kiện đã hủy" else "Hủy sự kiện"
+                tvUtilitySubtitle.text = if (canCancel) "Đóng & thông báo" else "Không thể hủy"
+                root.alpha = if (canCancel) 1.0f else 0.45f
+                root.setOnClickListener {
+                    if (canCancel) {
+                        showCancelEventConfirmationDialog(event)
+                    } else {
+                        Toast.makeText(requireContext(), "Sự kiện này không thể hủy nữa.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            return
+        }
+
+        binding.toolbar.title = getString(R.string.title_event_detail)
+        binding.tvUtilitiesSectionTitle.text = "Tiện ích sự kiện thông minh"
+        binding.tvUtilitiesSectionSubtitle.text = "Truy cập các tính năng cá nhân hóa và tương tác trực tiếp"
 
         // 1. Hành trình (Journey)
         with(binding.utilJourney) {
@@ -273,14 +379,30 @@ class EventDetailFragment : Fragment() {
     }
 
     private fun setupBottomActions(event: EventModel, registration: RegistrationModel?) {
-        val isRegistered = registration != null
-        val isCancelled = event.status == EventStatus.Cancelled
-        val isFull = event.registeredCount >= event.capacity || event.status == EventStatus.RegistrationClosed
-
         binding.btnRegisterEvent.visibility = View.GONE
         binding.layoutRegisteredActions.visibility = View.GONE
         binding.layoutWaitlistActions.visibility = View.GONE
+        binding.layoutOrganizerActions.visibility = View.GONE
         binding.btnDisabledEvent.visibility = View.GONE
+
+        // Vai trò Admin / Ban tổ chức: không hiện nút đăng ký tham gia -> hiện công cụ quản trị
+        if (SessionManager.isOrganizer()) {
+            val bundle = bundleOf("eventId" to event.id)
+            binding.layoutOrganizerActions.visibility = View.VISIBLE
+            MotionHelper.applyPressFeedback(binding.btnOrgEditEvent)
+            MotionHelper.applyPressFeedback(binding.btnOrgScanQr)
+            binding.btnOrgEditEvent.setOnClickListener {
+                findNavController().navigate(R.id.organizerEventEditorFragment, bundle, MotionHelper.slideNavOptions())
+            }
+            binding.btnOrgScanQr.setOnClickListener {
+                findNavController().navigate(R.id.organizerScannerFragment, bundle, MotionHelper.slideNavOptions())
+            }
+            return
+        }
+
+        val isRegistered = registration != null
+        val isCancelled = event.status == EventStatus.Cancelled
+        val isFull = event.registeredCount >= event.capacity || event.status == EventStatus.RegistrationClosed
 
         when {
             // Trường hợp 1: Sự kiện đã bị hủy
@@ -336,6 +458,17 @@ class EventDetailFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun showCancelEventConfirmationDialog(event: EventModel) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Xác nhận hủy sự kiện")
+            .setMessage("Bạn có chắc chắn muốn hủy sự kiện \"${event.title}\"? Hành động này sẽ chuyển trạng thái sự kiện sang Đã hủy.")
+            .setPositiveButton("Hủy sự kiện") { _, _ ->
+                viewModel.cancelCurrentEvent()
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
     }
 
     private fun showCancelConfirmationDialog() {

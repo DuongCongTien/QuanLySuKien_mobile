@@ -96,7 +96,29 @@ data class EventDetailDto(
     val sessions: List<EventSessionDto>,
     val utilities: EventUtilitiesDto,
     val ctaStatus: CtaStatus,
-    val userTicketCode: String? = null
+    val userTicketCode: String? = null,
+    val faqs: List<EventFaqDto> = emptyList()
+)
+
+data class EventFaqDto(
+    val id: UUID,
+    val category: String,
+    val question: String,
+    val answer: String
+)
+
+data class CreateFaqInput(
+    val category: String = "Thông tin sự kiện",
+    @field:NotBlank val question: String,
+    @field:NotBlank val answer: String
+)
+
+data class CreateMapMarkerInput(
+    @field:NotBlank val title: String,
+    val markerType: String = "ROOM",
+    val xPercent: Double = 0.5,
+    val yPercent: Double = 0.5,
+    val currentActivity: String = ""
 )
 
 data class HomeFeedDto(
@@ -133,7 +155,9 @@ data class CreateEventRequest(
     val isFeatured: Boolean = false,
     val requirements: String? = null,
     val sessions: List<CreateSessionInput> = emptyList(),
-    val utilities: EventUtilitiesDto = EventUtilitiesDto()
+    val utilities: EventUtilitiesDto = EventUtilitiesDto(),
+    val faqs: List<CreateFaqInput> = emptyList(),
+    val mapMarkers: List<CreateMapMarkerInput> = emptyList()
 )
 
 data class UpdateEventRequest(
@@ -150,5 +174,8 @@ data class UpdateEventRequest(
     val status: String? = null,
     val isFeatured: Boolean = false,
     val requirements: String? = null,
-    val utilities: EventUtilitiesDto? = null
+    val utilities: EventUtilitiesDto? = null,
+    val sessions: List<CreateSessionInput>? = null,
+    val faqs: List<CreateFaqInput>? = null,
+    val mapMarkers: List<CreateMapMarkerInput>? = null
 )

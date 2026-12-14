@@ -55,6 +55,7 @@
                 android:text="Xin chào 👋" />
 
             <TextView
+                android:id="@+id/tvGreetingSubtitle"
                 style="@style/TextAppearance.EventApp.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -189,6 +190,7 @@
                             android:paddingVertical="10dp">
 
                             <ImageView
+                                android:id="@+id/ivQa1Icon"
                                 android:layout_width="34dp"
                                 android:layout_height="34dp"
                                 android:background="@drawable/bg_icon_circle_primary"
@@ -198,6 +200,7 @@
                                 app:tint="@color/primary" />
 
                             <TextView
+                                android:id="@+id/tvQa1Label"
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -227,6 +230,7 @@
                             android:paddingVertical="10dp">
 
                             <ImageView
+                                android:id="@+id/ivQa2Icon"
                                 android:layout_width="34dp"
                                 android:layout_height="34dp"
                                 android:background="@drawable/bg_icon_circle_teal"
@@ -236,6 +240,7 @@
                                 app:tint="@color/secondary" />
 
                             <TextView
+                                android:id="@+id/tvQa2Label"
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -265,6 +270,7 @@
                             android:paddingVertical="10dp">
 
                             <ImageView
+                                android:id="@+id/ivQa3Icon"
                                 android:layout_width="34dp"
                                 android:layout_height="34dp"
                                 android:background="@drawable/bg_icon_circle_success"
@@ -274,6 +280,7 @@
                                 app:tint="@color/status_success" />
 
                             <TextView
+                                android:id="@+id/tvQa3Label"
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -303,6 +310,7 @@
                             android:paddingVertical="10dp">
 
                             <ImageView
+                                android:id="@+id/ivQa4Icon"
                                 android:layout_width="34dp"
                                 android:layout_height="34dp"
                                 android:background="@drawable/bg_icon_circle_warning"
@@ -312,6 +320,7 @@
                                 app:tint="@color/status_warning" />
 
                             <TextView
+                                android:id="@+id/tvQa4Label"
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"

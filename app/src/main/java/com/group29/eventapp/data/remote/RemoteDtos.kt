@@ -141,6 +141,46 @@ data class EventSummaryDto(
     val requirements: String = ""
 )
 
+data class EventUtilitiesDto(
+    val enableMap: Boolean = true,
+    val enableQuests: Boolean = true,
+    val enableAi: Boolean = true,
+    val enableCapsule: Boolean = true,
+    val enableJourney: Boolean = true,
+    val enableSecretMission: Boolean = true,
+    val enableWaitlist: Boolean = true
+)
+
+data class EventFaqDto(
+    val id: String = "",
+    val category: String = "Thông tin sự kiện",
+    val question: String,
+    val answer: String
+)
+
+data class CreateSessionInputDto(
+    val title: String,
+    val speaker: String,
+    val room: String,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val isMandatory: Boolean = false
+)
+
+data class CreateFaqInputDto(
+    val category: String = "Thông tin sự kiện",
+    val question: String,
+    val answer: String
+)
+
+data class CreateMapMarkerInputDto(
+    val title: String,
+    val markerType: String = "ROOM",
+    val xPercent: Double = 0.5,
+    val yPercent: Double = 0.5,
+    val currentActivity: String = ""
+)
+
 data class EventDetailDto(
     val id: String,
     val legacyCode: String? = null,
@@ -154,26 +194,35 @@ data class EventDetailDto(
     val endTimeMillis: Long,
     val capacity: Int,
     val registeredCount: Int = 0,
+    val ticketPrice: Double = 0.0,
     val status: String,
     val organizerName: String,
     val speakerNames: List<String> = emptyList(),
     val requirements: String = "",
     val isFeatured: Boolean = false,
-    val sessions: List<EventSessionDto> = emptyList()
+    val sessions: List<EventSessionDto> = emptyList(),
+    val utilities: EventUtilitiesDto = EventUtilitiesDto(),
+    val faqs: List<EventFaqDto> = emptyList()
 )
 
 data class CreateEventRequestDto(
     val title: String,
     val description: String? = null,
     val category: String,
+    val coverUrl: String? = null,
     val location: String,
     val isOnline: Boolean = false,
     val startTimeMillis: Long,
     val endTimeMillis: Long,
     val capacity: Int,
+    val ticketPrice: Double = 0.0,
     val status: String = "DRAFT",
     val isFeatured: Boolean = false,
-    val requirements: String? = null
+    val requirements: String? = null,
+    val sessions: List<CreateSessionInputDto>? = null,
+    val utilities: EventUtilitiesDto = EventUtilitiesDto(),
+    val faqs: List<CreateFaqInputDto>? = null,
+    val mapMarkers: List<CreateMapMarkerInputDto>? = null
 )
 
 data class RegisterEventRequestDto(val eventId: String)

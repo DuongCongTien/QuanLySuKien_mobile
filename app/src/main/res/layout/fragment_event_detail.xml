@@ -256,12 +256,14 @@
                 android:padding="@dimen/spacing_16">
 
                 <TextView
+                    android:id="@+id/tvUtilitiesSectionTitle"
                     style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tiện ích sự kiện thông minh" />
 
                 <TextView
+                    android:id="@+id/tvUtilitiesSectionSubtitle"
                     style="@style/TextAppearance.EventApp.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -541,6 +543,38 @@
                 android:layout_marginTop="@dimen/spacing_8"
                 android:backgroundTint="@color/status_warning"
                 android:text="Tham gia danh sách chờ (Waitlist)" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutOrganizerActions"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOrgEditEvent"
+                style="@style/Widget.EventApp.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/spacing_8"
+                android:layout_weight="1"
+                android:text="Sửa sự kiện" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOrgScanQr"
+                style="@style/Widget.EventApp.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_8"
+                android:layout_weight="1"
+                android:text="Quét QR"
+                app:icon="@drawable/ic_nav_scan" />
 
         </LinearLayout>
 

@@ -1,5 +1,6 @@
 package com.group29.eventhub.event
 
+import com.group29.eventhub.assistant.repository.AiQuickSuggestionRepository
 import com.group29.eventhub.auth.repository.UserProfileRepository
 import com.group29.eventhub.common.exception.BusinessException
 import com.group29.eventhub.common.exception.ErrorCode
@@ -9,6 +10,7 @@ import com.group29.eventhub.event.entity.CategoryEntity
 import com.group29.eventhub.event.entity.EventEntity
 import com.group29.eventhub.event.repository.*
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.map.repository.MapMarkerRepository
 import com.group29.eventhub.registration.entity.RegistrationEntity
 import com.group29.eventhub.registration.repository.RegistrationRepository
 import org.junit.jupiter.api.Assertions.*
@@ -29,15 +31,19 @@ class EventServiceTest {
     private val eventUtilityRepository: EventUtilityRepository = mock()
     private val registrationRepository: RegistrationRepository = mock()
     private val userProfileRepository: UserProfileRepository = mock()
+    private val aiQuickSuggestionRepository: AiQuickSuggestionRepository = mock()
+    private val mapMarkerRepository: MapMarkerRepository = mock()
 
     private lateinit var eventService: EventService
 
     @BeforeEach
     fun setup() {
+        whenever(aiQuickSuggestionRepository.findAllByEventIdOrderBySortOrderAsc(any())).thenReturn(emptyList())
         eventService = EventService(
             categoryRepository, eventRepository, sessionRepository,
             speakerRepository, eventSpeakerRepository, eventUtilityRepository,
-            registrationRepository, userProfileRepository
+            registrationRepository, userProfileRepository,
+            aiQuickSuggestionRepository, mapMarkerRepository
         )
     }
 

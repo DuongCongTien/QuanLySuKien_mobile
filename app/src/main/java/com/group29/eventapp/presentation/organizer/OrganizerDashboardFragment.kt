@@ -41,6 +41,11 @@ class OrganizerDashboardFragment : Fragment() {
         observeData()
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadDashboard()
+    }
+
     private fun setupAdapter() {
         adapter = OrganizerEventAdapter(
             events = emptyList(),

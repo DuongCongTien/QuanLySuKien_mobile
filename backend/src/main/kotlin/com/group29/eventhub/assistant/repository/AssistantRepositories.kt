@@ -33,4 +33,6 @@ interface AiQuickSuggestionRepository : JpaRepository<AiQuickSuggestionEntity, U
         """
     )
     fun findActiveForEvent(@Param("eventId") eventId: UUID?): List<AiQuickSuggestionEntity>
+
+    fun findAllByEventIdOrderBySortOrderAsc(eventId: UUID): List<AiQuickSuggestionEntity>
 }

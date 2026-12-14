@@ -31,53 +31,55 @@
                 android:id="@+id/chipGroupLegend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:singleLine="true">
+                app:selectionRequired="false"
+                app:singleLine="true"
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendStage"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_stage" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendRooms"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_rooms" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendBooths"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_booths" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendFood"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_food" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendWc"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_wc" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendHelp"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_help" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipLegendExit"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/map_legend_exit" />
@@ -87,6 +89,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
+        android:id="@+id/scrollLiveMap"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
@@ -98,39 +101,35 @@
             android:orientation="vertical"
             android:padding="@dimen/padding_medium">
 
-            <!-- Floor Plan Container -->
+            <!-- Architectural 2D Venue Floor Plan Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="480dp"
-                app:cardCornerRadius="@dimen/corner_radius_medium"
-                app:cardElevation="2dp"
+                android:layout_height="460dp"
+                app:cardCornerRadius="@dimen/corner_radius_large"
+                app:cardElevation="3dp"
                 app:strokeColor="@color/color_outline"
                 app:strokeWidth="1dp">
 
-                <RelativeLayout
-                    android:id="@+id/layoutFloorPlan"
+                <com.group29.eventapp.presentation.map.VenueFloorPlanView
+                    android:id="@+id/venueFloorPlanView"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_card_placeholder">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerHorizontal="true"
-                        android:layout_marginTop="16dp"
-                        android:text="SƠ ĐỒ TRUNG TÂM HỘI NGHỊ QUỐC TẾ ARIYANA"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:textColor="@color/color_on_surface_variant"
-                        android:textStyle="bold" />
-
-                    <!-- Markers will be bound dynamically in code -->
-                </RelativeLayout>
+                    android:layout_height="match_parent" />
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Helper hint bar -->
+            <TextView
+                android:id="@+id/tvMapHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Chạm vào điểm trên bản đồ hoặc danh sách bên dưới để xem chỉ đường từ Sảnh chính."
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/color_on_surface_variant" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:text="Danh sách địa điểm &amp; Hoạt động:"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="@color/color_on_surface"

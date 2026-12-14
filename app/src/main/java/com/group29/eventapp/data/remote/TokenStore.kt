@@ -115,7 +115,7 @@ object TokenStore {
             ?.putString(KEY_USER_NAME, userName)
             ?.putString(KEY_USER_EMAIL, userEmail)
             ?.putString(KEY_USER_ROLE, role)
-            ?.apply()
+            ?.commit()
     }
 
     fun getAccessToken(): String? = memoryAccessToken ?: prefs?.getString(KEY_ACCESS_TOKEN, null)
@@ -144,6 +144,6 @@ object TokenStore {
             ?.remove(KEY_USER_NAME)
             ?.remove(KEY_USER_EMAIL)
             ?.remove(KEY_USER_ROLE)
-            ?.apply()
+            ?.commit()
     }
 }

@@ -46,34 +46,49 @@ class OrganizerServiceTest {
         val orgId = UUID.randomUUID()
         val catId = UUID.randomUUID()
         val evId = UUID.randomUUID()
+        val reg1Id = UUID.randomUUID()
+        val reg2Id = UUID.randomUUID()
         val event = EventEntity(
             id = evId, categoryId = catId, organizerId = orgId,
             organizerDisplayName = "DSA", title = "Workshop", location = "ĐN",
             startTime = Instant.now(), endTime = Instant.now().plusSeconds(3600),
-            capacity = 50, registeredCount = 20, ticketPrice = BigDecimal("100000.00"), status = "PUBLISHED"
+            capacity = 50, registeredCount = 99, ticketPrice = BigDecimal("100000.00"), status = "PUBLISHED"
         )
 
         whenever(eventRepository.findAllByOrganizerIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(orgId)).thenReturn(listOf(event))
         whenever(categoryRepository.findAll()).thenReturn(listOf(CategoryEntity(catId, "tech", "Công nghệ")))
-        whenever(checkInRepository.countByEventId(evId)).thenReturn(10L)
+        whenever(checkInRepository.findAllByEventId(evId)).thenReturn(
+            listOf(
+                com.group29.eventhub.registration.entity.CheckInEntity(
+                    registrationId = reg1Id,
+                    eventId = evId,
+                    performedByUserId = orgId
+                )
+            )
+        )
         whenever(registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(evId)).thenReturn(
-            listOf(RegistrationEntity(eventId = evId, userId = UUID.randomUUID(), status = "CANCELLED", ticketCode = "C1", qrToken = "q1"))
+            listOf(
+                RegistrationEntity(id = reg1Id, eventId = evId, userId = UUID.randomUUID(), status = "ATTENDED", ticketCode = "T1", qrToken = "qt1"),
+                RegistrationEntity(id = reg2Id, eventId = evId, userId = UUID.randomUUID(), status = "REGISTERED", ticketCode = "T2", qrToken = "qt2"),
+                RegistrationEntity(eventId = evId, userId = UUID.randomUUID(), status = "CANCELLED", ticketCode = "C1", qrToken = "q1")
+            )
         )
         whenever(eventService.toSummary(any(), any())).thenReturn(
             com.group29.eventhub.event.dto.EventSummaryDto(
                 evId, null, "Workshop", "", "Công nghệ", null, "ĐN", false,
-                0L, 1000L, 50, 20, BigDecimal("100000.00"), "PUBLISHED", orgId, "DSA", false, ""
+                0L, 1000L, 50, 99, BigDecimal("100000.00"), "PUBLISHED", orgId, "DSA", false, ""
             )
         )
 
         val kpi = organizerService.getDashboard(orgId)
-        assertEquals(20, kpi.totalRegistered)
-        assertEquals(10, kpi.totalCheckedIn)
-        assertEquals(10, kpi.totalPending)
+        assertEquals(2, kpi.totalRegistered)
+        assertEquals(1, kpi.totalCheckedIn)
+        assertEquals(1, kpi.totalPending)
         assertEquals(1, kpi.totalCancelled)
-        assertEquals(30, kpi.remainingCapacity)
-        assertEquals(0, BigDecimal("2000000.00").compareTo(kpi.totalRevenue))
+        assertEquals(48, kpi.remainingCapacity)
+        assertEquals(0, BigDecimal("200000.00").compareTo(kpi.totalRevenue))
         assertEquals(50.0f, kpi.attendanceRate)
+        assertEquals(2, kpi.managedEvents.first().registeredCount)
     }
 
     @Test

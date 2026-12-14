@@ -99,7 +99,9 @@ class TokenAuthenticator(
 
             refreshResponse.use { res ->
                 if (!res.isSuccessful) {
-                    SessionManager.logout()
+                    if (res.code == 401 || res.code == 403) {
+                        SessionManager.logout()
+                    }
                     return null
                 }
                 val parsed = res.body?.string()?.let { raw ->

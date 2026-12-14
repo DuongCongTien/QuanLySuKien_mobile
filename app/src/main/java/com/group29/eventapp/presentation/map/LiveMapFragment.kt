@@ -1,13 +1,15 @@
 package com.group29.eventapp.presentation.map
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RelativeLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -20,6 +22,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.data.model.MapMarkerModel
 import com.group29.eventapp.data.remote.ApiClient
@@ -35,6 +38,8 @@ class LiveMapFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var currentEventId: String = "event_2"
+    private var allMarkers: List<MapMarkerModel> = emptyList()
+    private var activeFilterType: String? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentLiveMapBinding.inflate(inflater, container, false)
@@ -51,6 +56,24 @@ class LiveMapFragment : Fragment() {
         }
 
         currentEventId = arguments?.getString("eventId") ?: "event_2"
+
+        binding.venueFloorPlanView.setVenueTitle(
+            when (currentEventId) {
+                "event_1" -> "SƠ ĐỒ ARIYANA — TECH SUMMIT 2026"
+                "event_4" -> "SƠ ĐỒ MƯỜNG THANH — WORKSHOP HỆ THỐNG"
+                "event_5" -> "SƠ ĐỒ KHÔNG GIAN SÁNG TẠO — DIỄN ĐÀN SV"
+                "event_8" -> "SƠ ĐỒ WORKSHOP PHỎNG VẤN & CV IT"
+                else -> "SƠ ĐỒ MẶT BẰNG TRUNG TÂM SỰ KIỆN"
+            }
+        )
+
+        binding.venueFloorPlanView.setOnMarkerSelectedListener { marker ->
+            binding.tvMapHint.text = "Đang chỉ đường tới: ${marker.title} (${VenueFloorPlanView.vietnameseCategoryLabel(marker.category)})"
+            showMarkerBottomSheet(marker)
+        }
+
+        setupLegendFilterChips()
+
         if (SessionManager.isOrganizer()) {
             binding.fabAddMarker.visibility = View.VISIBLE
             binding.fabAddMarker.setOnClickListener {
@@ -63,96 +86,139 @@ class LiveMapFragment : Fragment() {
         loadMarkers()
     }
 
+    private fun setupLegendFilterChips() {
+        val chipTypeMap = mapOf(
+            R.id.chipLegendStage to "STAGE",
+            R.id.chipLegendRooms to "ROOM",
+            R.id.chipLegendBooths to "BOOTH",
+            R.id.chipLegendFood to "FOOD",
+            R.id.chipLegendWc to "WC",
+            R.id.chipLegendHelp to "SUPPORT",
+            R.id.chipLegendExit to "EXIT"
+        )
+
+        binding.chipGroupLegend.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull()
+            activeFilterType = checkedId?.let { chipTypeMap[it] }
+            binding.venueFloorPlanView.setCategoryFilter(activeFilterType)
+            renderMarkerList(filteredMarkers())
+        }
+    }
+
+    private fun filteredMarkers(): List<MapMarkerModel> {
+        val filter = activeFilterType ?: return allMarkers
+        return allMarkers.filter { VenueFloorPlanView.normalizeType(it.category) == filter }
+    }
+
     private fun loadMarkers() {
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
                 val res = ApiClient.apiService.getMapMarkers(currentEventId)
                 if (res.isSuccessful && res.body() != null && _binding != null) {
-                    setupMarkers(res.body()!!.map { it.toModel() })
+                    allMarkers = res.body()!!.map { it.toModel() }
+                    binding.venueFloorPlanView.setMarkers(allMarkers)
+                    renderMarkerList(filteredMarkers())
                 }
             }
         }
     }
 
-    private fun setupMarkers(markers: List<MapMarkerModel>) {
-        binding.layoutFloorPlan.post {
-            if (_binding == null) return@post
-            val width = binding.layoutFloorPlan.width
-            val height = binding.layoutFloorPlan.height
+    private fun renderMarkerList(markers: List<MapMarkerModel>) {
+        if (_binding == null) return
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
 
-            // Remove previously added marker buttons while keeping the header TextView
-            for (i in binding.layoutFloorPlan.childCount - 1 downTo 0) {
-                if (binding.layoutFloorPlan.getChildAt(i) is MaterialButton) {
-                    binding.layoutFloorPlan.removeViewAt(i)
-                }
+        binding.layoutMarkerList.removeAllViews()
+        if (markers.isEmpty()) {
+            val emptyTv = TextView(requireContext()).apply {
+                text = "Chưa có điểm bản đồ nào trong danh mục này."
+                textSize = 13f
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.color_on_surface_variant))
+                setPadding(dp(8), dp(12), dp(8), dp(12))
             }
-
-            markers.forEach { marker ->
-                val markerView = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = marker.title.split(" ").firstOrNull() ?: "Marker"
-                    textSize = 10f
-                    minHeight = 36
-                    setPadding(12, 4, 12, 4)
-                    cornerRadius = 18
-                    strokeColor = ContextCompat.getColorStateList(requireContext(), R.color.color_primary)
-                    setTextColor(ContextCompat.getColor(requireContext(), R.color.color_primary))
-                    setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.color_surface))
-                    setOnClickListener {
-                        showMarkerBottomSheet(marker)
-                    }
-                }
-
-                val params = RelativeLayout.LayoutParams(
-                    RelativeLayout.LayoutParams.WRAP_CONTENT,
-                    RelativeLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    leftMargin = (marker.xPercent * width - 60).toInt().coerceAtLeast(16)
-                    topMargin = (marker.yPercent * height - 20).toInt().coerceAtLeast(40)
-                }
-
-                binding.layoutFloorPlan.addView(markerView, params)
-            }
+            binding.layoutMarkerList.addView(emptyTv)
+            return
         }
 
-        // Add Marker list
-        binding.layoutMarkerList.removeAllViews()
         markers.forEach { marker ->
+            val accentColor = VenueFloorPlanView.colorForType(marker.category)
             val card = MaterialCardView(requireContext()).apply {
-                radius = 12f
-                strokeWidth = 1
+                radius = dp(14).toFloat()
+                strokeWidth = dp(1)
                 setStrokeColor(ContextCompat.getColor(requireContext(), R.color.color_outline))
-                val layoutParams = LinearLayout.LayoutParams(
+                setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface_card))
+                cardElevation = dp(1).toFloat()
+                layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    setMargins(0, 0, 0, 16)
+                    setMargins(0, 0, 0, dp(10))
                 }
-                this.layoutParams = layoutParams
 
-                val innerLayout = LinearLayout(requireContext()).apply {
+                val row = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                }
+
+                // Color-coded circular pin badge
+                val badge = TextView(requireContext()).apply {
+                    text = VenueFloorPlanView.glyphForType(marker.category)
+                    textSize = 13f
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    paint.isFakeBoldText = true
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(accentColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
+                        marginEnd = dp(12)
+                    }
+                }
+
+                val textCol = LinearLayout(requireContext()).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(24, 20, 24, 20)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 }
 
                 val title = TextView(requireContext()).apply {
                     text = marker.title
-                    textSize = 15f
+                    textSize = 14.5f
                     setTextColor(ContextCompat.getColor(requireContext(), R.color.color_on_surface))
                     paint.isFakeBoldText = true
                 }
 
-                val activity = TextView(requireContext()).apply {
-                    text = marker.currentActivity
-                    textSize = 13f
-                    setTextColor(ContextCompat.getColor(requireContext(), R.color.color_secondary))
-                    setPadding(0, 8, 0, 0)
+                val categoryTag = TextView(requireContext()).apply {
+                    text = VenueFloorPlanView.vietnameseCategoryLabel(marker.category)
+                    textSize = 11.5f
+                    setTextColor(accentColor)
+                    paint.isFakeBoldText = true
+                    setPadding(0, dp(2), 0, 0)
                 }
 
-                innerLayout.addView(title)
-                innerLayout.addView(activity)
-                addView(innerLayout)
+                val activity = TextView(requireContext()).apply {
+                    text = marker.currentActivity
+                    textSize = 12.5f
+                    setTextColor(ContextCompat.getColor(requireContext(), R.color.color_on_surface_variant))
+                    setPadding(0, dp(3), 0, 0)
+                }
 
-                setOnClickListener { showMarkerBottomSheet(marker) }
+                textCol.addView(title)
+                textCol.addView(categoryTag)
+                textCol.addView(activity)
+
+                row.addView(badge)
+                row.addView(textCol)
+                addView(row)
+
+                MotionHelper.applyPressFeedback(this)
+                setOnClickListener {
+                    binding.venueFloorPlanView.selectMarker(marker.id)
+                    binding.tvMapHint.text = "Đang chỉ đường tới: ${marker.title} (${VenueFloorPlanView.vietnameseCategoryLabel(marker.category)})"
+                    binding.scrollLiveMap.smoothScrollTo(0, 0)
+                    showMarkerBottomSheet(marker)
+                }
             }
             binding.layoutMarkerList.addView(card)
         }
@@ -164,7 +230,7 @@ class LiveMapFragment : Fragment() {
         dialog.setContentView(dialogBinding.root)
 
         dialogBinding.tvMarkerTitle.text = marker.title
-        dialogBinding.chipCategory.text = marker.category
+        dialogBinding.chipCategory.text = VenueFloorPlanView.vietnameseCategoryLabel(marker.category)
         dialogBinding.tvMarkerActivity.text = marker.currentActivity
 
         dialogBinding.btnCloseDialog.setOnClickListener {

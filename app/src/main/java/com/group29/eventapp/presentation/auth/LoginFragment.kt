@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.group29.eventapp.R
 import com.group29.eventapp.common.MotionHelper
+import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.databinding.DialogForgotPasswordBinding
 import com.group29.eventapp.databinding.FragmentLoginBinding
 import com.group29.eventapp.di.ServiceLocator
@@ -30,6 +31,16 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (SessionManager.isLoggedIn.value) {
+            val destAction = if (SessionManager.isOrganizer()) {
+                R.id.action_login_to_org_dashboard
+            } else {
+                R.id.action_login_to_home
+            }
+            findNavController().navigate(destAction)
+            return
+        }
 
         MotionHelper.applyPressFeedback(binding.btnLogin)
         MotionHelper.fadeInStaggered(listOf(binding.tilEmail, binding.tilPassword, binding.btnLogin), baseDelay = 40L)

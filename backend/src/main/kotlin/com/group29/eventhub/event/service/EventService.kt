@@ -1,5 +1,7 @@
 package com.group29.eventhub.event.service
 
+import com.group29.eventhub.assistant.entity.AiQuickSuggestionEntity
+import com.group29.eventhub.assistant.repository.AiQuickSuggestionRepository
 import com.group29.eventhub.auth.repository.UserProfileRepository
 import com.group29.eventhub.common.dto.PagedResponse
 import com.group29.eventhub.common.exception.BusinessException
@@ -9,10 +11,13 @@ import com.group29.eventhub.common.util.VietnameseTextNormalizer
 import com.group29.eventhub.event.dto.*
 import com.group29.eventhub.event.entity.*
 import com.group29.eventhub.event.repository.*
+import com.group29.eventhub.map.entity.MapMarkerEntity
+import com.group29.eventhub.map.repository.MapMarkerRepository
 import com.group29.eventhub.registration.repository.RegistrationRepository
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
@@ -25,7 +30,9 @@ class EventService(
     private val eventSpeakerRepository: EventSpeakerRepository,
     private val eventUtilityRepository: EventUtilityRepository,
     private val registrationRepository: RegistrationRepository,
-    private val userProfileRepository: UserProfileRepository
+    private val userProfileRepository: UserProfileRepository,
+    private val aiQuickSuggestionRepository: AiQuickSuggestionRepository,
+    private val mapMarkerRepository: MapMarkerRepository
 ) {
 
     @Transactional(readOnly = true)
@@ -156,6 +163,17 @@ class EventService(
             sessions.map { it.speaker }.distinct()
         }
 
+        val eventFaqs = aiQuickSuggestionRepository.findAllByEventIdOrderBySortOrderAsc(event.id)
+            .filter { it.isActive }
+            .map {
+                EventFaqDto(
+                    id = it.id,
+                    category = it.category,
+                    question = it.questionText,
+                    answer = it.answerText
+                )
+            }
+
         return EventDetailDto(
             id = event.id,
             legacyCode = event.legacyCode,
@@ -180,7 +198,8 @@ class EventService(
             sessions = sessions,
             utilities = utilities,
             ctaStatus = ctaStatus,
-            userTicketCode = userReg?.ticketCode
+            userTicketCode = userReg?.ticketCode,
+            faqs = eventFaqs
         )
     }
 
@@ -234,21 +253,9 @@ class EventService(
             )
         )
 
-        request.sessions.forEachIndexed { idx, s ->
-            sessionRepository.save(
-                EventSessionEntity(
-                    id = UuidV7Generator.next(),
-                    eventId = event.id,
-                    title = s.title.trim(),
-                    speakerName = s.speaker.trim(),
-                    room = s.room.trim(),
-                    startTime = Instant.ofEpochMilli(s.startTimeMillis),
-                    endTime = Instant.ofEpochMilli(s.endTimeMillis),
-                    isMandatory = s.isMandatory,
-                    sortOrder = idx + 1
-                )
-            )
-        }
+        saveSessions(event.id, request.sessions)
+        saveFaqs(event.id, event.title, request.faqs)
+        saveMapMarkers(event.id, request.mapMarkers)
 
         return getEventDetail(event.id.toString(), organizerId)
     }
@@ -299,6 +306,30 @@ class EventService(
             eventUtilityRepository.save(util)
         }
 
+        request.sessions?.let { newSessions ->
+            val oldSessions = sessionRepository.findAllByEventIdAndDeletedAtIsNullOrderBySortOrderAscStartTimeAsc(event.id)
+            val now = Instant.now()
+            oldSessions.forEach { it.deletedAt = now }
+            sessionRepository.saveAll(oldSessions)
+            saveSessions(event.id, newSessions)
+        }
+
+        request.faqs?.let { newFaqs ->
+            val oldFaqs = aiQuickSuggestionRepository.findAllByEventIdOrderBySortOrderAsc(event.id)
+            if (oldFaqs.isNotEmpty()) {
+                aiQuickSuggestionRepository.deleteAll(oldFaqs)
+            }
+            saveFaqs(event.id, event.title, newFaqs)
+        }
+
+        request.mapMarkers?.let { newMarkers ->
+            val oldMarkers = mapMarkerRepository.findAllByEventIdOrderByCreatedAtAsc(event.id)
+            if (oldMarkers.isNotEmpty()) {
+                mapMarkerRepository.deleteAll(oldMarkers)
+            }
+            saveMapMarkers(event.id, newMarkers)
+        }
+
         return getEventDetail(event.id.toString(), organizerId)
     }
 
@@ -311,6 +342,68 @@ class EventService(
         event.status = newStatus
         eventRepository.save(event)
         return getEventDetail(event.id.toString(), organizerId)
+    }
+
+    private fun saveSessions(eventId: UUID, sessions: List<CreateSessionInput>) {
+        sessions.forEachIndexed { idx, s ->
+            if (s.title.isNotBlank()) {
+                val safeEnd = maxOf(s.endTimeMillis, s.startTimeMillis)
+                sessionRepository.save(
+                    EventSessionEntity(
+                        id = UuidV7Generator.next(),
+                        eventId = eventId,
+                        title = s.title.trim(),
+                        speakerName = s.speaker.trim().ifBlank { "Ban tổ chức" },
+                        room = s.room.trim().ifBlank { "Hội trường chính" },
+                        startTime = Instant.ofEpochMilli(s.startTimeMillis),
+                        endTime = Instant.ofEpochMilli(safeEnd),
+                        isMandatory = s.isMandatory,
+                        sortOrder = idx + 1
+                    )
+                )
+            }
+        }
+    }
+
+    private fun saveFaqs(eventId: UUID, eventTitle: String, faqs: List<CreateFaqInput>) {
+        faqs.forEachIndexed { idx, f ->
+            if (f.question.isNotBlank() && f.answer.isNotBlank()) {
+                aiQuickSuggestionRepository.save(
+                    AiQuickSuggestionEntity(
+                        id = UuidV7Generator.next(),
+                        eventId = eventId,
+                        category = f.category.trim().ifBlank { "Thông tin sự kiện" },
+                        questionText = f.question.trim().take(300),
+                        answerText = f.answer.trim(),
+                        sourceReference = "FAQ - ${eventTitle.take(180)}",
+                        sortOrder = idx + 1,
+                        isActive = true
+                    )
+                )
+            }
+        }
+    }
+
+    private fun saveMapMarkers(eventId: UUID, markers: List<CreateMapMarkerInput>) {
+        val validTypes = setOf("STAGE", "ROOM", "BOOTH", "FOOD", "WC", "SUPPORT", "EXIT")
+        markers.forEach { m ->
+            if (m.title.isNotBlank()) {
+                val type = m.markerType.trim().uppercase().takeIf { it in validTypes } ?: "ROOM"
+                val x = m.xPercent.coerceIn(0.05, 0.95)
+                val y = m.yPercent.coerceIn(0.08, 0.92)
+                mapMarkerRepository.save(
+                    MapMarkerEntity(
+                        id = UuidV7Generator.next(),
+                        eventId = eventId,
+                        title = m.title.trim().take(200),
+                        markerType = type,
+                        xPercent = BigDecimal.valueOf(x),
+                        yPercent = BigDecimal.valueOf(y),
+                        currentActivity = m.currentActivity.trim().ifBlank { "Đang mở cửa" }.take(300)
+                    )
+                )
+            }
+        }
     }
 
     fun resolveEventEntity(idOrCode: String): EventEntity {

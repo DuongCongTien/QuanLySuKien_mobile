@@ -20,6 +20,7 @@
             android:id="@+id/tvMissionTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/color_on_surface"
             android:textStyle="bold"
@@ -33,45 +34,57 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:minHeight="28dp"
             android:textSize="11sp"
             app:chipCornerRadius="10dp"
+            app:chipMinHeight="28dp"
+            app:ensureMinTouchTargetSize="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Chờ duyệt" />
 
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvMissionTitle,chipStatus" />
+
         <TextView
             android:id="@+id/tvParticipant"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="@color/color_primary"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvMissionTitle"
+            app:layout_constraintTop_toBottomOf="@id/barrierHeader"
             tools:text="Người gửi: Nguyễn Văn A (attendee@group29.vn)" />
 
         <TextView
             android:id="@+id/tvEvidenceLabel"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Bằng chứng nộp:"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="@color/color_on_surface"
             android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvParticipant" />
 
         <TextView
             android:id="@+id/tvEvidenceContent"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:background="@drawable/bg_bottom_sheet"
-            android:padding="8dp"
+            android:background="@drawable/bg_chip_status_neutral"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/color_on_surface_variant"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvEvidenceLabel"
             tools:text="QR_CODE_AI_HIDDEN_BOOTH_NPU_999" />

@@ -20,8 +20,10 @@
 
     <!-- Form Content -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollEditor"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
         app:layout_constraintBottom_toTopOf="@+id/layoutActionButtons"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,127 +36,653 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_16">
 
-            <!-- Title Input -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEventTitle"
-                style="@style/Widget.EventApp.TextInputLayout"
+            <!-- ==================== SECTION 1: THÔNG TIN CƠ BẢN ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Tên sự kiện *">
+                android:layout_height="wrap_content">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEventTitle"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapSentences" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="1. Thông tin cơ bản &amp; Ảnh bìa"
+                        android:textAppearance="@style/TextAppearance.EventApp.Title"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
 
-            <!-- Description Input -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEventDesc"
-                style="@style/Widget.EventApp.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:hint="Mô tả chi tiết sự kiện *">
+                    <!-- Cover Preview -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="148dp"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEventDesc"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textMultiLine"
-                    android:lines="4" />
+                        <ImageView
+                            android:id="@+id/imgCoverPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/surface_variant"
+                            android:contentDescription="Ảnh bìa sự kiện"
+                            android:scaleType="centerCrop" />
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
-            <!-- Category & Capacity Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilEventCategory"
-                    style="@style/Widget.EventApp.TextInputLayout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_4"
-                    android:layout_weight="1"
-                    android:hint="Danh mục *">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etEventCategory"
+                    <!-- Quick Cover Presets -->
+                    <HorizontalScrollView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Công nghệ" />
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:scrollbars="none">
 
-                </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupCoverPresets"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:singleLine="true">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilEventCapacity"
-                    style="@style/Widget.EventApp.TextInputLayout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_4"
-                    android:layout_weight="1"
-                    android:hint="Sức chứa (người) *">
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCoverTech"
+                                style="@style/Widget.Material3.Chip.Assist"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ảnh Công nghệ"
+                                app:chipMinHeight="32dp"
+                                app:ensureMinTouchTargetSize="false" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etEventCapacity"
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCoverWorkshop"
+                                style="@style/Widget.Material3.Chip.Assist"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ảnh Workshop"
+                                app:chipMinHeight="32dp"
+                                app:ensureMinTouchTargetSize="false" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCoverConference"
+                                style="@style/Widget.Material3.Chip.Assist"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ảnh Hội nghị"
+                                app:chipMinHeight="32dp"
+                                app:ensureMinTouchTargetSize="false" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCoverMusic"
+                                style="@style/Widget.Material3.Chip.Assist"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ảnh Lễ hội"
+                                app:chipMinHeight="32dp"
+                                app:ensureMinTouchTargetSize="false" />
+
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
+
+                    <!-- Cover URL Input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilCoverUrl"
+                        style="@style/Widget.EventApp.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:text="150" />
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:hint="Đường dẫn ảnh bìa (URL tùy chọn)">
 
-                </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etCoverUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textUri"
+                            android:maxLines="1" />
 
-            </LinearLayout>
+                    </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Location Input -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEventLocation"
-                style="@style/Widget.EventApp.TextInputLayout"
+                    <!-- Title Input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilEventTitle"
+                        style="@style/Widget.EventApp.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:hint="Tên sự kiện *">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEventTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapSentences" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Description Input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilEventDesc"
+                        style="@style/Widget.EventApp.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:hint="Mô tả chi tiết sự kiện *">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEventDesc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:inputType="textMultiLine"
+                            android:lines="3" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Category & Capacity Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilEventCategory"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_4"
+                            android:layout_weight="1.15"
+                            android:hint="Danh mục *"
+                            app:boxCornerRadiusBottomEnd="@dimen/input_corner_radius"
+                            app:boxCornerRadiusBottomStart="@dimen/input_corner_radius"
+                            app:boxCornerRadiusTopEnd="@dimen/input_corner_radius"
+                            app:boxCornerRadiusTopStart="@dimen/input_corner_radius">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/etEventCategory"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:text="Công nghệ" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilEventCapacity"
+                            style="@style/Widget.EventApp.TextInputLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_4"
+                            android:layout_weight="0.85"
+                            android:hint="Số lượng người *">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etEventCapacity"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"
+                                android:text="150" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                    </LinearLayout>
+
+                    <!-- Ticket Price & Featured Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilTicketPrice"
+                            style="@style/Widget.EventApp.TextInputLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_8"
+                            android:layout_weight="1"
+                            android:hint="Giá vé (VNĐ, 0 = Miễn phí)">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etTicketPrice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="number"
+                                android:text="0" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchIsFeatured"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Nổi bật" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 2: THỜI GIAN & ĐỊA ĐIỂM ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:hint="Địa điểm tổ chức *"
-                app:startIconDrawable="@drawable/ic_location">
+                android:layout_marginTop="@dimen/spacing_16">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEventLocation"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Trung tâm Hội nghị Quốc tế Ariyana, Đà Nẵng" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="2. Thời gian &amp; Địa điểm"
+                        android:textAppearance="@style/TextAppearance.EventApp.Title"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
 
-            <!-- Online Switch -->
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchIsOnline"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickStartTime"
+                            style="@style/Widget.EventApp.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:text="Bắt đầu:\n--"
+                            android:textSize="12sp"
+                            app:icon="@drawable/ic_clock"
+                            app:iconSize="16dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickEndTime"
+                            style="@style/Widget.EventApp.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:text="Kết thúc:\n--"
+                            android:textSize="12sp"
+                            app:icon="@drawable/ic_clock"
+                            app:iconSize="16dp" />
+
+                    </LinearLayout>
+
+                    <!-- Location Input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilEventLocation"
+                        style="@style/Widget.EventApp.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:hint="Địa điểm tổ chức *"
+                        app:startIconDrawable="@drawable/ic_location">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEventLocation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Trung tâm Hội nghị Quốc tế Ariyana, Đà Nẵng" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Online Switch -->
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchIsOnline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="Sự kiện tổ chức Trực tuyến (Online)" />
+
+                    <!-- Requirements Input -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilEventRequirements"
+                        style="@style/Widget.EventApp.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:hint="Điều kiện tham dự &amp; Lưu ý">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEventRequirements"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Yêu cầu mang theo vé QR điện tử trên app khi check-in tại cổng chính." />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 3: TIỆN ÍCH SỰ KIỆN ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:text="Sự kiện tổ chức Trực tuyến (Online)" />
+                android:layout_marginTop="@dimen/spacing_16">
 
-            <!-- Requirements Input -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilEventRequirements"
-                style="@style/Widget.EventApp.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:hint="Điều kiện tham dự">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etEventRequirements"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Yêu cầu mang theo vé QR điện tử trên app khi check-in tại cổng chính." />
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3. Tiện ích thông minh của sự kiện"
+                        android:textAppearance="@style/TextAppearance.EventApp.Title"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Bật hoặc tắt các tính năng dành cho người tham dự sự kiện này"
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableMap"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:checked="true"
+                        android:text="Sơ đồ mặt bằng 2D (Live Map)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableQuests"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Nhiệm vụ &amp; Bảng xếp hạng (Quests)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableAi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Trợ lý AI giải đáp sự kiện" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableJourney"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Lộ trình cá nhân hóa (Journey)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableSecretMission"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Nhiệm vụ bí mật (Secret Mission)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableCapsule"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Hộp thời gian (Time Capsule)" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableWaitlist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Danh sách chờ tự động (Waitlist)" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 4: LỊCH TRÌNH PHIÊN (SESSIONS) ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSessionsHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="4. Lịch trình phiên (0)"
+                            android:textAppearance="@style/TextAppearance.EventApp.Title"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddSession"
+                            style="@style/Widget.EventApp.Button.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:minHeight="36dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="+ Thêm phiên"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSessionsEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="Chưa có phiên nào. Nhấn '+ Thêm phiên' để thiết lập lịch trình, diễn giả và phòng họp."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutSessionsList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="vertical" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 5: SƠ ĐỒ MẶT BẰNG 2D ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
+
+                    <TextView
+                        android:id="@+id/tvMapMarkersHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5. Sơ đồ mặt bằng 2D (0 điểm)"
+                        android:textAppearance="@style/TextAppearance.EventApp.Title"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Chạm trực tiếp vào bất kỳ vị trí nào trên bản đồ để ghim điểm mới, hoặc dùng nút mẫu bên dưới."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="260dp"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
+
+                        <com.group29.eventapp.presentation.map.VenueFloorPlanView
+                            android:id="@+id/floorPlanPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddMapMarker"
+                            style="@style/Widget.EventApp.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginEnd="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:minHeight="38dp"
+                            android:text="+ Thêm điểm"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPresetMapMarkers"
+                            style="@style/Widget.EventApp.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:minHeight="38dp"
+                            android:text="Tạo 5 điểm mẫu"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvMapMarkersEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="Chưa có điểm nào trên bản đồ. Chạm vào bản đồ hoặc nhấn 'Tạo 5 điểm mẫu'."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutMapMarkersList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="vertical" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 6: CÂU HỎI THƯỜNG GẶP (FAQ / AI) ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:layout_marginBottom="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
+
+                    <TextView
+                        android:id="@+id/tvFaqsHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="6. Câu hỏi thường gặp (FAQ cho Trợ lý AI: 0)"
+                        android:textAppearance="@style/TextAppearance.EventApp.Title"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Trợ lý AI sẽ dùng trực tiếp các câu hỏi &amp; trả lời này để giải đáp cho người tham dự."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddFaq"
+                            style="@style/Widget.EventApp.Button.Tonal"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginEnd="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:minHeight="38dp"
+                            android:text="+ Thêm câu hỏi"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPresetFaqs"
+                            style="@style/Widget.EventApp.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="@dimen/spacing_4"
+                            android:layout_weight="1"
+                            android:minHeight="38dp"
+                            android:text="Thêm 3 câu mẫu"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvFaqsEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="Chưa có câu hỏi FAQ nào. Nhấn '+ Thêm câu hỏi' hoặc 'Thêm 3 câu mẫu'."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutFaqsList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="vertical" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
@@ -199,10 +727,12 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/layoutManageStatusActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCloseRegistration"
@@ -220,9 +750,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_4"
                 android:layout_weight="1"
-                android:strokeColor="@color/status_error"
                 android:text="Hủy sự kiện"
-                android:textColor="@color/status_error" />
+                android:textColor="@color/status_error"
+                app:strokeColor="@color/status_error" />
 
         </LinearLayout>
 

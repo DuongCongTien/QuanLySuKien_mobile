@@ -11,6 +11,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import com.group29.eventapp.R
 import com.group29.eventapp.common.MotionHelper
+import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.databinding.FragmentSplashBinding
 import com.group29.eventapp.databinding.ItemOnboardingSlideBinding
 
@@ -32,6 +33,17 @@ class SplashFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Giữ nguyên phiên đăng nhập khi người dùng mở lại app mà chưa bấm Đăng xuất
+        if (SessionManager.isLoggedIn.value) {
+            val destAction = if (SessionManager.isOrganizer()) {
+                R.id.action_splash_to_org_dashboard
+            } else {
+                R.id.action_splash_to_home
+            }
+            findNavController().navigate(destAction)
+            return
+        }
 
         val slides = listOf(
             OnboardingSlide(

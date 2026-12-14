@@ -30,6 +30,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/color_on_surface"
             android:textStyle="bold"
@@ -43,22 +44,31 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:minHeight="30dp"
             android:textSize="11sp"
             app:chipCornerRadius="12dp"
+            app:chipMinHeight="28dp"
+            app:ensureMinTouchTargetSize="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Sự kiện" />
 
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvNotificationTitle,chipType" />
+
         <TextView
             android:id="@+id/tvNotificationMessage"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/color_on_surface_variant"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvNotificationTitle"
+            app:layout_constraintTop_toBottomOf="@id/barrierHeader"
             tools:text="Phiên 'Edge AI trên thiết bị di động' sẽ diễn ra sau 15 phút tại Hội trường Tầng 3." />
 
         <TextView

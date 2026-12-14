@@ -36,15 +36,26 @@ class OrganizerService(
         var totalCancelled = 0
         var remainingCapacity = 0
         var totalRevenue = BigDecimal.ZERO
+        val managedSummaries = mutableListOf<com.group29.eventhub.event.dto.EventSummaryDto>()
 
         events.forEach { ev ->
-            totalRegistered += ev.registeredCount
-            val checkedInForEvent = checkInRepository.countByEventId(ev.id).toInt()
+            val allRegs = registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(ev.id)
+            val activeRegs = allRegs.filter { it.status != "CANCELLED" }
+            val realRegisteredCount = activeRegs.size
+            val checkedInRegIds = checkInRepository.findAllByEventId(ev.id).map { it.registrationId }.toSet()
+            val checkedInForEvent = activeRegs.count { it.status == "ATTENDED" || it.id in checkedInRegIds }
+            val cancelledForEvent = allRegs.count { it.status == "CANCELLED" }
+
+            totalRegistered += realRegisteredCount
             totalCheckedIn += checkedInForEvent
-            totalCancelled += registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(ev.id)
-                .count { it.status == "CANCELLED" }
-            remainingCapacity += maxOf(0, ev.capacity - ev.registeredCount)
-            totalRevenue = totalRevenue.add(ev.ticketPrice.multiply(BigDecimal.valueOf(ev.registeredCount.toLong())))
+            totalCancelled += cancelledForEvent
+            remainingCapacity += maxOf(0, ev.capacity - realRegisteredCount)
+            totalRevenue = totalRevenue.add(ev.ticketPrice.multiply(BigDecimal.valueOf(realRegisteredCount.toLong())))
+
+            managedSummaries.add(
+                eventService.toSummary(ev, categoryMap[ev.categoryId]?.name ?: "Khác")
+                    .copy(registeredCount = realRegisteredCount)
+            )
         }
 
         val totalPending = maxOf(0, totalRegistered - totalCheckedIn)
@@ -58,7 +69,7 @@ class OrganizerService(
             remainingCapacity = remainingCapacity,
             totalRevenue = totalRevenue,
             attendanceRate = attendanceRate,
-            managedEvents = events.map { eventService.toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác") }
+            managedEvents = managedSummaries
         )
     }
 

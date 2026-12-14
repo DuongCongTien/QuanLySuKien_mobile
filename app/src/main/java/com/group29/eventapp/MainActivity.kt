@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private var isSyncingBottomNav = false
+    private var inflatedMenuRole: UserRole? = null
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* no-op */ }
@@ -252,12 +253,15 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     SessionManager.currentRole.collect { role ->
-                        if (role == UserRole.ORGANIZER) {
-                            binding.bottomNav.menu.clear()
-                            binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_organizer)
-                        } else {
-                            binding.bottomNav.menu.clear()
-                            binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_attendee)
+                        if (inflatedMenuRole != role) {
+                            inflatedMenuRole = role
+                            if (role == UserRole.ORGANIZER) {
+                                binding.bottomNav.menu.clear()
+                                binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_organizer)
+                            } else {
+                                binding.bottomNav.menu.clear()
+                                binding.bottomNav.inflateMenu(R.menu.menu_bottom_nav_attendee)
+                            }
                         }
                     }
                 }

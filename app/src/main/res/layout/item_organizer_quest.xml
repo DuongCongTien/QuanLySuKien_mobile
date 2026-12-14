@@ -20,6 +20,7 @@
             android:id="@+id/tvQuestTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/color_on_surface"
             android:textStyle="bold"
@@ -33,23 +34,32 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:minHeight="32dp"
             android:textColor="@color/color_primary"
             android:textSize="12sp"
             app:chipCornerRadius="12dp"
+            app:chipMinHeight="28dp"
+            app:ensureMinTouchTargetSize="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="+50 EXP" />
 
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvQuestTitle,chipQuestPoints" />
+
         <TextView
             android:id="@+id/tvQuestDesc"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/color_on_surface_variant"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvQuestTitle"
+            app:layout_constraintTop_toBottomOf="@id/barrierHeader"
             tools:text="Ghé thăm gian hàng AI và quét mã QR tại bàn tiếp tân để tích lũy điểm thưởng." />
 
         <TextView
