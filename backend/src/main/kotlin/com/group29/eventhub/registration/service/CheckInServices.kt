@@ -8,6 +8,7 @@ import com.group29.eventhub.common.security.QrTokenService
 import com.group29.eventhub.common.util.UuidV7Generator
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.event.service.EventTimeStatusResolver
 import com.group29.eventhub.registration.dto.ManualCheckInRequest
 import com.group29.eventhub.registration.dto.ScanQrRequest
 import com.group29.eventhub.registration.dto.ScanQrResponse
@@ -137,8 +138,8 @@ class CheckInService(
             return ScanQrResponse(ScanResult.INVALID_TICKET, "CANCELLED_TICKET", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
         }
 
-        // Kiểm tra sự kiện đã kết thúc/hủy
-        if (event.status in setOf("ENDED", "CANCELLED")) {
+        // Kiểm tra sự kiện đã kết thúc/hủy (đồng bộ theo thời gian thực)
+        if (EventTimeStatusResolver.resolveEffectiveStatus(event.status, event.startTime, event.endTime) in setOf("ENDED", "CANCELLED")) {
             val msg = "Sự kiện đã kết thúc hoặc đã bị hủy."
             scanLogRecorder.record(event.id, reg.id, request.qrToken, ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, scannerUserId)
             return ScanQrResponse(ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
@@ -237,7 +238,7 @@ class CheckInService(
             scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.INVALID_TICKET, "CANCELLED_TICKET", msg, organizerId)
             return ScanQrResponse(ScanResult.INVALID_TICKET, "CANCELLED_TICKET", msg, attendeeName, attendeeEmail, reg.ticketCode, null)
         }
-        if (regEvent.status in setOf("ENDED", "CANCELLED")) {
+        if (EventTimeStatusResolver.resolveEffectiveStatus(regEvent.status, regEvent.startTime, regEvent.endTime) in setOf("ENDED", "CANCELLED")) {
             val msg = "Sự kiện đã kết thúc hoặc đã bị hủy."
             scanLogRecorder.record(regEvent.id, reg.id, tokenLabel, ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, organizerId)
             return ScanQrResponse(ScanResult.EVENT_ENDED, "EVENT_ENDED", msg, attendeeName, attendeeEmail, reg.ticketCode, null)

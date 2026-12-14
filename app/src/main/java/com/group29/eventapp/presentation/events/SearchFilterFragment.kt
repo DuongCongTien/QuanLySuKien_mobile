@@ -20,6 +20,7 @@ import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.databinding.FragmentSearchFilterBinding
 import com.group29.eventapp.presentation.events.adapter.EventListAdapter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class SearchFilterFragment : Fragment() {
@@ -41,6 +42,11 @@ class SearchFilterFragment : Fragment() {
         setupUI()
         setupAdapter()
         observeData()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.performSearch(silent = true)
     }
 
     private fun setupUI() {
@@ -111,33 +117,41 @@ class SearchFilterFragment : Fragment() {
     private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    when (state) {
-                        is UiState.Loading -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
-                            binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
-                        }
-                        is UiState.Success -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            adapter.submitList(state.data)
-                            MotionHelper.fadeInStaggered(listOf(binding.rvSearchResults))
-                        }
-                        is UiState.Empty -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeEmpty.layoutEmptyRoot.visibility = View.VISIBLE
-                            binding.includeEmpty.tvEmptyMessage.text = state.message
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            adapter.submitList(emptyList())
-                        }
-                        is UiState.Error -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
-                            binding.includeError.tvErrorMessage.text = state.message
+                launch {
+                    while (true) {
+                        delay(30_000L)
+                        viewModel.performSearch(silent = true)
+                    }
+                }
+                launch {
+                    viewModel.uiState.collect { state ->
+                        when (state) {
+                            is UiState.Loading -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
+                                binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
+                            }
+                            is UiState.Success -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                adapter.submitList(state.data)
+                                MotionHelper.fadeInStaggered(listOf(binding.rvSearchResults))
+                            }
+                            is UiState.Empty -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeEmpty.layoutEmptyRoot.visibility = View.VISIBLE
+                                binding.includeEmpty.tvEmptyMessage.text = state.message
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                adapter.submitList(emptyList())
+                            }
+                            is UiState.Error -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeEmpty.layoutEmptyRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
+                                binding.includeError.tvErrorMessage.text = state.message
+                            }
                         }
                     }
                 }

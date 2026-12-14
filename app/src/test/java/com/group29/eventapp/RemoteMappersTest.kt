@@ -10,6 +10,8 @@ class RemoteMappersTest {
 
     @Test
     fun `map EventSummaryDto preserves fields and enum status`() {
+        val futureStart = System.currentTimeMillis() + 3_600_000L
+        val futureEnd = futureStart + 7_200_000L
         val dto = EventSummaryDto(
             id = "11111111-1111-1111-1111-111111111111",
             legacyCode = "event_2",
@@ -18,8 +20,8 @@ class RemoteMappersTest {
             category = "Công nghệ",
             location = "Đà Nẵng",
             isOnline = false,
-            startTimeMillis = 1_700_000_000_000L,
-            endTimeMillis = 1_700_010_000_000L,
+            startTimeMillis = futureStart,
+            endTimeMillis = futureEnd,
             capacity = 200,
             registeredCount = 120,
             status = "REGISTRATION_CLOSED",
@@ -31,6 +33,39 @@ class RemoteMappersTest {
         assertEquals(EventStatus.RegistrationClosed, model.status)
         assertEquals("AI Vietnam Hackathon 2026", model.title)
         assertEquals(true, model.isFeatured)
+    }
+
+    @Test
+    fun `resolveEffectiveEventStatus syncs with startTime and endTime`() {
+        val now = 2_000_000_000_000L
+        // Đến giờ bắt đầu -> tự động chuyển Ongoing
+        assertEquals(
+            EventStatus.Ongoing,
+            RemoteMappers.resolveEffectiveEventStatus("PUBLISHED", now - 60_000L, now + 3_600_000L, now)
+        )
+        // Quá giờ kết thúc -> tự động chuyển Completed (ENDED)
+        assertEquals(
+            EventStatus.Completed,
+            RemoteMappers.resolveEffectiveEventStatus("ONGOING", now - 7_200_000L, now, now)
+        )
+        assertEquals(
+            EventStatus.Completed,
+            RemoteMappers.resolveEffectiveEventStatus("PUBLISHED", now - 7_200_000L, now - 1_000L, now)
+        )
+        // Chưa tới giờ bắt đầu -> giữ Published
+        assertEquals(
+            EventStatus.Published,
+            RemoteMappers.resolveEffectiveEventStatus("PUBLISHED", now + 60_000L, now + 3_600_000L, now)
+        )
+        // Draft và Cancelled không tự đổi
+        assertEquals(
+            EventStatus.Draft,
+            RemoteMappers.resolveEffectiveEventStatus("DRAFT", now - 60_000L, now + 3_600_000L, now)
+        )
+        assertEquals(
+            EventStatus.Cancelled,
+            RemoteMappers.resolveEffectiveEventStatus("CANCELLED", now - 60_000L, now + 3_600_000L, now)
+        )
     }
 
     @Test

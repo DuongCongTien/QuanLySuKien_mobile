@@ -4,12 +4,15 @@ import com.group29.eventhub.assistant.repository.AiQuickSuggestionRepository
 import com.group29.eventhub.auth.repository.UserProfileRepository
 import com.group29.eventhub.common.exception.BusinessException
 import com.group29.eventhub.common.exception.ErrorCode
+import com.group29.eventhub.event.dto.CreateEventRequest
 import com.group29.eventhub.event.dto.CtaStatus
 import com.group29.eventhub.event.dto.UpdateEventRequest
 import com.group29.eventhub.event.entity.CategoryEntity
 import com.group29.eventhub.event.entity.EventEntity
 import com.group29.eventhub.event.repository.*
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.event.service.EventStatusSyncScheduler
+import com.group29.eventhub.event.service.EventTimeStatusResolver
 import com.group29.eventhub.map.repository.MapMarkerRepository
 import com.group29.eventhub.registration.entity.RegistrationEntity
 import com.group29.eventhub.registration.repository.RegistrationRepository
@@ -157,5 +160,91 @@ class EventServiceTest {
         assertEquals(listOf("Upcoming Event"), feed.upcomingEvents.map { it.title })
         assertEquals(listOf("Upcoming Event"), feed.featuredEvents.map { it.title })
         assertEquals(listOf("Upcoming Event"), feed.recommendedEvents.map { it.title })
+    }
+
+    @Test
+    fun `EventTimeStatusResolver syncs status according to startTime and endTime`() {
+        val now = Instant.now()
+        // Đến giờ bắt đầu -> tự động ONGOING
+        assertEquals(
+            "ONGOING",
+            EventTimeStatusResolver.resolveEffectiveStatus("PUBLISHED", now.minusSeconds(60), now.plusSeconds(3600), now)
+        )
+        assertEquals(
+            "ONGOING",
+            EventTimeStatusResolver.resolveEffectiveStatus("REGISTRATION_CLOSED", now.minusSeconds(1), now.plusSeconds(600), now)
+        )
+        // Đã kết thúc -> tự động ENDED và ẩn khỏi UI
+        assertEquals(
+            "ENDED",
+            EventTimeStatusResolver.resolveEffectiveStatus("PUBLISHED", now.minusSeconds(7200), now.minusSeconds(1), now)
+        )
+        assertEquals(
+            "ENDED",
+            EventTimeStatusResolver.resolveEffectiveStatus("ONGOING", now.minusSeconds(7200), now, now)
+        )
+        assertTrue(EventTimeStatusResolver.isHiddenEnded("ONGOING", now.minusSeconds(3600), now, now))
+        // Dời lịch ONGOING sang tương lai -> quay về PUBLISHED
+        assertEquals(
+            "PUBLISHED",
+            EventTimeStatusResolver.resolveEffectiveStatus("ONGOING", now.plusSeconds(3600), now.plusSeconds(7200), now)
+        )
+        // DRAFT và CANCELLED không bị tự động thay đổi
+        assertEquals(
+            "DRAFT",
+            EventTimeStatusResolver.resolveEffectiveStatus("DRAFT", now.minusSeconds(60), now.plusSeconds(3600), now)
+        )
+        assertEquals(
+            "CANCELLED",
+            EventTimeStatusResolver.resolveEffectiveStatus("CANCELLED", now.minusSeconds(60), now.plusSeconds(3600), now)
+        )
+    }
+
+    @Test
+    fun `getHomeFeed promotes started PUBLISHED event to ONGOING and sorts ONGOING first`() {
+        val catId = UUID.randomUUID()
+        val orgId = UUID.randomUUID()
+        val now = Instant.now()
+
+        val futureEvent = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Future Event", location = "Đà Nẵng",
+            startTime = now.plusSeconds(3600), endTime = now.plusSeconds(7200),
+            capacity = 100, status = "PUBLISHED"
+        )
+        val startedEvent = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Started Event", location = "Đà Nẵng",
+            startTime = now.minusSeconds(600), endTime = now.plusSeconds(3600),
+            capacity = 100, status = "PUBLISHED"
+        )
+
+        whenever(categoryRepository.findAllByOrderBySortOrderAsc()).thenReturn(listOf(CategoryEntity(catId, "tech", "Công nghệ")))
+        whenever(eventRepository.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT"))
+            .thenReturn(listOf(futureEvent, startedEvent))
+
+        val feed = eventService.getHomeFeed(null)
+        assertEquals(2, feed.upcomingEvents.size)
+        assertEquals("Started Event", feed.upcomingEvents.first().title)
+        assertEquals("ONGOING", feed.upcomingEvents.first().status)
+        assertEquals("Future Event", feed.upcomingEvents.last().title)
+        assertEquals("PUBLISHED", feed.upcomingEvents.last().status)
+    }
+
+    @Test
+    fun `EventStatusSyncScheduler executes all DB sync queries`() {
+        whenever(eventRepository.markExpiredEventsAsEnded()).thenReturn(2)
+        whenever(eventRepository.markStartedEventsAsOngoing()).thenReturn(3)
+        whenever(eventRepository.markFutureOngoingEventsAsPublished()).thenReturn(1)
+
+        val scheduler = EventStatusSyncScheduler(eventRepository)
+        val result = scheduler.syncEventStatuses()
+
+        assertEquals(3, result.startedToOngoing)
+        assertEquals(2, result.expiredToEnded)
+        assertEquals(1, result.rescheduledToPublished)
+        verify(eventRepository).markExpiredEventsAsEnded()
+        verify(eventRepository).markStartedEventsAsOngoing()
+        verify(eventRepository).markFutureOngoingEventsAsPublished()
     }
 }

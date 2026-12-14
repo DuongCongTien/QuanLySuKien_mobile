@@ -17,6 +17,7 @@ import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.databinding.FragmentOrganizerDashboardBinding
 import com.group29.eventapp.presentation.organizer.adapter.OrganizerEventAdapter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -43,7 +44,7 @@ class OrganizerDashboardFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.loadDashboard()
+        viewModel.loadDashboard(silent = true)
     }
 
     private fun setupAdapter() {
@@ -77,39 +78,47 @@ class OrganizerDashboardFragment : Fragment() {
     private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    when (state) {
-                        is UiState.Loading -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
-                        }
-                        is UiState.Success -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-
-                            val data = state.data
-                            with(binding) {
-                                MotionHelper.animateCountUp(tvTotalRegistered, 0, data.totalRegistered)
-                                MotionHelper.animateCountUp(tvTotalCheckedIn, 0, data.totalCheckedIn)
-                                MotionHelper.animateCountUp(tvTotalPending, 0, data.totalPending)
-                                MotionHelper.animateCountUp(tvTotalCancelled, 0, data.totalCancelled)
-
-                                tvAttendanceRatePercent.text = String.format(Locale.getDefault(), "%.1f%%", data.attendanceRate)
-                                MotionHelper.animateProgress(progressBarAttendanceRate, data.attendanceRate.toInt())
-
-                                adapter.submitList(data.managedEvents)
-                                MotionHelper.fadeInStaggered(listOf(rvOrgEvents))
+                launch {
+                    while (true) {
+                        delay(30_000L)
+                        viewModel.loadDashboard(silent = true)
+                    }
+                }
+                launch {
+                    viewModel.uiState.collect { state ->
+                        when (state) {
+                            is UiState.Loading -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
                             }
-                        }
-                        is UiState.Empty -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                        }
-                        is UiState.Error -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
-                            binding.includeError.tvErrorMessage.text = state.message
+                            is UiState.Success -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+
+                                val data = state.data
+                                with(binding) {
+                                    MotionHelper.animateCountUp(tvTotalRegistered, 0, data.totalRegistered)
+                                    MotionHelper.animateCountUp(tvTotalCheckedIn, 0, data.totalCheckedIn)
+                                    MotionHelper.animateCountUp(tvTotalPending, 0, data.totalPending)
+                                    MotionHelper.animateCountUp(tvTotalCancelled, 0, data.totalCancelled)
+
+                                    tvAttendanceRatePercent.text = String.format(Locale.getDefault(), "%.1f%%", data.attendanceRate)
+                                    MotionHelper.animateProgress(progressBarAttendanceRate, data.attendanceRate.toInt())
+
+                                    adapter.submitList(data.managedEvents)
+                                    MotionHelper.fadeInStaggered(listOf(rvOrgEvents))
+                                }
+                            }
+                            is UiState.Empty -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                            }
+                            is UiState.Error -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
+                                binding.includeError.tvErrorMessage.text = state.message
+                            }
                         }
                     }
                 }

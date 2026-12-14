@@ -65,6 +65,8 @@ app:
     max-attachments-per-capsule: ${CAPSULE_MAX_ATTACHMENTS:5}
     max-file-size-bytes: ${CAPSULE_MAX_FILE_SIZE_BYTES:10485760}
     default-share-expiry-hours: ${CAPSULE_SHARE_DEFAULT_EXPIRY_HOURS:168}
+  event:
+    status-sync-interval-ms: ${EVENT_STATUS_SYNC_INTERVAL_MS:30000}
   waitlist:
     offer-ttl-minutes: 15
   firebase:

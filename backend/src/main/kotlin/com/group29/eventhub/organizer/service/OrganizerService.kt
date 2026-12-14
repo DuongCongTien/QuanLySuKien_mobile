@@ -5,6 +5,7 @@ import com.group29.eventhub.common.exception.ErrorCode
 import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.event.service.EventTimeStatusResolver
 import com.group29.eventhub.organizer.dto.OrganizerDashboardDto
 import com.group29.eventhub.registration.dto.CheckInStatusDto
 import com.group29.eventhub.registration.dto.RegistrationDto
@@ -31,7 +32,7 @@ class OrganizerService(
     fun getDashboard(organizerId: UUID): OrganizerDashboardDto {
         val now = Instant.now()
         val events = eventRepository.findAllByOrganizerIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(organizerId)
-            .filter { it.status != "ENDED" && !it.endTime.isBefore(now) }
+            .filter { !EventTimeStatusResolver.isHiddenEnded(it.status, it.startTime, it.endTime, now) }
         val categoryMap = categoryRepository.findAll().associateBy { it.id }
 
         var totalRegistered = 0

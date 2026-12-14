@@ -24,6 +24,7 @@ import com.group29.eventapp.databinding.FragmentHomeBinding
 import com.group29.eventapp.presentation.events.adapter.EventListAdapter
 import com.group29.eventapp.presentation.events.adapter.FeaturedEventAdapter
 import com.group29.eventapp.presentation.events.adapter.RecommendedEventAdapter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -49,6 +50,11 @@ class HomeFragment : Fragment() {
         setupUI()
         setupAdapters()
         observeData()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshSilently()
     }
 
     private fun setupUI() {
@@ -170,38 +176,48 @@ class HomeFragment : Fragment() {
     private fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    binding.swipeRefreshHome.isRefreshing = false
+                launch {
+                    while (true) {
+                        delay(30_000L)
+                        viewModel.refreshSilently()
+                    }
+                }
+                launch {
+                    viewModel.uiState.collect { state ->
+                        binding.swipeRefreshHome.isRefreshing = false
 
-                    when (state) {
-                        is UiState.Loading -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
-                        }
-                        is UiState.Success -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
+                        when (state) {
+                            is UiState.Loading -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.VISIBLE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                MotionHelper.startSkeletonShimmer(binding.includeLoading.layoutLoadingRoot)
+                            }
+                            is UiState.Success -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
 
-                            featuredAdapter.submitList(state.data.featuredEvents)
-                            binding.tabFeaturedIndicator.visibility =
-                                if (state.data.featuredEvents.size > 1) View.VISIBLE else View.GONE
-                            recommendedAdapter.submitList(state.data.recommendedEvents)
-                            upcomingAdapter.submitList(state.data.upcomingEvents)
+                                featuredAdapter.submitList(state.data.featuredEvents)
+                                binding.tabFeaturedIndicator.visibility =
+                                    if (state.data.featuredEvents.size > 1) View.VISIBLE else View.GONE
+                                recommendedAdapter.submitList(state.data.recommendedEvents)
+                                upcomingAdapter.submitList(state.data.upcomingEvents)
 
-                            MotionHelper.fadeInStaggered(
-                                listOf(binding.viewPagerFeatured, binding.rvRecommendedEvents, binding.rvUpcomingEvents)
-                            )
-                        }
-                        is UiState.Empty -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.GONE
-                            upcomingAdapter.submitList(emptyList())
-                        }
-                        is UiState.Error -> {
-                            binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
-                            binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
-                            binding.includeError.tvErrorMessage.text = state.message
+                                MotionHelper.fadeInStaggered(
+                                    listOf(binding.viewPagerFeatured, binding.rvRecommendedEvents, binding.rvUpcomingEvents)
+                                )
+                            }
+                            is UiState.Empty -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.GONE
+                                featuredAdapter.submitList(emptyList())
+                                recommendedAdapter.submitList(emptyList())
+                                upcomingAdapter.submitList(emptyList())
+                            }
+                            is UiState.Error -> {
+                                binding.includeLoading.layoutLoadingRoot.visibility = View.GONE
+                                binding.includeError.layoutErrorRoot.visibility = View.VISIBLE
+                                binding.includeError.tvErrorMessage.text = state.message
+                            }
                         }
                     }
                 }

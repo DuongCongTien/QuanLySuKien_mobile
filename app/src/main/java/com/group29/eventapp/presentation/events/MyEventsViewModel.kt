@@ -32,9 +32,11 @@ class MyEventsViewModel : ViewModel() {
         loadMyEvents()
     }
 
-    fun loadMyEvents() {
+    fun loadMyEvents(silent: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = UiState.Loading
+            if (!silent) {
+                _uiState.value = UiState.Loading
+            }
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -49,20 +51,26 @@ class MyEventsViewModel : ViewModel() {
                 ServiceLocator.registrationRepository.getUserRegistrations(userId),
                 ServiceLocator.eventRepository.getEvents()
             ) { registrations, events ->
+                val now = System.currentTimeMillis()
                 val eventMap = events.associateBy { it.id }
                 val items = registrations.mapNotNull { reg ->
-                    val event = eventMap[reg.eventId]
-                    if (event != null) MyEventItem(reg, event) else null
+                    val event = eventMap[reg.eventId] ?: return@mapNotNull null
+                    if (event.status == EventStatus.Completed || event.endTime <= now) {
+                        return@mapNotNull null
+                    }
+                    MyEventItem(reg, event)
                 }
 
                 val upcoming = items.filter {
                     it.registration.status == RegistrationStatus.Registered &&
-                            (it.event.status == EventStatus.Published || (it.event.status == EventStatus.Ongoing && it.registration.checkInStatus == CheckInStatus.NotCheckedIn))
+                        (it.event.status == EventStatus.Published ||
+                            it.event.status == EventStatus.RegistrationClosed ||
+                            (it.event.status == EventStatus.Ongoing && it.registration.checkInStatus == CheckInStatus.NotCheckedIn))
                 }
 
                 val attended = items.filter {
                     it.registration.status == RegistrationStatus.Registered &&
-                            (it.event.status == EventStatus.Completed || it.registration.checkInStatus == CheckInStatus.CheckedIn)
+                        it.registration.checkInStatus == CheckInStatus.CheckedIn
                 }
 
                 val cancelled = items.filter {

@@ -43,13 +43,19 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
             WHERE e.deleted_at IS NULL
               AND e.status <> N'DRAFT'
               AND e.status <> N'ENDED'
-              AND e.end_time >= SYSUTCDATETIME()
+              AND e.end_time > SYSUTCDATETIME()
               AND (:normalizedQuery IS NULL OR
                    REPLACE(e.title COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(COALESCE(e.description, N'') COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(e.location COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%')
               AND (:categoryName IS NULL OR c.name = :categoryName OR c.slug = :categoryName)
-              AND (:status IS NULL OR e.status = :status)
+              AND (:status IS NULL OR (
+                   CASE
+                       WHEN e.status IN (N'PUBLISHED', N'REGISTRATION_CLOSED') AND e.start_time <= SYSUTCDATETIME() THEN N'ONGOING'
+                       WHEN e.status = N'ONGOING' AND e.start_time > SYSUTCDATETIME() THEN N'PUBLISHED'
+                       ELSE e.status
+                   END
+              ) = :status)
               AND (:isOnline IS NULL OR e.is_online = :isOnline)
               AND (:locationFilter IS NULL OR REPLACE(e.location COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :locationFilter + N'%')
               AND (:fromTime IS NULL OR e.start_time >= :fromTime)
@@ -62,13 +68,19 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
             WHERE e.deleted_at IS NULL
               AND e.status <> N'DRAFT'
               AND e.status <> N'ENDED'
-              AND e.end_time >= SYSUTCDATETIME()
+              AND e.end_time > SYSUTCDATETIME()
               AND (:normalizedQuery IS NULL OR
                    REPLACE(e.title COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(COALESCE(e.description, N'') COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(e.location COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%')
               AND (:categoryName IS NULL OR c.name = :categoryName OR c.slug = :categoryName)
-              AND (:status IS NULL OR e.status = :status)
+              AND (:status IS NULL OR (
+                   CASE
+                       WHEN e.status IN (N'PUBLISHED', N'REGISTRATION_CLOSED') AND e.start_time <= SYSUTCDATETIME() THEN N'ONGOING'
+                       WHEN e.status = N'ONGOING' AND e.start_time > SYSUTCDATETIME() THEN N'PUBLISHED'
+                       ELSE e.status
+                   END
+              ) = :status)
               AND (:isOnline IS NULL OR e.is_online = :isOnline)
               AND (:locationFilter IS NULL OR REPLACE(e.location COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :locationFilter + N'%')
               AND (:fromTime IS NULL OR e.start_time >= :fromTime)
@@ -128,6 +140,50 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
         nativeQuery = true
     )
     fun decrementRegisteredCount(@Param("eventId") eventId: UUID): Int
+
+    @Modifying
+    @Query(
+        value = """
+            UPDATE dbo.events
+            SET status = N'ONGOING',
+                updated_at = SYSUTCDATETIME()
+            WHERE deleted_at IS NULL
+              AND status IN (N'PUBLISHED', N'REGISTRATION_CLOSED')
+              AND start_time <= SYSUTCDATETIME()
+              AND end_time > SYSUTCDATETIME()
+        """,
+        nativeQuery = true
+    )
+    fun markStartedEventsAsOngoing(): Int
+
+    @Modifying
+    @Query(
+        value = """
+            UPDATE dbo.events
+            SET status = N'ENDED',
+                updated_at = SYSUTCDATETIME()
+            WHERE deleted_at IS NULL
+              AND status IN (N'PUBLISHED', N'ONGOING', N'REGISTRATION_CLOSED')
+              AND end_time <= SYSUTCDATETIME()
+        """,
+        nativeQuery = true
+    )
+    fun markExpiredEventsAsEnded(): Int
+
+    @Modifying
+    @Query(
+        value = """
+            UPDATE dbo.events
+            SET status = N'PUBLISHED',
+                updated_at = SYSUTCDATETIME()
+            WHERE deleted_at IS NULL
+              AND status = N'ONGOING'
+              AND start_time > SYSUTCDATETIME()
+              AND end_time > SYSUTCDATETIME()
+        """,
+        nativeQuery = true
+    )
+    fun markFutureOngoingEventsAsPublished(): Int
 }
 
 interface EventSessionRepository : JpaRepository<EventSessionEntity, UUID> {

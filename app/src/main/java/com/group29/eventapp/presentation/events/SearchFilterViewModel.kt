@@ -53,9 +53,11 @@ class SearchFilterViewModel : ViewModel() {
         performSearch()
     }
 
-    fun performSearch() {
+    fun performSearch(silent: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = UiState.Loading
+            if (!silent) {
+                _uiState.value = UiState.Loading
+            }
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -71,14 +73,26 @@ class SearchFilterViewModel : ViewModel() {
                 status = currentStatus,
                 isOnline = currentIsOnline
             ).catch {
-                _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tìm kiếm")
+                if (!silent || _uiState.value !is UiState.Success) {
+                    _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tìm kiếm")
+                }
             }.collect { events ->
                 val now = System.currentTimeMillis()
-                // Ẩn sự kiện Draft và sự kiện đã kết thúc khỏi giao diện (vẫn lưu trong database)
-                val visibleEvents = events.filter {
+                // Đồng bộ trạng thái theo thời gian thực & ẩn sự kiện Draft / đã kết thúc khỏi giao diện (vẫn lưu trong database)
+                val visibleEvents = events.map { ev ->
+                    val syncedStatus = when {
+                        ev.status == EventStatus.Draft || ev.status == EventStatus.Cancelled || ev.status == EventStatus.Completed -> ev.status
+                        ev.endTime <= now -> EventStatus.Completed
+                        ev.startTime <= now -> EventStatus.Ongoing
+                        ev.status == EventStatus.Ongoing -> EventStatus.Published
+                        else -> ev.status
+                    }
+                    if (syncedStatus != ev.status) ev.copy(status = syncedStatus) else ev
+                }.filter {
                     it.status != EventStatus.Draft &&
                         it.status != EventStatus.Completed &&
-                        it.endTime >= now
+                        it.endTime > now &&
+                        (currentStatus == null || it.status == currentStatus)
                 }
                 if (visibleEvents.isEmpty()) {
                     _uiState.value = UiState.Empty("Không tìm thấy sự kiện nào phù hợp với điều kiện tìm kiếm và bộ lọc của bạn.")

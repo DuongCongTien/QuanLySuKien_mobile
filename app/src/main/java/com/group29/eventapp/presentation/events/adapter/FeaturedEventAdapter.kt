@@ -7,6 +7,7 @@ import com.group29.eventapp.common.DateTimeUtils
 import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
+import com.group29.eventapp.data.model.EventStatus
 import com.group29.eventapp.databinding.ItemEventFeaturedBinding
 
 class FeaturedEventAdapter(
@@ -30,7 +31,8 @@ class FeaturedEventAdapter(
         val event = events[position]
         with(holder.binding) {
             EventVisualHelper.bindEventCover(ivFeaturedCover, event.coverUrl, event.category)
-            tvFeaturedCategory.text = "${event.category} • Nổi bật"
+            val badgeSuffix = if (event.status == EventStatus.Ongoing) "Đang diễn ra" else "Nổi bật"
+            tvFeaturedCategory.text = "${event.category} • $badgeSuffix"
             tvFeaturedDay.text = EventVisualHelper.formatDayOfMonth(event.startTime)
             tvFeaturedMonth.text = EventVisualHelper.formatShortMonthVi(event.startTime)
             tvFeaturedTitle.text = event.title

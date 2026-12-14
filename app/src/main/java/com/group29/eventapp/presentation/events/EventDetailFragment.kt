@@ -401,10 +401,17 @@ class EventDetailFragment : Fragment() {
         }
 
         val isRegistered = registration != null
+        val isEnded = event.status == EventStatus.Completed || event.endTime <= System.currentTimeMillis()
         val isCancelled = event.status == EventStatus.Cancelled
         val isFull = event.registeredCount >= event.capacity || event.status == EventStatus.RegistrationClosed
 
         when {
+            // Trường hợp 0: Sự kiện đã kết thúc
+            isEnded -> {
+                binding.btnDisabledEvent.visibility = View.VISIBLE
+                binding.btnDisabledEvent.text = "Sự kiện đã kết thúc"
+            }
+
             // Trường hợp 1: Sự kiện đã bị hủy
             isCancelled -> {
                 binding.btnDisabledEvent.visibility = View.VISIBLE

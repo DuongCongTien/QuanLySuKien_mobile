@@ -14,12 +14,34 @@ object RemoteMappers {
         else -> EventStatus.Published
     }
 
+    fun resolveEffectiveEventStatus(
+        raw: String?,
+        startTimeMillis: Long,
+        endTimeMillis: Long,
+        nowMillis: Long = System.currentTimeMillis()
+    ): EventStatus {
+        val base = toEventStatus(raw)
+        if (base == EventStatus.Draft || base == EventStatus.Cancelled || base == EventStatus.Completed) {
+            return base
+        }
+        if (endTimeMillis <= nowMillis) {
+            return EventStatus.Completed
+        }
+        if (startTimeMillis <= nowMillis) {
+            return EventStatus.Ongoing
+        }
+        if (base == EventStatus.Ongoing) {
+            return EventStatus.Published
+        }
+        return base
+    }
+
     fun fromEventStatus(status: EventStatus): String = when (status) {
         EventStatus.Draft -> "DRAFT"
         EventStatus.Published -> "PUBLISHED"
         EventStatus.RegistrationClosed -> "REGISTRATION_CLOSED"
         EventStatus.Ongoing -> "ONGOING"
-        EventStatus.Completed -> "COMPLETED"
+        EventStatus.Completed -> "ENDED"
         EventStatus.Cancelled -> "CANCELLED"
     }
 
@@ -34,7 +56,7 @@ object RemoteMappers {
         endTime = endTimeMillis,
         capacity = capacity,
         registeredCount = registeredCount,
-        status = toEventStatus(status),
+        status = resolveEffectiveEventStatus(status, startTimeMillis, endTimeMillis),
         organizerName = organizerName,
         speakerNames = emptyList(),
         requirements = requirements,
@@ -54,7 +76,7 @@ object RemoteMappers {
         endTime = endTimeMillis,
         capacity = capacity,
         registeredCount = registeredCount,
-        status = toEventStatus(status),
+        status = resolveEffectiveEventStatus(status, startTimeMillis, endTimeMillis),
         organizerName = organizerName,
         speakerNames = speakerNames,
         requirements = requirements,

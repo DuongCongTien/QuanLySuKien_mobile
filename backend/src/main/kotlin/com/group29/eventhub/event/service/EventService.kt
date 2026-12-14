@@ -49,13 +49,19 @@ class EventService(
 
         val now = Instant.now()
         val visibleEvents = eventRepository.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT")
-            .filter { it.status != "ENDED" && !it.endTime.isBefore(now) }
+            .filter { !EventTimeStatusResolver.isHiddenEnded(it.status, it.startTime, it.endTime, now) }
             .filter { category.isNullOrBlank() || category == "Tất cả" || categoryMap[it.categoryId]?.name == category }
 
-        val summaries = visibleEvents.map { toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác") }
+        val summaries = visibleEvents.map { toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác", now) }
         val featured = summaries.filter { it.isFeatured }.ifEmpty { summaries.take(2) }
-        val recommended = summaries.filter { it.status == "ONGOING" || it.status == "PUBLISHED" }.ifEmpty { summaries }
-        val upcoming = summaries.filter { it.status == "PUBLISHED" || it.status == "REGISTRATION_CLOSED" }.ifEmpty { summaries }
+        val recommended = summaries
+            .filter { it.status == "ONGOING" || it.status == "PUBLISHED" }
+            .sortedBy { if (it.status == "ONGOING") 0 else 1 }
+            .ifEmpty { summaries }
+        val upcoming = summaries
+            .filter { it.status == "ONGOING" || it.status == "PUBLISHED" || it.status == "REGISTRATION_CLOSED" }
+            .sortedBy { if (it.status == "ONGOING") 0 else 1 }
+            .ifEmpty { summaries }
 
         return HomeFeedDto(
             categories = categories,
@@ -152,10 +158,13 @@ class EventService(
             registrationRepository.findActiveByUserIdAndEventId(currentUserId, event.id)
         } else null
 
+        val now = Instant.now()
+        val effectiveStatus = EventTimeStatusResolver.resolveEffectiveStatus(event.status, event.startTime, event.endTime, now)
+
         val ctaStatus = when {
-            event.status in setOf("ENDED", "CANCELLED") || event.endTime.isBefore(Instant.now()) -> CtaStatus.ENDED
+            effectiveStatus in setOf("ENDED", "CANCELLED") -> CtaStatus.ENDED
             userReg != null -> CtaStatus.REGISTERED
-            event.status == "REGISTRATION_CLOSED" || event.registeredCount >= event.capacity -> CtaStatus.WAITLIST
+            effectiveStatus == "REGISTRATION_CLOSED" || event.registeredCount >= event.capacity -> CtaStatus.WAITLIST
             else -> CtaStatus.CAN_REGISTER
         }
 
@@ -190,7 +199,7 @@ class EventService(
             capacity = event.capacity,
             registeredCount = event.registeredCount,
             ticketPrice = event.ticketPrice,
-            status = event.status,
+            status = effectiveStatus,
             organizerId = event.organizerId,
             organizerName = event.organizerDisplayName,
             speakerNames = speakerNames,
@@ -217,9 +226,12 @@ class EventService(
             ?: throw BusinessException(ErrorCode.BAD_REQUEST, "Không tìm thấy danh mục sự kiện.")
 
         val orgName = userProfileRepository.findById(organizerId).map { it.fullName }.orElse("Ban tổ chức")
-        val normalizedStatus = request.status.uppercase().takeIf {
+        val startInstant = Instant.ofEpochMilli(request.startTimeMillis)
+        val endInstant = Instant.ofEpochMilli(request.endTimeMillis)
+        val requestedStatus = request.status.uppercase().takeIf {
             it in setOf("DRAFT", "PUBLISHED", "REGISTRATION_CLOSED", "ONGOING", "ENDED", "CANCELLED")
         } ?: "DRAFT"
+        val normalizedStatus = EventTimeStatusResolver.resolveEffectiveStatus(requestedStatus, startInstant, endInstant)
 
         val event = eventRepository.save(
             EventEntity(
@@ -232,8 +244,8 @@ class EventService(
                 coverUrl = request.coverUrl,
                 location = request.location.trim(),
                 isOnline = request.isOnline,
-                startTime = Instant.ofEpochMilli(request.startTimeMillis),
-                endTime = Instant.ofEpochMilli(request.endTimeMillis),
+                startTime = startInstant,
+                endTime = endInstant,
                 capacity = request.capacity,
                 ticketPrice = request.ticketPrice,
                 status = normalizedStatus,
@@ -291,9 +303,8 @@ class EventService(
         event.ticketPrice = request.ticketPrice
         event.isFeatured = request.isFeatured
         event.requirements = request.requirements?.trim()
-        if (!request.status.isNullOrBlank()) {
-            event.status = request.status.uppercase()
-        }
+        val rawStatus = request.status?.takeIf { it.isNotBlank() }?.uppercase() ?: event.status
+        event.status = EventTimeStatusResolver.resolveEffectiveStatus(rawStatus, event.startTime, event.endTime)
         eventRepository.save(event)
 
         request.utilities?.let { u ->
@@ -341,7 +352,7 @@ class EventService(
         if (event.organizerId != organizerId) {
             throw BusinessException(ErrorCode.PERMISSION_DENIED, "Chỉ Ban tổ chức sở hữu sự kiện mới có quyền cập nhật trạng thái.")
         }
-        event.status = newStatus
+        event.status = EventTimeStatusResolver.resolveEffectiveStatus(newStatus, event.startTime, event.endTime)
         eventRepository.save(event)
         return getEventDetail(event.id.toString(), organizerId)
     }
@@ -418,7 +429,16 @@ class EventService(
         return found ?: throw BusinessException(ErrorCode.EVENT_NOT_FOUND)
     }
 
-    fun toSummary(entity: EventEntity, categoryName: String): EventSummaryDto {
+    fun toSummary(entity: EventEntity, categoryName: String): EventSummaryDto =
+        toSummary(entity, categoryName, Instant.now())
+
+    fun toSummary(entity: EventEntity, categoryName: String, now: Instant): EventSummaryDto {
+        val effectiveStatus = EventTimeStatusResolver.resolveEffectiveStatus(
+            rawStatus = entity.status,
+            startTime = entity.startTime,
+            endTime = entity.endTime,
+            now = now
+        )
         return EventSummaryDto(
             id = entity.id,
             legacyCode = entity.legacyCode,
@@ -433,7 +453,7 @@ class EventService(
             capacity = entity.capacity,
             registeredCount = entity.registeredCount,
             ticketPrice = entity.ticketPrice,
-            status = entity.status,
+            status = effectiveStatus,
             organizerId = entity.organizerId,
             organizerName = entity.organizerDisplayName,
             isFeatured = entity.isFeatured,

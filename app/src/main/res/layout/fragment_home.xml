@@ -466,7 +466,7 @@
                     android:layout_marginStart="@dimen/spacing_16"
                     android:layout_marginTop="@dimen/spacing_20"
                     android:layout_marginEnd="@dimen/spacing_16"
-                    android:text="Sắp diễn ra" />
+                    android:text="Đang &amp; Sắp diễn ra" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvUpcomingEvents"

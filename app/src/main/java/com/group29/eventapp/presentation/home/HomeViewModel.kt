@@ -38,12 +38,18 @@ class HomeViewModel : ViewModel() {
     }
 
     fun refresh() {
-        loadHomeData()
+        loadHomeData(silent = false)
     }
 
-    fun loadHomeData() {
+    fun refreshSilently() {
+        loadHomeData(silent = _uiState.value is UiState.Success)
+    }
+
+    fun loadHomeData(silent: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = UiState.Loading
+            if (!silent) {
+                _uiState.value = UiState.Loading
+            }
 
             if (SessionManager.simulateNetworkError.value) {
                 _uiState.value = UiState.Error(
@@ -55,15 +61,26 @@ class HomeViewModel : ViewModel() {
 
             ServiceLocator.eventRepository.getEvents()
                 .catch {
-                    _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tải dữ liệu")
+                    if (!silent || _uiState.value !is UiState.Success) {
+                        _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tải dữ liệu")
+                    }
                 }
                 .collect { allEvents ->
                     val now = System.currentTimeMillis()
-                    // Ẩn sự kiện bản nháp và sự kiện đã kết thúc khỏi giao diện (vẫn lưu trong database)
-                    val activeEvents = allEvents.filter {
+                    // Đồng bộ trạng thái theo thời gian thực & ẩn sự kiện bản nháp / đã kết thúc khỏi giao diện (vẫn lưu trong database)
+                    val activeEvents = allEvents.map { ev ->
+                        val syncedStatus = when {
+                            ev.status == EventStatus.Draft || ev.status == EventStatus.Cancelled || ev.status == EventStatus.Completed -> ev.status
+                            ev.endTime <= now -> EventStatus.Completed
+                            ev.startTime <= now -> EventStatus.Ongoing
+                            ev.status == EventStatus.Ongoing -> EventStatus.Published
+                            else -> ev.status
+                        }
+                        if (syncedStatus != ev.status) ev.copy(status = syncedStatus) else ev
+                    }.filter {
                         it.status != EventStatus.Draft &&
                             it.status != EventStatus.Completed &&
-                            it.endTime >= now
+                            it.endTime > now
                     }
                     // Lọc theo danh mục nếu có
                     val filtered = if (selectedCategory == "Tất cả") {
@@ -76,8 +93,16 @@ class HomeViewModel : ViewModel() {
                         _uiState.value = UiState.Empty("Không có sự kiện nào thuộc danh mục này")
                     } else {
                         val featured = filtered.filter { it.isFeatured }
-                        val recommended = filtered.filter { it.status == EventStatus.Ongoing || it.status == EventStatus.Published }
-                        val upcoming = filtered.filter { it.status == EventStatus.Published || it.status == EventStatus.RegistrationClosed }
+                        val recommended = filtered
+                            .filter { it.status == EventStatus.Ongoing || it.status == EventStatus.Published }
+                            .sortedBy { if (it.status == EventStatus.Ongoing) 0 else 1 }
+                        val upcoming = filtered
+                            .filter {
+                                it.status == EventStatus.Ongoing ||
+                                    it.status == EventStatus.Published ||
+                                    it.status == EventStatus.RegistrationClosed
+                            }
+                            .sortedBy { if (it.status == EventStatus.Ongoing) 0 else 1 }
 
                         _uiState.value = UiState.Success(
                             HomeData(

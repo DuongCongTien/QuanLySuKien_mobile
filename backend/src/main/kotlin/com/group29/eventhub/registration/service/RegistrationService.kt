@@ -9,6 +9,7 @@ import com.group29.eventhub.common.security.QrTokenService
 import com.group29.eventhub.common.util.UuidV7Generator
 import com.group29.eventhub.event.repository.CategoryRepository
 import com.group29.eventhub.event.service.EventService
+import com.group29.eventhub.event.service.EventTimeStatusResolver
 import com.group29.eventhub.event.repository.EventRepository
 import com.group29.eventhub.registration.dto.CheckInStatusDto
 import com.group29.eventhub.registration.dto.MyEventItemDto
@@ -75,7 +76,8 @@ class RegistrationService(
 
     private fun doRegisterInTx(userId: UUID, eventIdOrCode: String): RegistrationDto {
         val event = eventService.resolveEventEntity(eventIdOrCode)
-        if (event.status !in setOf("PUBLISHED", "ONGOING") || event.endTime.isBefore(Instant.now())) {
+        val effectiveStatus = EventTimeStatusResolver.resolveEffectiveStatus(event.status, event.startTime, event.endTime)
+        if (effectiveStatus !in setOf("PUBLISHED", "ONGOING")) {
             throw BusinessException(ErrorCode.EVENT_CLOSED)
         }
 
@@ -173,7 +175,7 @@ class RegistrationService(
 
         val nowMillis = Instant.now().toEpochMilli()
         val activeItems = items.filter {
-            it.event.status != "ENDED" && it.event.endTimeMillis >= nowMillis
+            it.event.status != "ENDED" && it.event.endTimeMillis > nowMillis
         }
 
         val upcoming = activeItems.filter {
