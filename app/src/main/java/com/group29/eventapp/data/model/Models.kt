@@ -146,7 +146,8 @@ data class EventModel(
     val speakerNames: List<String>,
     val requirements: String,
     val sessions: List<EventSessionModel> = emptyList(),
-    val isFeatured: Boolean = false
+    val isFeatured: Boolean = false,
+    val coverUrl: String? = null
 )
 
 data class RegistrationModel(

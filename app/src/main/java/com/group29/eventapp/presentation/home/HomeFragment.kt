@@ -13,7 +13,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
+import com.google.android.material.tabs.TabLayoutMediator
 import com.group29.eventapp.R
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UiState
@@ -34,6 +36,7 @@ class HomeFragment : Fragment() {
     private lateinit var featuredAdapter: FeaturedEventAdapter
     private lateinit var recommendedAdapter: RecommendedEventAdapter
     private lateinit var upcomingAdapter: EventListAdapter
+    private var featuredTabMediator: TabLayoutMediator? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
@@ -49,32 +52,55 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupUI() {
-        // Tên người dùng và nút thông báo
         val userName = SessionManager.currentUserName.value.ifBlank { "bạn" }
         binding.tvGreeting.text = "Xin chào, $userName 👋"
+        binding.tvHomeAvatarInitials.text = EventVisualHelper.buildInitials(userName)
+
+        MotionHelper.applyPressFeedback(binding.tvHomeAvatarInitials)
+        binding.tvHomeAvatarInitials.setOnClickListener {
+            findNavController().navigate(R.id.profileFragment)
+        }
 
         MotionHelper.applyPressFeedback(binding.btnNotification)
         binding.btnNotification.setOnClickListener {
             findNavController().navigate(R.id.notificationFragment)
         }
 
-        // Bấm vào search bar mở màn Tìm kiếm & Bộ lọc
         MotionHelper.applyPressFeedback(binding.cardSearchTrigger)
         binding.cardSearchTrigger.setOnClickListener {
             findNavController().navigate(R.id.searchFilterFragment)
         }
 
-        // Swipe refresh
+        // Quick Action Bento Shortcuts
+        MotionHelper.applyPressFeedback(binding.qaMyTickets)
+        binding.qaMyTickets.setOnClickListener {
+            findNavController().navigate(R.id.myEventsFragment)
+        }
+        MotionHelper.applyPressFeedback(binding.qaAiAssistant)
+        binding.qaAiAssistant.setOnClickListener {
+            findNavController().navigate(R.id.aiAssistantFragment)
+        }
+        MotionHelper.applyPressFeedback(binding.qaSmartMatch)
+        binding.qaSmartMatch.setOnClickListener {
+            findNavController().navigate(R.id.smartMatchFragment)
+        }
+        MotionHelper.applyPressFeedback(binding.qaCapsules)
+        binding.qaCapsules.setOnClickListener {
+            findNavController().navigate(R.id.capsuleVaultFragment)
+        }
+        MotionHelper.fadeInStaggered(
+            listOf(binding.qaMyTickets, binding.qaAiAssistant, binding.qaSmartMatch, binding.qaCapsules),
+            baseDelay = 40L
+        )
+
         binding.swipeRefreshHome.setOnRefreshListener {
             viewModel.refresh()
         }
 
-        // Error retry
         binding.includeError.btnRetry.setOnClickListener {
             viewModel.refresh()
         }
 
-        // Chip group filter danh mục
         binding.chipGroupCategories.setOnCheckedStateChangeListener { group, checkedIds ->
             if (checkedIds.isNotEmpty()) {
                 val chip = group.findViewById<Chip>(checkedIds.first())
@@ -85,20 +111,25 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupAdapters() {
-        // Featured Carousel
         featuredAdapter = FeaturedEventAdapter(emptyList()) { event ->
             navigateToEventDetail(event)
         }
         binding.viewPagerFeatured.adapter = featuredAdapter
+        binding.viewPagerFeatured.setPageTransformer { page, position ->
+            val absPos = kotlin.math.abs(position).coerceAtMost(1f)
+            page.scaleY = 0.94f + (1f - absPos) * 0.06f
+            page.alpha = 0.75f + (1f - absPos) * 0.25f
+        }
+        featuredTabMediator?.detach()
+        featuredTabMediator = TabLayoutMediator(binding.tabFeaturedIndicator, binding.viewPagerFeatured) { _, _ -> }
+        featuredTabMediator?.attach()
 
-        // Recommended (Horizontal)
         recommendedAdapter = RecommendedEventAdapter(emptyList()) { event ->
             navigateToEventDetail(event)
         }
         binding.rvRecommendedEvents.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         binding.rvRecommendedEvents.adapter = recommendedAdapter
 
-        // Upcoming (Vertical)
         upcomingAdapter = EventListAdapter { event ->
             navigateToEventDetail(event)
         }
@@ -123,10 +154,11 @@ class HomeFragment : Fragment() {
                             binding.includeError.layoutErrorRoot.visibility = View.GONE
 
                             featuredAdapter.submitList(state.data.featuredEvents)
+                            binding.tabFeaturedIndicator.visibility =
+                                if (state.data.featuredEvents.size > 1) View.VISIBLE else View.GONE
                             recommendedAdapter.submitList(state.data.recommendedEvents)
                             upcomingAdapter.submitList(state.data.upcomingEvents)
 
-                            // Xuất hiện nhẹ nhàng theo thứ tự
                             MotionHelper.fadeInStaggered(
                                 listOf(binding.viewPagerFeatured, binding.rvRecommendedEvents, binding.rvUpcomingEvents)
                             )
@@ -149,10 +181,12 @@ class HomeFragment : Fragment() {
 
     private fun navigateToEventDetail(event: EventModel) {
         val bundle = bundleOf("eventId" to event.id)
-        findNavController().navigate(R.id.eventDetailFragment, bundle)
+        findNavController().navigate(R.id.eventDetailFragment, bundle, MotionHelper.slideNavOptions())
     }
 
     override fun onDestroyView() {
+        featuredTabMediator?.detach()
+        featuredTabMediator = null
         super.onDestroyView()
         _binding = null
     }

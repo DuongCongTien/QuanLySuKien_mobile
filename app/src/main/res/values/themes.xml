@@ -144,55 +144,70 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Typography Styles (Material 3 Hierarchy) -->
+    <!-- Typography Styles (Material 3 Refined Editorial Hierarchy) -->
     <style name="TextAppearance.EventApp.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">@dimen/text_subhead</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
     </style>
 
     <style name="TextAppearance.EventApp.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:textSize">@dimen/text_headline_large</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.025</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.EventApp.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textSize">@dimen/text_headline_medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.EventApp.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:textSize">@dimen/text_headline_small</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.015</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.EventApp.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">@dimen/text_title_large</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.EventApp.Title" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.EventApp.Body" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/on_surface_variant</item>
-        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
     </style>
 
     <style name="TextAppearance.EventApp.BodySecondary" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textSize">@dimen/text_body_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
     <style name="TextAppearance.EventApp.Caption" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/on_surface_hint</item>
     </style>
 </resources>

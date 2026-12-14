@@ -8,66 +8,149 @@
     android:layout_marginStart="@dimen/spacing_4"
     android:layout_marginEnd="@dimen/spacing_4"
     app:cardCornerRadius="@dimen/hero_corner"
-    app:cardElevation="@dimen/elevation_medium">
+    app:cardElevation="5dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_gradient_header"
-        android:padding="@dimen/spacing_20">
+        android:layout_height="match_parent">
 
+        <!-- Full-bleed Event Cover or Curated Category Artwork -->
+        <ImageView
+            android:id="@+id/ivFeaturedCover"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="Ảnh bìa sự kiện nổi bật"
+            android:scaleType="centerCrop"
+            android:src="@drawable/bg_cover_ai"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Subtle bottom scrim for crisp typography -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_scrim_bottom"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Top-left Glassmorphic Category Pill -->
         <TextView
             android:id="@+id/tvFeaturedCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_chip_status_warning"
-            android:paddingHorizontal="@dimen/spacing_10"
-            android:paddingVertical="@dimen/spacing_4"
+            android:layout_marginStart="@dimen/spacing_16"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
             android:textAppearance="@style/TextAppearance.EventApp.Caption"
-            android:textColor="@color/status_warning"
+            android:textColor="@color/white"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Công nghệ • Nổi bật" />
+            tools:text="Trí tuệ nhân tạo • Nổi bật" />
 
+        <!-- Top-right Floating Calendar Date Badge -->
+        <LinearLayout
+            android:id="@+id/layoutDateBadge"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_14"
+            android:layout_marginEnd="@dimen/spacing_16"
+            android:background="@drawable/bg_date_badge"
+            android:elevation="3dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="5dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/tvFeaturedDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="28" />
+
+            <TextView
+                android:id="@+id/tvFeaturedMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.06"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="TH11" />
+
+        </LinearLayout>
+
+        <!-- Bottom Content Block -->
         <TextView
             android:id="@+id/tvFeaturedTitle"
             style="@style/TextAppearance.EventApp.HeadlineSmall"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_10"
+            android:layout_marginStart="@dimen/spacing_16"
+            android:layout_marginEnd="@dimen/spacing_16"
+            android:layout_marginBottom="@dimen/spacing_6"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/white"
-            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@+id/tvFeaturedTime"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvFeaturedCategory"
-            tools:text="Tech Summit Danang 2026: Đột phá AI &amp; Cloud" />
+            tools:text="AI Vietnam Hackathon &amp; Seminar 2026" />
 
         <TextView
             android:id="@+id/tvFeaturedTime"
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
+            android:layout_marginStart="@dimen/spacing_16"
+            android:layout_marginEnd="@dimen/spacing_8"
+            android:layout_marginBottom="@dimen/spacing_4"
             android:drawableStart="@drawable/ic_clock"
             android:drawablePadding="@dimen/spacing_6"
             android:drawableTint="@color/white"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#F3F4F6"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/tvFeaturedLocation"
+            app:layout_constraintEnd_toStartOf="@+id/tvFeaturedCapacity"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvFeaturedTitle"
-            tools:text="20/11/2026 08:30" />
+            tools:text="28/11/2026 19:52 - 03:52" />
+
+        <TextView
+            android:id="@+id/tvFeaturedCapacity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_16"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textAppearance="@style/TextAppearance.EventApp.Caption"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/tvFeaturedLocation"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="92/150 tham dự" />
 
         <TextView
             android:id="@+id/tvFeaturedLocation"
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginStart="@dimen/spacing_16"
+            android:layout_marginEnd="@dimen/spacing_8"
+            android:layout_marginBottom="@dimen/spacing_16"
             android:drawableStart="@drawable/ic_location"
             android:drawablePadding="@dimen/spacing_6"
             android:drawableTint="@color/white"
@@ -75,9 +158,8 @@
             android:maxLines="1"
             android:textColor="#E5E7EB"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvFeaturedCapacity"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvFeaturedTime"
             tools:text="Ariyana Convention Center, Đà Nẵng" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

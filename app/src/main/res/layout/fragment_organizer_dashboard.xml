@@ -31,224 +31,339 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_16"
-            android:paddingBottom="80dp">
+            android:paddingBottom="96dp">
 
-            <!-- Stats 2x2 Grid -->
+            <!-- Organizer Hero Strip -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:background="@drawable/bg_hero_curved_header"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_20"
+                android:paddingTop="@dimen/spacing_16"
+                android:paddingBottom="44dp">
 
-                <!-- 1. Total Registered -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.EventApp.CardView"
-                    android:layout_width="0dp"
+                <TextView
+                    style="@style/TextAppearance.EventApp.Caption"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_4"
-                    android:layout_weight="1">
+                    android:background="@drawable/bg_glass_pill"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="BAN TỔ CHỨC • TRỰC TUYẾN"
+                    android:textColor="@color/white"
+                    android:textStyle="bold" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_12">
-
-                        <TextView
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="TỔNG ĐĂNG KÝ"
-                            android:textColor="@color/on_surface_hint" />
-
-                        <TextView
-                            android:id="@+id/tvTotalRegistered"
-                            style="@style/TextAppearance.EventApp.HeadlineLarge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
-                            android:text="675"
-                            android:textColor="@color/primary" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 2. Checked-in -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.EventApp.CardView"
-                    android:layout_width="0dp"
+                <TextView
+                    style="@style/TextAppearance.EventApp.HeadlineSmall"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_4"
-                    android:layout_weight="1">
+                    android:layout_marginTop="@dimen/spacing_10"
+                    android:text="Tổng quan vận hành sự kiện"
+                    android:textColor="@color/white" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_12">
-
-                        <TextView
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ĐÃ CHECK-IN"
-                            android:textColor="@color/on_surface_hint" />
-
-                        <TextView
-                            android:id="@+id/tvTotalCheckedIn"
-                            style="@style/TextAppearance.EventApp.HeadlineLarge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
-                            android:text="488"
-                            android:textColor="@color/status_success" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
+                <TextView
+                    style="@style/TextAppearance.EventApp.BodySecondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:text="Theo dõi đăng ký, tỷ lệ check-in và quản lý danh sách sự kiện theo thời gian thực"
+                    android:textColor="#E6E2FF" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:orientation="horizontal">
+                android:layout_marginTop="-28dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_16">
 
-                <!-- 3. Pending Check-in -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.EventApp.CardView"
-                    android:layout_width="0dp"
+                <!-- Stats 2x2 Bento Grid -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_4"
-                    android:layout_weight="1">
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <!-- 1. Total Registered -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.EventApp.CardView"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_12">
+                        android:layout_marginEnd="@dimen/spacing_6"
+                        android:layout_weight="1"
+                        app:cardCornerRadius="@dimen/card_corner_large"
+                        app:cardElevation="3dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
 
-                        <TextView
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="CHƯA ĐẾN"
-                            android:textColor="@color/on_surface_hint" />
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_14">
 
-                        <TextView
-                            android:id="@+id/tvTotalPending"
-                            style="@style/TextAppearance.EventApp.HeadlineLarge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
-                            android:text="187"
-                            android:textColor="@color/status_warning" />
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_icon_circle_primary"
+                                android:contentDescription="Tổng đăng ký"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_person"
+                                app:tint="@color/primary" />
 
-                    </LinearLayout>
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:letterSpacing="0.05"
+                                android:text="TỔNG ĐĂNG KÝ"
+                                android:textColor="@color/on_surface_hint" />
 
-                </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                android:id="@+id/tvTotalRegistered"
+                                style="@style/TextAppearance.EventApp.HeadlineLarge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_2"
+                                android:text="0"
+                                android:textColor="@color/primary" />
 
-                <!-- 4. Cancelled -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.EventApp.CardView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_4"
-                    android:layout_weight="1">
+                        </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- 2. Checked-in -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.EventApp.CardView"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_12">
+                        android:layout_marginStart="@dimen/spacing_6"
+                        android:layout_weight="1"
+                        app:cardCornerRadius="@dimen/card_corner_large"
+                        app:cardElevation="3dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
 
-                        <TextView
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="ĐÃ HỦY VÉ"
-                            android:textColor="@color/on_surface_hint" />
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_14">
 
-                        <TextView
-                            android:id="@+id/tvTotalCancelled"
-                            style="@style/TextAppearance.EventApp.HeadlineLarge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
-                            android:text="35"
-                            android:textColor="@color/status_error" />
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_icon_circle_success"
+                                android:contentDescription="Đã check-in"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_check"
+                                app:tint="@color/status_success" />
 
-                    </LinearLayout>
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:letterSpacing="0.05"
+                                android:text="ĐÃ CHECK-IN"
+                                android:textColor="@color/on_surface_hint" />
 
-                </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                android:id="@+id/tvTotalCheckedIn"
+                                style="@style/TextAppearance.EventApp.HeadlineLarge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_2"
+                                android:text="0"
+                                android:textColor="@color/status_success" />
 
-            </LinearLayout>
+                        </LinearLayout>
 
-            <!-- Attendance Rate Card -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.EventApp.CardView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_12">
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_16">
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:orientation="horizontal">
+
+                    <!-- 3. Pending Check-in -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.EventApp.CardView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_6"
+                        android:layout_weight="1"
+                        app:cardCornerRadius="@dimen/card_corner_large"
+                        app:cardElevation="3dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_14">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_icon_circle_warning"
+                                android:contentDescription="Chưa đến"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_clock"
+                                app:tint="@color/status_warning" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:letterSpacing="0.05"
+                                android:text="CHƯA ĐẾN"
+                                android:textColor="@color/on_surface_hint" />
+
+                            <TextView
+                                android:id="@+id/tvTotalPending"
+                                style="@style/TextAppearance.EventApp.HeadlineLarge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_2"
+                                android:text="0"
+                                android:textColor="@color/status_warning" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- 4. Cancelled -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.EventApp.CardView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_6"
+                        android:layout_weight="1"
+                        app:cardCornerRadius="@dimen/card_corner_large"
+                        app:cardElevation="3dp"
+                        app:strokeColor="@color/border_stroke"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_14">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_icon_circle_error"
+                                android:contentDescription="Đã hủy vé"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_close"
+                                app:tint="@color/status_error" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:letterSpacing="0.05"
+                                android:text="ĐÃ HỦY VÉ"
+                                android:textColor="@color/on_surface_hint" />
+
+                            <TextView
+                                android:id="@+id/tvTotalCancelled"
+                                style="@style/TextAppearance.EventApp.HeadlineLarge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_2"
+                                android:text="0"
+                                android:textColor="@color/status_error" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
+                <!-- Attendance Rate Card -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.EventApp.CardView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_14"
+                    app:cardCornerRadius="@dimen/card_corner_large"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/border_stroke"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_16">
 
-                        <TextView
-                            style="@style/TextAppearance.EventApp.Title"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Tỷ lệ tham dự sự kiện (Attendance Rate)" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tvAttendanceRatePercent"
-                            style="@style/TextAppearance.EventApp.Title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="72.3%"
-                            android:textColor="@color/status_success" />
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Title"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Tỷ lệ tham dự (Check-in Rate)" />
+
+                            <TextView
+                                android:id="@+id/tvAttendanceRatePercent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_chip_status_success"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
+                                android:text="0.0%"
+                                android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                                android:textColor="@color/status_success"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                        <ProgressBar
+                            android:id="@+id/progressBarAttendanceRate"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="10dp"
+                            android:layout_marginTop="@dimen/spacing_10"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/bg_progress_rounded" />
 
                     </LinearLayout>
 
-                    <ProgressBar
-                        android:id="@+id/progressBarAttendanceRate"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="10dp"
-                        android:layout_marginTop="@dimen/spacing_8"
-                        android:max="100"
-                        android:progress="72"
-                        android:progressTint="@color/status_success" />
+                </com.google.android.material.card.MaterialCardView>
 
-                </LinearLayout>
+                <!-- Managed Events Section -->
+                <TextView
+                    style="@style/TextAppearance.EventApp.TitleLarge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_20"
+                    android:text="Sự kiện đang quản lý" />
 
-            </com.google.android.material.card.MaterialCardView>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvOrgEvents"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_10"
+                    android:nestedScrollingEnabled="false" />
 
-            <!-- Managed Events Section -->
-            <TextView
-                style="@style/TextAppearance.EventApp.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_20"
-                android:text="Sự kiện đang quản lý" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvOrgEvents"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:nestedScrollingEnabled="false" />
+            </LinearLayout>
 
         </LinearLayout>
 

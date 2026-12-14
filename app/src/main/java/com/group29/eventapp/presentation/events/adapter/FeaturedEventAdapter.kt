@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.databinding.ItemEventFeaturedBinding
@@ -28,12 +29,15 @@ class FeaturedEventAdapter(
     override fun onBindViewHolder(holder: FeaturedViewHolder, position: Int) {
         val event = events[position]
         with(holder.binding) {
+            EventVisualHelper.bindEventCover(ivFeaturedCover, event.coverUrl, event.category)
             tvFeaturedCategory.text = "${event.category} • Nổi bật"
+            tvFeaturedDay.text = EventVisualHelper.formatDayOfMonth(event.startTime)
+            tvFeaturedMonth.text = EventVisualHelper.formatShortMonthVi(event.startTime)
             tvFeaturedTitle.text = event.title
             tvFeaturedTime.text = "${DateTimeUtils.formatDateTime(event.startTime)} - ${DateTimeUtils.formatTimeOnly(event.endTime)}"
             tvFeaturedLocation.text = if (event.isOnline) "Trực tuyến" else event.location
+            tvFeaturedCapacity.text = "${event.registeredCount}/${event.capacity} tham dự"
 
-            // Hiệu ứng 3D Floating Tilt nhẹ khi chạm
             MotionHelper.apply3DTilt(root, maxTiltDegree = 2.5f)
 
             root.setOnClickListener {

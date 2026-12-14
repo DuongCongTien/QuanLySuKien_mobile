@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
@@ -31,11 +32,14 @@ class RecommendedEventAdapter(
     override fun onBindViewHolder(holder: SmallViewHolder, position: Int) {
         val event = events[position]
         with(holder.binding) {
+            EventVisualHelper.bindEventCover(ivSmallCardCover, event.coverUrl, event.category)
+            tvSmallCardCategory.text = event.category
+            tvSmallDay.text = EventVisualHelper.formatDayOfMonth(event.startTime)
+            tvSmallMonth.text = EventVisualHelper.formatShortMonthVi(event.startTime)
             tvSmallCardTitle.text = event.title
             tvSmallCardTime.text = DateTimeUtils.formatDateTime(event.startTime)
             tvSmallCardStatus.text = event.status.displayName
 
-            // Phản hồi chạm tương tác
             MotionHelper.applyPressFeedback(root)
 
             when (event.status) {

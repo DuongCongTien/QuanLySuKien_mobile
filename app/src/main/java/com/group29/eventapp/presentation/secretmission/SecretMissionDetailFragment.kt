@@ -73,6 +73,10 @@ class SecretMissionDetailFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.applyPressFeedback(binding.btnUnlockHint)
+        MotionHelper.applyPressFeedback(binding.btnSubmitEvidence)
+        MotionHelper.applyPressFeedback(binding.btnClaimReward)
+
         binding.btnUnlockHint.setOnClickListener {
             ButtonLoadingHelper.showLoading(binding.btnUnlockHint, "Đang mở gợi ý...")
             viewModel.unlockHint { success, msg ->
@@ -111,6 +115,7 @@ class SecretMissionDetailFragment : Fragment() {
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                 if (success) {
                     MotionHelper.popCelebration(binding.chipReward)
+                    MotionHelper.triggerCelebration(binding.root)
                 }
             }
         }

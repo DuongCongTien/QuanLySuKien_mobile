@@ -41,6 +41,16 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Animated Neon Laser Scan Beam -->
+        <View
+            android:id="@+id/viewScannerLaser"
+            android:layout_width="216dp"
+            android:layout_height="3dp"
+            android:background="@drawable/bg_scanner_laser"
+            app:layout_constraintEnd_toEndOf="@+id/ivScannerFrame"
+            app:layout_constraintStart_toStartOf="@+id/ivScannerFrame"
+            app:layout_constraintTop_toTopOf="@+id/ivScannerFrame" />
+
         <TextView
             style="@style/TextAppearance.EventApp.Caption"
             android:layout_width="wrap_content"

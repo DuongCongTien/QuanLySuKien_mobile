@@ -5,41 +5,79 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <!-- Top Action Bar -->
+    <!-- Top Greeting Header with Avatar Initials & Notification Bell -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layoutTopBar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/top_bar_height"
+        android:layout_height="wrap_content"
+        android:background="@color/background"
         android:paddingStart="@dimen/spacing_16"
+        android:paddingTop="@dimen/spacing_12"
         android:paddingEnd="@dimen/spacing_16"
+        android:paddingBottom="@dimen/spacing_8"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
-            android:id="@+id/tvGreeting"
-            style="@style/TextAppearance.EventApp.Title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Xin chào 👋"
+            android:id="@+id/tvHomeAvatarInitials"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_icon_circle_primary"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="EH"
+            android:textColor="@color/primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/btnNotification"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_12"
+            android:layout_marginEnd="@dimen/spacing_8"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/btnNotification"
+            app:layout_constraintStart_toEndOf="@+id/tvHomeAvatarInitials"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/tvGreeting"
+                style="@style/TextAppearance.EventApp.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Xin chào 👋" />
+
+            <TextView
+                style="@style/TextAppearance.EventApp.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Khám phá sự kiện nổi bật dành riêng cho bạn"
+                android:textColor="@color/on_surface_variant" />
+
+        </LinearLayout>
+
         <ImageButton
             android:id="@+id/btnNotification"
-            android:layout_width="@dimen/min_touch_target"
-            android:layout_height="@dimen/min_touch_target"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_icon_circle_primary"
             android:contentDescription="@string/title_notifications"
+            android:padding="10dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_notifications"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/on_surface" />
+            app:tint="@color/primary" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -64,17 +102,21 @@
                 android:orientation="vertical"
                 android:paddingBottom="@dimen/spacing_32">
 
-                <!-- Search Bar Trigger Card -->
+                <!-- Elevated Search Pill Trigger -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSearchTrigger"
                     style="@style/Widget.EventApp.CardView.Outlined"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/min_touch_target"
+                    android:layout_height="52dp"
                     android:layout_marginStart="@dimen/spacing_16"
                     android:layout_marginTop="@dimen/spacing_8"
                     android:layout_marginEnd="@dimen/spacing_16"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    app:cardCornerRadius="26dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/border_stroke"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -82,14 +124,14 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="@dimen/spacing_16"
-                        android:paddingEnd="@dimen/spacing_16">
+                        android:paddingEnd="8dp">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:contentDescription="@string/btn_search"
                             android:src="@drawable/ic_search"
-                            app:tint="@color/on_surface_hint" />
+                            app:tint="@color/primary" />
 
                         <TextView
                             style="@style/TextAppearance.EventApp.Body"
@@ -100,22 +142,193 @@
                             android:text="Tìm kiếm sự kiện, hội thảo, địa điểm..."
                             android:textColor="@color/on_surface_hint" />
 
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:contentDescription="@string/btn_filter"
-                            android:src="@drawable/ic_filter"
-                            app:tint="@color/primary" />
+                        <FrameLayout
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_icon_circle_primary">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/btn_filter"
+                                android:src="@drawable/ic_filter"
+                                app:tint="@color/primary" />
+                        </FrameLayout>
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Quick Actions Bento Strip -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickActions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_16"
+                    android:layout_marginTop="@dimen/spacing_14"
+                    android:layout_marginEnd="@dimen/spacing_16"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/qaMyTickets"
+                        style="@style/Widget.EventApp.CardView.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="@drawable/bg_icon_circle_primary"
+                                android:contentDescription="Vé của tôi"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_nav_scan"
+                                app:tint="@color/primary" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Vé QR"
+                                android:textColor="@color/on_surface"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/qaAiAssistant"
+                        style="@style/Widget.EventApp.CardView.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="@drawable/bg_icon_circle_teal"
+                                android:contentDescription="Trợ lý AI"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_send"
+                                app:tint="@color/secondary" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Trợ lý AI"
+                                android:textColor="@color/on_surface"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/qaSmartMatch"
+                        style="@style/Widget.EventApp.CardView.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="@drawable/bg_icon_circle_success"
+                                android:contentDescription="Kết nối"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_nav_network"
+                                app:tint="@color/status_success" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Kết nối"
+                                android:textColor="@color/on_surface"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/qaCapsules"
+                        style="@style/Widget.EventApp.CardView.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="@drawable/bg_icon_circle_warning"
+                                android:contentDescription="Hộp thời gian"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_clock"
+                                app:tint="@color/status_warning" />
+
+                            <TextView
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="Kỷ niệm"
+                                android:textColor="@color/on_surface"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
                 <!-- Horizontal Category Chips -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_12"
+                    android:layout_marginTop="@dimen/spacing_10"
                     android:clipToPadding="false"
                     android:paddingStart="@dimen/spacing_16"
                     android:paddingEnd="@dimen/spacing_16"
@@ -183,7 +396,7 @@
 
                 <!-- Featured Events Section -->
                 <TextView
-                    style="@style/TextAppearance.EventApp.Title"
+                    style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_16"
@@ -194,19 +407,35 @@
                 <androidx.viewpager2.widget.ViewPager2
                     android:id="@+id/viewPagerFeatured"
                     android:layout_width="match_parent"
-                    android:layout_height="180dp"
-                    android:layout_marginTop="@dimen/spacing_8"
+                    android:layout_height="208dp"
+                    android:layout_marginTop="@dimen/spacing_10"
                     android:clipToPadding="false"
                     android:paddingStart="@dimen/spacing_16"
                     android:paddingEnd="@dimen/spacing_16" />
 
+                <com.google.android.material.tabs.TabLayout
+                    android:id="@+id/tabFeaturedIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/spacing_10"
+                    android:background="@color/transparent"
+                    app:tabBackground="@drawable/selector_tab_indicator"
+                    app:tabGravity="center"
+                    app:tabIndicatorHeight="0dp"
+                    app:tabMaxWidth="28dp"
+                    app:tabMinWidth="14dp"
+                    app:tabPaddingEnd="4dp"
+                    app:tabPaddingStart="4dp"
+                    app:tabRippleColor="@color/transparent" />
+
                 <!-- For You Section -->
                 <TextView
-                    style="@style/TextAppearance.EventApp.Title"
+                    style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_16"
-                    android:layout_marginTop="@dimen/spacing_20"
+                    android:layout_marginTop="@dimen/spacing_16"
                     android:layout_marginEnd="@dimen/spacing_16"
                     android:text="Dành cho bạn" />
 
@@ -214,7 +443,7 @@
                     android:id="@+id/rvRecommendedEvents"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
+                    android:layout_marginTop="@dimen/spacing_10"
                     android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:paddingStart="@dimen/spacing_16"
@@ -222,7 +451,7 @@
 
                 <!-- Upcoming Events Section -->
                 <TextView
-                    style="@style/TextAppearance.EventApp.Title"
+                    style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_16"
@@ -235,7 +464,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_16"
-                    android:layout_marginTop="@dimen/spacing_8"
+                    android:layout_marginTop="@dimen/spacing_10"
                     android:layout_marginEnd="@dimen/spacing_16"
                     android:nestedScrollingEnabled="false" />
 

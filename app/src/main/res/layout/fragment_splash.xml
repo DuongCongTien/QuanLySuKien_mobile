@@ -5,13 +5,29 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <!-- Top Skip button -->
+    <!-- Subtle top brand badge + Skip button -->
+    <TextView
+        android:id="@+id/tvBrandPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_20"
+        android:layout_marginTop="@dimen/spacing_20"
+        android:background="@drawable/bg_chip_status_neutral"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:text="@string/app_name"
+        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+        android:textColor="@color/primary"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSkip"
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_16"
+        android:layout_marginTop="@dimen/spacing_12"
         android:layout_marginEnd="@dimen/spacing_16"
         android:text="@string/btn_skip"
         android:textColor="@color/on_surface_variant"
@@ -28,11 +44,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btnSkip" />
 
-    <!-- Dots Indicator using TabLayout -->
+    <!-- Crisp Pill & Dot Indicator -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutIndicator"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="16dp"
         android:layout_marginBottom="@dimen/spacing_24"
         android:background="@color/transparent"
         app:layout_constraintBottom_toTopOf="@+id/btnContinue"
@@ -41,8 +57,11 @@
         app:tabBackground="@drawable/selector_tab_indicator"
         app:tabGravity="center"
         app:tabIndicatorHeight="0dp"
-        app:tabPaddingEnd="8dp"
-        app:tabPaddingStart="8dp" />
+        app:tabMaxWidth="32dp"
+        app:tabMinWidth="16dp"
+        app:tabPaddingEnd="4dp"
+        app:tabPaddingStart="4dp"
+        app:tabRippleColor="@color/transparent" />
 
     <!-- Continue / Get Started Button -->
     <com.google.android.material.button.MaterialButton

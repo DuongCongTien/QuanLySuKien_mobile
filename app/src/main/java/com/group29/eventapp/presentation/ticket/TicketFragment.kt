@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.CheckInStatus
@@ -105,6 +106,7 @@ class TicketFragment : Fragment() {
                             MotionHelper.fadeInStaggered(listOf(binding.cardTicket))
 
                             with(binding) {
+                                EventVisualHelper.bindEventCover(ivTicketCover, event.coverUrl, event.category)
                                 tvTicketEventCategory.text = "${event.category} • Vé tham dự chính thức"
                                 tvTicketEventTitle.text = event.title
                                 tvTicketTime.text = "${DateTimeUtils.formatDateTime(event.startTime)} - ${DateTimeUtils.formatDateTime(event.endTime)}"
@@ -119,6 +121,7 @@ class TicketFragment : Fragment() {
                                     tvTicketCheckInStatus.setBackgroundResource(R.drawable.bg_chip_status_success)
                                     tvTicketCheckInStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_success))
                                     MotionHelper.popCelebration(tvTicketCheckInStatus)
+                                    MotionHelper.triggerCelebration(binding.root)
                                 } else {
                                     tvTicketCheckInStatus.text = "Chưa check-in"
                                     tvTicketCheckInStatus.setBackgroundResource(R.drawable.bg_chip_status_info)
@@ -148,6 +151,7 @@ class TicketFragment : Fragment() {
                 val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 if (bitmap != null) {
                     binding.ivQrCode.setImageBitmap(bitmap)
+                    MotionHelper.popCelebration(binding.ivQrCode)
                 }
             }
         }

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.databinding.FragmentSplashBinding
 import com.group29.eventapp.databinding.ItemOnboardingSlideBinding
 
@@ -52,6 +53,13 @@ class SplashFragment : Fragment() {
 
         val adapter = OnboardingAdapter(slides)
         binding.viewPagerOnboarding.adapter = adapter
+        binding.viewPagerOnboarding.setPageTransformer { page, position ->
+            val absPos = kotlin.math.abs(position)
+            page.alpha = (1f - absPos * 0.35f).coerceIn(0.4f, 1f)
+            val scale = 0.92f + (1f - absPos.coerceAtMost(1f)) * 0.08f
+            page.scaleX = scale
+            page.scaleY = scale
+        }
 
         TabLayoutMediator(binding.tabLayoutIndicator, binding.viewPagerOnboarding) { _, _ -> }.attach()
 
@@ -66,10 +74,12 @@ class SplashFragment : Fragment() {
             }
         })
 
+        MotionHelper.applyPressFeedback(binding.btnSkip)
         binding.btnSkip.setOnClickListener {
             navigateToLogin()
         }
 
+        MotionHelper.applyPressFeedback(binding.btnContinue)
         binding.btnContinue.setOnClickListener {
             val currentItem = binding.viewPagerOnboarding.currentItem
             if (currentItem < slides.size - 1) {
@@ -105,6 +115,7 @@ class SplashFragment : Fragment() {
             holder.binding.ivSlideIllustration.setImageResource(item.illustrationRes)
             holder.binding.tvSlideTitle.text = item.title
             holder.binding.tvSlideDesc.text = item.description
+            MotionHelper.startGentleFloat(holder.binding.ivSlideIllustration, amplitudeDp = 6f, durationMs = 2100L)
         }
 
         override fun getItemCount(): Int = items.size

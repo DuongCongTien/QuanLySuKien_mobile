@@ -81,8 +81,12 @@ class QuestListFragment : Fragment() {
 
     private fun setupRecyclerViews() {
         questAdapter = QuestAdapter { quest ->
-            viewModel.completeQuest(quest.id) { _, msg ->
+            viewModel.completeQuest(quest.id) { success, msg ->
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                if (success && _binding != null) {
+                    MotionHelper.popCelebration(binding.tvTotalPoints)
+                    MotionHelper.triggerCelebration(binding.root)
+                }
             }
         }
         binding.rvQuests.apply {
@@ -162,7 +166,7 @@ class QuestListFragment : Fragment() {
         val progress = if (viewModel.totalCount > 0) {
             (viewModel.completedCount * 100) / viewModel.totalCount
         } else 0
-        binding.progressQuests.progress = progress
+        MotionHelper.animateProgress(binding.progressQuests, progress)
     }
 
     override fun onDestroyView() {

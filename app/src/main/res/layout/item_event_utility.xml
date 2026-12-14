@@ -2,14 +2,14 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.EventApp.CardView"
+    style="@style/Widget.EventApp.CardView.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/spacing_4"
     android:clickable="true"
     android:focusable="true"
     app:cardCornerRadius="@dimen/card_corner_medium"
-    app:cardElevation="@dimen/elevation_none"
+    app:cardElevation="1dp"
     app:strokeColor="@color/border_stroke"
     app:strokeWidth="1dp">
 
@@ -19,14 +19,16 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/spacing_16"
-        android:paddingHorizontal="@dimen/spacing_8">
+        android:paddingHorizontal="@dimen/spacing_8"
+        android:paddingVertical="@dimen/spacing_14">
 
         <ImageView
             android:id="@+id/ivUtilityIcon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_icon_circle_primary"
             android:contentDescription="Tiện ích sự kiện"
+            android:padding="10dp"
             android:src="@drawable/ic_nav_quests"
             app:tint="@color/primary" />
 
@@ -35,7 +37,7 @@
             style="@style/TextAppearance.EventApp.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
+            android:layout_marginTop="@dimen/spacing_10"
             android:gravity="center"
             android:textColor="@color/on_surface"
             android:textSize="13sp"

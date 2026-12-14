@@ -1,17 +1,47 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="120dp"
-    android:height="120dp"
-    android:viewportWidth="120"
-    android:viewportHeight="120">
-    <!-- Circle background -->
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <!-- Outer soft halo -->
     <path
-        android:fillColor="@color/primary_light"
-        android:pathData="M60,10 A50,50 0 1,1 59.9,10 Z" />
-    <!-- Calendar & Star (Before Event) -->
+        android:fillColor="#186750E8"
+        android:pathData="M90,10 A80,80 0 1,1 89.9,10 Z" />
+    <!-- Inner soft halo -->
     <path
-        android:fillColor="@color/primary"
-        android:pathData="M35,35 h50 v50 h-50 z M42,48 h36 v30 h-36 z" />
+        android:fillColor="#2A6750E8"
+        android:pathData="M90,26 A64,64 0 1,1 89.9,26 Z" />
+    <!-- Decorative floating dots -->
     <path
-        android:fillColor="@color/accent_gold"
-        android:pathData="M60,52 l4,8 9,1 -7,6 2,9 -8,-4 -8,4 2,-9 -7,-6 9,-1 z" />
+        android:fillColor="#0F9488"
+        android:pathData="M34,54 A6,6 0 1,1 33.9,54 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M148,48 A5,5 0 1,1 147.9,48 Z" />
+    <path
+        android:fillColor="#EC4899"
+        android:pathData="M144,132 A4,4 0 1,1 143.9,132 Z" />
+    <!-- Calendar / Event card body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,52 h80 a12,12 0 0,1 12,12 v62 a12,12 0 0,1 -12,12 h-80 a12,12 0 0,1 -12,-12 v-62 a12,12 0 0,1 12,-12 z" />
+    <!-- Calendar header bar -->
+    <path
+        android:fillColor="#6750E8"
+        android:pathData="M50,52 h80 a12,12 0 0,1 12,12 v16 h-104 v-16 a12,12 0 0,1 12,-12 z" />
+    <!-- Calendar binding rings -->
+    <path
+        android:fillColor="#4D37C6"
+        android:pathData="M64,42 a4,4 0 0,1 8,0 v14 a4,4 0 0,1 -8,0 z M108,42 a4,4 0 0,1 8,0 v14 a4,4 0 0,1 -8,0 z" />
+    <!-- Gold star highlight -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M90,90 l5,10 11,1.6 -8,7.8 1.9,11 -9.9,-5.2 -9.9,5.2 1.9,-11 -8,-7.8 11,-1.6 z" />
+    <!-- Accent badge pill -->
+    <path
+        android:fillColor="#0F9488"
+        android:pathData="M116,112 A16,16 0 1,1 115.9,112 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M110,127 l4.5,4.5 9,-9 -2,-2 -7,7 -2.5,-2.5 z" />
 </vector>

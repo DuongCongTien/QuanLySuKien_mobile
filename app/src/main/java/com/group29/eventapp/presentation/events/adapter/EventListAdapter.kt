@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.group29.eventapp.R
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.data.model.EventModel
 import com.group29.eventapp.data.model.EventStatus
@@ -27,25 +28,28 @@ class EventListAdapter(
     override fun onBindViewHolder(holder: EventViewHolder, position: Int) {
         val event = getItem(position)
         with(holder.binding) {
+            EventVisualHelper.bindEventCover(ivCardCover, event.coverUrl, event.category)
+            tvCardDay.text = EventVisualHelper.formatDayOfMonth(event.startTime)
+            tvCardMonth.text = EventVisualHelper.formatShortMonthVi(event.startTime)
             tvCardTitle.text = event.title
             tvCardDesc.text = event.description
             tvCardCategory.text = event.category
             tvCardLocation.text = if (event.isOnline) "Trực tuyến" else event.location
             tvCardTime.text = "${DateTimeUtils.formatDateTime(event.startTime)} - ${DateTimeUtils.formatTimeOnly(event.endTime)}"
 
+            val fillPercent = if (event.capacity > 0) ((event.registeredCount * 100) / event.capacity).coerceIn(0, 100) else 0
+            progressCardCapacity.progress = fillPercent
+
             val remainingSpots = maxOf(0, event.capacity - event.registeredCount)
             if (event.status == EventStatus.RegistrationClosed || remainingSpots == 0) {
-                tvCardCapacity.text = "Đã hết chỗ (0 / ${event.capacity})"
+                tvCardCapacity.text = "Hết chỗ (${event.capacity}/${event.capacity})"
                 tvCardCapacity.setTextColor(ContextCompat.getColor(root.context, R.color.status_error))
             } else {
-                tvCardCapacity.text = "Còn $remainingSpots chỗ trống / ${event.capacity}"
+                tvCardCapacity.text = "Còn $remainingSpots chỗ / ${event.capacity}"
                 tvCardCapacity.setTextColor(ContextCompat.getColor(root.context, R.color.primary))
             }
 
-            // Status chip
             tvCardStatus.text = event.status.displayName
-
-            // Phản hồi chạm tương tác
             MotionHelper.applyPressFeedback(root)
 
             when (event.status) {

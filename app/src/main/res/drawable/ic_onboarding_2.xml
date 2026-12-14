@@ -1,16 +1,41 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="120dp"
-    android:height="120dp"
-    android:viewportWidth="120"
-    android:viewportHeight="120">
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <!-- Outer soft teal halo -->
     <path
-        android:fillColor="@color/secondary_light"
-        android:pathData="M60,10 A50,50 0 1,1 59.9,10 Z" />
-    <!-- QR Scanner & Network (During Event) -->
+        android:fillColor="#180F9488"
+        android:pathData="M90,10 A80,80 0 1,1 89.9,10 Z" />
     <path
-        android:fillColor="@color/secondary"
-        android:pathData="M35,35 h15 v5 h-10 v10 h-5 z M70,35 h15 v15 h-5 v-10 h-10 z M35,70 h5 v10 h10 v5 h-15 z M80,70 h5 v15 h-15 v-5 h10 z" />
+        android:fillColor="#260F9488"
+        android:pathData="M90,26 A64,64 0 1,1 89.9,26 Z" />
+    <!-- Floating sparkles -->
     <path
-        android:fillColor="@color/secondary_dark"
-        android:pathData="M48,48 h24 v24 h-24 z" />
+        android:fillColor="#6750E8"
+        android:pathData="M34,122 A6,6 0 1,1 33.9,122 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M148,56 A5,5 0 1,1 147.9,56 Z" />
+    <!-- Ticket / QR card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,44 h72 a12,12 0 0,1 12,12 v72 a12,12 0 0,1 -12,12 h-72 a12,12 0 0,1 -12,-12 v-72 a12,12 0 0,1 12,-12 z" />
+    <!-- QR pattern squares -->
+    <path
+        android:fillColor="#4D37C6"
+        android:pathData="M58,60 h24 v24 h-24 z M64,66 h12 v12 h-12 z" />
+    <path
+        android:fillColor="#4D37C6"
+        android:pathData="M98,60 h24 v24 h-24 z M104,66 h12 v12 h-12 z" />
+    <path
+        android:fillColor="#4D37C6"
+        android:pathData="M58,98 h24 v24 h-24 z M64,104 h12 v12 h-12 z" />
+    <path
+        android:fillColor="#0F9488"
+        android:pathData="M98,98 h10 v10 h-10 z M112,98 h10 v10 h-10 z M98,112 h10 v10 h-10 z M112,112 h10 v10 h-10 z" />
+    <!-- Live scan laser bar -->
+    <path
+        android:fillColor="#0F9488"
+        android:pathData="M46,90 h88 a2,2 0 0,1 0,4 h-88 a2,2 0 0,1 0,-4 z" />
 </vector>

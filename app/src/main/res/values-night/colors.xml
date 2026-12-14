@@ -1,70 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand / Primary for Dark Mode -->
-    <color name="primary">#9D8CFC</color>
-    <color name="primary_dark">#8570EB</color>
-    <color name="primary_light">#2B2353</color>
-    <color name="primary_variant">#B4A6FD</color>
-    <color name="on_primary">#160F38</color>
-    <color name="on_primary_container">#EEEAFE</color>
+    <!-- Brand / Primary (Luminous Indigo for Dark Surfaces) -->
+    <color name="primary">#8B7BFF</color>
+    <color name="primary_dark">#6750E8</color>
+    <color name="primary_light">#252048</color>
+    <color name="primary_variant">#A598FF</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#EAE6FF</color>
 
-    <!-- Secondary / Accent Teal for Dark Mode -->
+    <!-- Secondary / Accent Teal -->
     <color name="secondary">#2DD4BF</color>
-    <color name="secondary_light">#134E48</color>
-    <color name="secondary_dark">#0F766E</color>
+    <color name="secondary_light">#133836</color>
+    <color name="secondary_dark">#5EEAD4</color>
     <color name="on_secondary">#042F2E</color>
     <color name="accent_gold">#FBBF24</color>
-    <color name="accent_gold_light">#451A03</color>
+    <color name="accent_gold_light">#3B2F12</color>
 
-    <!-- Background and Surface for Dark Mode (Deep neutral violet-charcoal) -->
-    <color name="background">#12111A</color>
-    <color name="surface">#1A1926</color>
-    <color name="surface_variant">#242234</color>
-    <color name="surface_card">#1F1D2E</color>
-    <color name="on_background">#F2F1F8</color>
-    <color name="on_surface">#F2F1F8</color>
-    <color name="on_surface_variant">#A4A1B8</color>
-    <color name="on_surface_hint">#6E6B83</color>
-    <color name="divider">#2D2A40</color>
-    <color name="border_stroke">#2D2A40</color>
+    <!-- Deep Obsidian Surfaces -->
+    <color name="background">#0E101A</color>
+    <color name="surface">#171A29</color>
+    <color name="surface_variant">#22263A</color>
+    <color name="surface_card">#171A29</color>
+    <color name="on_background">#F3F4FA</color>
+    <color name="on_surface">#F3F4FA</color>
+    <color name="on_surface_variant">#A5A8C2</color>
+    <color name="on_surface_hint">#7B7F9E</color>
+    <color name="divider">#2A2E45</color>
+    <color name="border_stroke">#2C314A</color>
 
-    <!-- Status Colors for Dark Mode -->
-    <!-- Success (Green) -->
+    <!-- Status Colors (Dark Mode High Contrast) -->
     <color name="status_success">#4ADE80</color>
-    <color name="status_success_bg">#143521</color>
-    <color name="status_success_stroke">#166534</color>
+    <color name="status_success_bg">#123022</color>
+    <color name="status_success_stroke">#1F5C3D</color>
 
-    <!-- Warning (Amber) -->
     <color name="status_warning">#FBBF24</color>
-    <color name="status_warning_bg">#3C2A10</color>
-    <color name="status_warning_stroke">#854D0E</color>
+    <color name="status_warning_bg">#362A10</color>
+    <color name="status_warning_stroke">#664D19</color>
 
-    <!-- Error / Cancelled (Red) -->
     <color name="status_error">#F87171</color>
-    <color name="status_error_bg">#3B161A</color>
-    <color name="status_error_stroke">#991B1B</color>
+    <color name="status_error_bg">#38181C</color>
+    <color name="status_error_stroke">#6B2630</color>
 
-    <!-- Info / Ongoing (Blue) -->
     <color name="status_info">#60A5FA</color>
-    <color name="status_info_bg">#172B4D</color>
-    <color name="status_info_stroke">#1E40AF</color>
+    <color name="status_info_bg">#162744</color>
+    <color name="status_info_stroke">#244478</color>
 
-    <!-- Locked / Disabled / Neutral -->
     <color name="status_neutral">#94A3B8</color>
-    <color name="status_neutral_bg">#1E293B</color>
+    <color name="status_neutral_bg">#1F2537</color>
     <color name="status_locked">#94A3B8</color>
-    <color name="status_locked_bg">#1E293B</color>
-    <color name="disabled_text">#6E6B83</color>
-    <color name="disabled_bg">#242234</color>
+    <color name="status_locked_bg">#1F2537</color>
+    <color name="disabled_text">#6E7391</color>
+    <color name="disabled_bg">#22263A</color>
 
-    <!-- Transparent & Overlay -->
-    <color name="transparent">#00000000</color>
-    <color name="scrim_black_40">#80000000</color>
-    <color name="scrim_black_60">#B3000000</color>
-    <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
-
-    <!-- Aliases for Material 3 standard tokens -->
+    <!-- Aliases -->
     <color name="color_primary">@color/primary</color>
     <color name="color_on_primary">@color/on_primary</color>
     <color name="color_secondary">@color/secondary</color>

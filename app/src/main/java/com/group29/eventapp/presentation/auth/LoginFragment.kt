@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.databinding.DialogForgotPasswordBinding
 import com.group29.eventapp.databinding.FragmentLoginBinding
 import com.group29.eventapp.di.ServiceLocator
@@ -30,6 +31,9 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        MotionHelper.applyPressFeedback(binding.btnLogin)
+        MotionHelper.fadeInStaggered(listOf(binding.tilEmail, binding.tilPassword, binding.btnLogin), baseDelay = 40L)
+
         // Đăng nhập thường với form validate
         binding.btnLogin.setOnClickListener {
             if (validateLoginForm()) {
@@ -40,6 +44,7 @@ class LoginFragment : Fragment() {
                     val result = ServiceLocator.authRemoteRepository.login(email, password)
                     binding.btnLogin.isEnabled = true
                     result.onSuccess { auth ->
+                        MotionHelper.performConfirmHaptic(binding.btnLogin)
                         Toast.makeText(requireContext(), "Đăng nhập thành công!", Toast.LENGTH_SHORT).show()
                         if (auth.user.role.equals("ORGANIZER", ignoreCase = true)) {
                             findNavController().navigate(R.id.action_login_to_org_dashboard)
@@ -47,9 +52,12 @@ class LoginFragment : Fragment() {
                             findNavController().navigate(R.id.action_login_to_home)
                         }
                     }.onFailure { err ->
+                        MotionHelper.shakeError(binding.btnLogin)
                         Snackbar.make(binding.root, err.message ?: "Đăng nhập thất bại", Snackbar.LENGTH_LONG).show()
                     }
                 }
+            } else {
+                MotionHelper.shakeError(binding.btnLogin)
             }
         }
 

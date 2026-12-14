@@ -39,7 +39,8 @@ object RemoteMappers {
         speakerNames = emptyList(),
         requirements = requirements,
         sessions = emptyList(),
-        isFeatured = isFeatured
+        isFeatured = isFeatured,
+        coverUrl = coverUrl
     )
 
     fun EventDetailDto.toModel(): EventModel = EventModel(
@@ -69,7 +70,8 @@ object RemoteMappers {
                 isMandatory = it.isMandatory
             )
         },
-        isFeatured = isFeatured
+        isFeatured = isFeatured,
+        coverUrl = coverUrl
     )
 
     fun RegistrationDto.toModel(): RegistrationModel = RegistrationModel(

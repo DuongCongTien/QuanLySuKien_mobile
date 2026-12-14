@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.group29.eventapp.R
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.databinding.FragmentRegisterBinding
 import com.group29.eventapp.di.ServiceLocator
@@ -34,6 +35,7 @@ class RegisterFragment : Fragment() {
             }
         }
 
+        MotionHelper.applyPressFeedback(binding.btnRegister)
         binding.btnRegister.setOnClickListener {
             if (validateRegisterForm()) {
                 val fullName = binding.etFullName.text?.toString()?.trim().orEmpty()
@@ -44,12 +46,16 @@ class RegisterFragment : Fragment() {
                     val result = ServiceLocator.authRemoteRepository.register(fullName, email, password)
                     binding.btnRegister.isEnabled = true
                     result.onSuccess {
+                        MotionHelper.performConfirmHaptic(binding.btnRegister)
                         Toast.makeText(requireContext(), "Tạo tài khoản thành công! Chào mừng bạn gia nhập.", Toast.LENGTH_SHORT).show()
                         findNavController().navigate(R.id.action_login_to_home)
                     }.onFailure { err ->
+                        MotionHelper.shakeError(binding.btnRegister)
                         Toast.makeText(requireContext(), err.message ?: "Đăng ký thất bại", Toast.LENGTH_LONG).show()
                     }
                 }
+            } else {
+                MotionHelper.shakeError(binding.btnRegister)
             }
         }
 

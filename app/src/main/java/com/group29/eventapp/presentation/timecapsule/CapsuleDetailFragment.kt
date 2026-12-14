@@ -64,9 +64,18 @@ class CapsuleDetailFragment : Fragment() {
     }
 
     private fun setupActions() {
+        MotionHelper.applyPressFeedback(binding.btnTryOpenNow)
+        MotionHelper.applyPressFeedback(binding.btnReply)
+        MotionHelper.applyPressFeedback(binding.btnShare)
+
         binding.btnTryOpenNow.setOnClickListener {
             viewModel.openCapsule { success, msg ->
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                if (success && _binding != null) {
+                    MotionHelper.triggerCelebration(binding.root)
+                } else if (!success && _binding != null) {
+                    MotionHelper.shakeError(binding.ivLockedIcon)
+                }
             }
         }
 
@@ -122,6 +131,7 @@ class CapsuleDetailFragment : Fragment() {
 
             binding.tvLockedTitle.text = capsule.title
             MotionHelper.startSoftGlowPulse(binding.ivLockedIcon)
+            MotionHelper.startGentleFloat(binding.ivLockedIcon, amplitudeDp = 5f, durationMs = 2200L)
             startCountdown(capsule.unlockAt)
         } else {
             binding.layoutLockedView.visibility = View.GONE

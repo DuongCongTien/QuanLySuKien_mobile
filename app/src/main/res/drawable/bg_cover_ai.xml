@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#4C35DE"
+                android:centerColor="#6D4CFF"
+                android:endColor="#9B5CF6"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Soft decorative glow orb top-right -->
+    <item android:top="-50dp" android:right="-40dp" android:gravity="top|end">
+        <shape android:shape="oval">
+            <size android:width="180dp" android:height="180dp" />
+            <solid android:color="#28FFFFFF" />
+        </shape>
+    </item>
+    <!-- Soft decorative glow orb bottom-left -->
+    <item android:bottom="-60dp" android:left="-40dp" android:gravity="bottom|start">
+        <shape android:shape="oval">
+            <size android:width="150dp" android:height="150dp" />
+            <solid android:color="#1E38BDF8" />
+        </shape>
+    </item>
+</layer-list>

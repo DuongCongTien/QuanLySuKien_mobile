@@ -34,78 +34,104 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_16">
 
-            <!-- Electronic Ticket Card -->
+            <!-- Boarding Pass Electronic Ticket Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTicket"
-                style="@style/Widget.EventApp.CardView"
+                style="@style/Widget.EventApp.CardView.Hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8">
+                android:layout_marginTop="@dimen/spacing_8"
+                app:cardCornerRadius="@dimen/hero_corner"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/border_stroke"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Top Card Section -->
-                    <LinearLayout
+                    <!-- Boarding Pass Visual Header -->
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_gradient_header"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_16">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/tvTicketEventCategory"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_chip_status_neutral"
-                            android:text="Vé chính thức"
-                            android:textAppearance="@style/TextAppearance.EventApp.Caption"
-                            android:textColor="@color/on_surface" />
+                        <ImageView
+                            android:id="@+id/ivTicketCover"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Ảnh nền vé"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/bg_cover_ai" />
 
-                        <TextView
-                            android:id="@+id/tvTicketEventTitle"
-                            style="@style/TextAppearance.EventApp.HeadlineSmall"
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_scrim_bottom" />
+
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_8"
-                            android:text="Tech Summit Danang 2026"
-                            android:textColor="@color/white" />
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_20">
 
-                        <TextView
-                            android:id="@+id/tvTicketTime"
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_8"
-                            android:drawableStart="@drawable/ic_clock"
-                            android:drawablePadding="@dimen/spacing_6"
-                            android:drawableTint="@color/white"
-                            android:text="20/11/2026 08:30 - 17:00"
-                            android:textColor="#E0E3EC" />
+                            <TextView
+                                android:id="@+id/tvTicketEventCategory"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_glass_pill"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="5dp"
+                                android:text="Vé chính thức"
+                                android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                                android:textColor="@color/white"
+                                android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvTicketLocation"
-                            style="@style/TextAppearance.EventApp.Caption"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
-                            android:drawableStart="@drawable/ic_location"
-                            android:drawablePadding="@dimen/spacing_6"
-                            android:drawableTint="@color/white"
-                            android:text="Ariyana Convention Center, Đà Nẵng"
-                            android:textColor="#E0E3EC" />
+                            <TextView
+                                android:id="@+id/tvTicketEventTitle"
+                                style="@style/TextAppearance.EventApp.HeadlineSmall"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:text="Tech Summit Danang 2026"
+                                android:textColor="@color/white" />
 
-                    </LinearLayout>
+                            <TextView
+                                android:id="@+id/tvTicketTime"
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_10"
+                                android:drawableStart="@drawable/ic_clock"
+                                android:drawablePadding="@dimen/spacing_6"
+                                android:drawableTint="@color/white"
+                                android:text="20/11/2026 08:30 - 17:00"
+                                android:textColor="#F3F4F6" />
 
-                    <!-- Attendee Info Row -->
+                            <TextView
+                                android:id="@+id/tvTicketLocation"
+                                style="@style/TextAppearance.EventApp.Caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_4"
+                                android:drawableStart="@drawable/ic_location"
+                                android:drawablePadding="@dimen/spacing_6"
+                                android:drawableTint="@color/white"
+                                android:text="Ariyana Convention Center, Đà Nẵng"
+                                android:textColor="#E5E7EB" />
+
+                        </LinearLayout>
+
+                    </FrameLayout>
+
+                    <!-- Attendee Info Strip -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@color/surface_variant"
                         android:orientation="horizontal"
-                        android:padding="@dimen/spacing_12">
+                        android:paddingHorizontal="@dimen/spacing_20"
+                        android:paddingVertical="@dimen/spacing_14">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -117,6 +143,7 @@
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:letterSpacing="0.06"
                                 android:text="NGƯỜI THAM DỰ"
                                 android:textColor="@color/on_surface_hint" />
 
@@ -140,6 +167,7 @@
                                 style="@style/TextAppearance.EventApp.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:letterSpacing="0.06"
                                 android:text="TRẠNG THÁI"
                                 android:textColor="@color/on_surface_hint" />
 
@@ -147,8 +175,10 @@
                                 android:id="@+id/tvTicketCheckInStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_2"
+                                android:layout_marginTop="@dimen/spacing_4"
                                 android:background="@drawable/bg_chip_status_info"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="4dp"
                                 android:text="Chưa check-in"
                                 android:textAppearance="@style/TextAppearance.EventApp.Caption"
                                 android:textColor="@color/status_info"
@@ -158,11 +188,43 @@
 
                     </LinearLayout>
 
-                    <!-- Dashed Divider -->
-                    <View
+                    <!-- True Boarding Pass Perforation Cutout Row -->
+                    <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
-                        android:layout_height="2dp"
-                        android:background="@color/divider" />
+                        android:layout_height="24dp"
+                        android:background="@color/surface_card"
+                        android:clipChildren="false">
+
+                        <View
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginStart="-12dp"
+                            android:background="@drawable/bg_ticket_notch"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="4dp"
+                            android:layout_marginHorizontal="16dp"
+                            android:background="@drawable/bg_dashed_line"
+                            android:layerType="software"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <View
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_marginEnd="-12dp"
+                            android:background="@drawable/bg_ticket_notch"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <!-- QR Code Body -->
                     <LinearLayout
@@ -170,23 +232,40 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_24">
+                        android:paddingHorizontal="@dimen/spacing_24"
+                        android:paddingTop="@dimen/spacing_12"
+                        android:paddingBottom="@dimen/spacing_24">
 
-                        <ImageView
-                            android:id="@+id/ivQrCode"
-                            android:layout_width="@dimen/qr_code_size"
-                            android:layout_height="@dimen/qr_code_size"
-                            android:contentDescription="Mã QR vé điện tử"
-                            android:src="@drawable/ic_qr_placeholder" />
+                        <com.google.android.material.card.MaterialCardView
+                            style="@style/Widget.EventApp.CardView.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/white"
+                            app:cardCornerRadius="18dp"
+                            app:strokeColor="@color/border_stroke"
+                            app:strokeWidth="1.5dp">
+
+                            <ImageView
+                                android:id="@+id/ivQrCode"
+                                android:layout_width="@dimen/qr_code_size"
+                                android:layout_height="@dimen/qr_code_size"
+                                android:contentDescription="Mã QR vé điện tử"
+                                android:padding="12dp"
+                                android:src="@drawable/ic_qr_placeholder" />
+
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
                             android:id="@+id/tvTicketCodeNumber"
                             style="@style/TextAppearance.EventApp.HeadlineSmall"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_12"
+                            android:layout_marginTop="@dimen/spacing_14"
+                            android:background="@drawable/bg_chip_status_neutral"
                             android:fontFamily="monospace"
-                            android:letterSpacing="0.1"
+                            android:letterSpacing="0.12"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="6dp"
                             android:text=""
                             android:textColor="@color/primary"
                             android:textStyle="bold" />
@@ -195,7 +274,7 @@
                             style="@style/TextAppearance.EventApp.Caption"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
+                            android:layout_marginTop="@dimen/spacing_8"
                             android:text="Đưa mã QR cho Ban tổ chức quét tại cổng check-in"
                             android:textColor="@color/on_surface_hint" />
 
@@ -211,6 +290,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_16"
+                app:cardCornerRadius="@dimen/card_corner_medium"
                 app:strokeColor="@color/status_warning_stroke">
 
                 <LinearLayout

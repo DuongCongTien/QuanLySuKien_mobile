@@ -5,135 +5,193 @@
     style="@style/Widget.EventApp.CardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_12"
-    app:cardCornerRadius="@dimen/card_corner_medium"
-    app:cardElevation="@dimen/elevation_low"
+    android:layout_marginBottom="@dimen/spacing_14"
+    app:cardCornerRadius="@dimen/card_corner_large"
+    app:cardElevation="3dp"
     app:strokeColor="@color/border_stroke"
     app:strokeWidth="1dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="@dimen/spacing_16">
+        android:orientation="vertical">
 
-        <!-- Category & Status Chips -->
-        <TextView
-            android:id="@+id/tvCardCategory"
-            android:layout_width="wrap_content"
+        <!-- Visual Event Cover Banner -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="112dp">
+
+            <ImageView
+                android:id="@+id/ivCardCover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Ảnh bìa sự kiện"
+                android:scaleType="centerCrop"
+                android:src="@drawable/bg_cover_tech" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_scrim_bottom" />
+
+            <!-- Top-left Status Chip -->
+            <TextView
+                android:id="@+id/tvCardStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_chip_status_success"
+                android:paddingHorizontal="@dimen/spacing_10"
+                android:paddingVertical="@dimen/spacing_4"
+                android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                android:textColor="@color/status_success"
+                android:textStyle="bold"
+                tools:text="Sắp diễn ra" />
+
+            <!-- Bottom-left Category Glass Pill -->
+            <TextView
+                android:id="@+id/tvCardCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_glass_pill"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                tools:text="Công nghệ" />
+
+            <!-- Top-right Floating Date Badge -->
+            <LinearLayout
+                android:layout_width="46dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="12dp"
+                android:background="@drawable/bg_date_badge"
+                android:elevation="2dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/tvCardDay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="29" />
+
+                <TextView
+                    android:id="@+id/tvCardMonth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    tools:text="TH11" />
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Card Body -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_chip_status_neutral"
-            android:paddingHorizontal="@dimen/spacing_10"
-            android:paddingVertical="@dimen/spacing_4"
-            android:textAppearance="@style/TextAppearance.EventApp.Caption"
-            android:textColor="@color/on_surface_variant"
-            android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Công nghệ" />
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_16">
 
-        <TextView
-            android:id="@+id/tvCardStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_8"
-            android:background="@drawable/bg_chip_status_success"
-            android:paddingHorizontal="@dimen/spacing_10"
-            android:paddingVertical="@dimen/spacing_4"
-            android:textAppearance="@style/TextAppearance.EventApp.Caption"
-            android:textColor="@color/status_success"
-            android:textStyle="bold"
-            app:layout_constraintStart_toEndOf="@+id/tvCardCategory"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Sắp diễn ra" />
+            <TextView
+                android:id="@+id/tvCardTitle"
+                style="@style/TextAppearance.EventApp.TitleLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                tools:text="Tech Summit Danang 2026: Kỷ nguyên AI &amp; Cloud" />
 
-        <!-- Event Title -->
-        <TextView
-            android:id="@+id/tvCardTitle"
-            style="@style/TextAppearance.EventApp.TitleLarge"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_10"
-            android:ellipsize="end"
-            android:maxLines="2"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardCategory"
-            tools:text="Tech Summit Danang 2026: Kỷ nguyên AI &amp; Cloud" />
+            <TextView
+                android:id="@+id/tvCardDesc"
+                style="@style/TextAppearance.EventApp.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_6"
+                android:ellipsize="end"
+                android:maxLines="2"
+                tools:text="Diễn đàn công nghệ quy mô hàng đầu miền Trung với hơn 30 diễn giả..." />
 
-        <!-- Event Description snippet -->
-        <TextView
-            android:id="@+id/tvCardDesc"
-            style="@style/TextAppearance.EventApp.Body"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_6"
-            android:ellipsize="end"
-            android:maxLines="2"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardTitle"
-            tools:text="Diễn đàn công nghệ quy mô hàng đầu miền Trung với hơn 30 diễn giả..." />
+            <View
+                android:id="@+id/viewDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:background="@color/divider" />
 
-        <!-- Divider Line -->
-        <View
-            android:id="@+id/viewDivider"
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:background="@color/divider"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardDesc" />
+            <TextView
+                android:id="@+id/tvCardTime"
+                style="@style/TextAppearance.EventApp.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_10"
+                android:drawableStart="@drawable/ic_clock"
+                android:drawablePadding="@dimen/spacing_8"
+                android:drawableTint="@color/primary"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="20/11/2026 08:30 - 17:00" />
 
-        <!-- Time & Location -->
-        <TextView
-            android:id="@+id/tvCardTime"
-            style="@style/TextAppearance.EventApp.Caption"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_10"
-            android:drawableStart="@drawable/ic_clock"
-            android:drawablePadding="@dimen/spacing_8"
-            android:drawableTint="@color/primary"
-            android:ellipsize="end"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/viewDivider"
-            tools:text="20/11/2026 08:30 - 17:00" />
+            <TextView
+                android:id="@+id/tvCardLocation"
+                style="@style/TextAppearance.EventApp.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_6"
+                android:drawableStart="@drawable/ic_location"
+                android:drawablePadding="@dimen/spacing_8"
+                android:drawableTint="@color/on_surface_hint"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Trung tâm Hội nghị Ariyana, Đà Nẵng" />
 
-        <TextView
-            android:id="@+id/tvCardLocation"
-            style="@style/TextAppearance.EventApp.Caption"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_6"
-            android:drawableStart="@drawable/ic_location"
-            android:drawablePadding="@dimen/spacing_8"
-            android:drawableTint="@color/on_surface_hint"
-            android:ellipsize="end"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardTime"
-            tools:text="Trung tâm Hội nghị Ariyana, Đà Nẵng" />
+            <!-- Capacity Label + Rounded Progress Indicator -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <!-- Capacity / Spots left indicator -->
-        <TextView
-            android:id="@+id/tvCardCapacity"
-            style="@style/TextAppearance.EventApp.Caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_10"
-            android:background="@drawable/bg_chip_status_neutral"
-            android:paddingHorizontal="@dimen/spacing_10"
-            android:paddingVertical="@dimen/spacing_4"
-            android:textColor="@color/primary"
-            android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvCardLocation"
-            tools:text="Còn 58 chỗ trống / 150" />
+                <TextView
+                    android:id="@+id/tvCardCapacity"
+                    style="@style/TextAppearance.EventApp.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_chip_status_neutral"
+                    android:paddingHorizontal="@dimen/spacing_10"
+                    android:paddingVertical="@dimen/spacing_4"
+                    android:textColor="@color/primary"
+                    android:textStyle="bold"
+                    tools:text="Còn 58 chỗ / 150" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <ProgressBar
+                    android:id="@+id/progressCardCapacity"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="60"
+                    android:progressDrawable="@drawable/bg_progress_rounded" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

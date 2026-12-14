@@ -19,6 +19,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.group29.eventapp.R
 import com.group29.eventapp.common.ButtonLoadingHelper
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.UiState
 import com.group29.eventapp.data.model.EventModel
@@ -58,6 +59,9 @@ class EventDetailFragment : Fragment() {
         binding.includeError.btnRetry.setOnClickListener {
             viewModel.loadEvent(eventId)
         }
+
+        // Smooth 60fps Hero Cover parallax while scrolling
+        MotionHelper.attachHeroParallax(binding.scrollContent, binding.ivDetailCover)
 
         observeData()
         viewModel.loadEvent(eventId)
@@ -106,6 +110,9 @@ class EventDetailFragment : Fragment() {
 
     private fun bindEventDetail(event: EventModel, registration: RegistrationModel?) {
         with(binding) {
+            EventVisualHelper.bindEventCover(ivDetailCover, event.coverUrl, event.category)
+            tvDetailDay.text = EventVisualHelper.formatDayOfMonth(event.startTime)
+            tvDetailMonth.text = EventVisualHelper.formatShortMonthVi(event.startTime)
             tvDetailCategory.text = event.category
             tvDetailStatus.text = event.status.displayName
             tvDetailTitle.text = event.title
@@ -167,6 +174,16 @@ class EventDetailFragment : Fragment() {
 
     private fun setupUtilities(event: EventModel, registration: RegistrationModel?) {
         val bundle = bundleOf("eventId" to event.id)
+        listOf(
+            binding.utilJourney.root,
+            binding.utilQuest.root,
+            binding.utilSecretMission.root,
+            binding.utilAi.root,
+            binding.utilMap.root,
+            binding.utilMemory.root,
+            binding.utilCapsule.root,
+            binding.utilWaitlist.root
+        ).forEach { MotionHelper.applyPressFeedback(it) }
 
         // 1. Hành trình (Journey)
         with(binding.utilJourney) {
@@ -280,7 +297,7 @@ class EventDetailFragment : Fragment() {
                         "eventId" to event.id,
                         "ticketCode" to (registration.ticketCode)
                     )
-                    findNavController().navigate(R.id.ticketFragment, bundle)
+                    findNavController().navigate(R.id.ticketFragment, bundle, MotionHelper.slideNavOptions())
                 }
                 binding.btnCancelRegistration.setOnClickListener {
                     showCancelConfirmationDialog()
@@ -309,11 +326,12 @@ class EventDetailFragment : Fragment() {
                     ButtonLoadingHelper.showLoading(binding.btnRegisterEvent, "Đang đăng ký vé...")
                     viewModel.registerCurrentEvent { newReg ->
                         ButtonLoadingHelper.hideLoading(binding.btnRegisterEvent)
+                        MotionHelper.triggerCelebration(binding.root)
                         val bundle = bundleOf(
                             "eventId" to event.id,
                             "ticketCode" to newReg.ticketCode
                         )
-                        findNavController().navigate(R.id.ticketFragment, bundle)
+                        findNavController().navigate(R.id.ticketFragment, bundle, MotionHelper.slideNavOptions())
                     }
                 }
             }

@@ -17,6 +17,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.group29.eventapp.R
 import com.group29.eventapp.common.AppError
 import com.group29.eventapp.common.DateTimeUtils
+import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.data.remote.ApiClient
 import com.group29.eventapp.data.remote.ManualCheckInRequestDto
@@ -45,6 +46,9 @@ class OrganizerScannerFragment : Fragment() {
         }
 
         setupScannerActions()
+        MotionHelper.startLaserSweep(binding.viewScannerLaser, binding.ivScannerFrame)
+        MotionHelper.applyPressFeedback(binding.btnOpenCameraScan)
+        MotionHelper.applyPressFeedback(binding.btnManualTicketInput)
     }
 
     private fun showPermissionDenied() {
@@ -248,10 +252,13 @@ class OrganizerScannerFragment : Fragment() {
                 ivScanResultIcon.setImageResource(R.drawable.ic_check)
                 ivScanResultIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.status_success))
                 tvScanResultTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_success))
+                MotionHelper.popCelebration(ivScanResultIcon)
+                MotionHelper.triggerCelebration(binding.root)
             } else {
                 ivScanResultIcon.setImageResource(R.drawable.ic_error)
                 ivScanResultIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.status_error))
                 tvScanResultTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_error))
+                MotionHelper.shakeError(ivScanResultIcon)
             }
 
             btnDismissScanResult.setOnClickListener {

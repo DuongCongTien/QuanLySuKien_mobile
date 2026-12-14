@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.play.services.code.scanner)
     implementation(libs.androidx.security.crypto)
+    implementation(libs.coil)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

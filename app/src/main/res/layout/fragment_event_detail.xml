@@ -35,21 +35,45 @@
             android:orientation="vertical"
             android:paddingBottom="@dimen/spacing_32">
 
-            <!-- Banner Header -->
+            <!-- Full-bleed Hero Banner with Coil Cover / Category Artwork -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:background="@drawable/bg_gradient_header"
-                android:padding="@dimen/spacing_16">
+                android:layout_height="228dp">
+
+                <ImageView
+                    android:id="@+id/ivDetailCover"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="Ảnh bìa sự kiện"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_cover_tech"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_scrim_bottom"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tvDetailCategory"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_chip_status_neutral"
+                    android:layout_marginStart="@dimen/spacing_16"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:background="@drawable/bg_glass_pill"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
                     android:text="Công nghệ"
                     android:textAppearance="@style/TextAppearance.EventApp.Caption"
-                    android:textColor="@color/on_surface"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -58,7 +82,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_8"
+                    android:layout_marginTop="@dimen/spacing_16"
                     android:background="@drawable/bg_chip_status_success"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
                     android:text="Sắp diễn ra"
                     android:textAppearance="@style/TextAppearance.EventApp.Caption"
                     android:textColor="@color/status_success"
@@ -66,108 +93,162 @@
                     app:layout_constraintStart_toEndOf="@+id/tvDetailCategory"
                     app:layout_constraintTop_toTopOf="parent" />
 
+                <!-- Floating Date Badge -->
+                <LinearLayout
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:layout_marginEnd="@dimen/spacing_16"
+                    android:background="@drawable/bg_date_badge"
+                    android:elevation="3dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="5dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:id="@+id/tvDetailDay"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="28"
+                        android:textColor="@color/primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDetailMonth"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="TH11"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/tvDetailTitle"
                     style="@style/TextAppearance.EventApp.HeadlineMedium"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_12"
+                    android:layout_marginStart="@dimen/spacing_16"
+                    android:layout_marginEnd="@dimen/spacing_16"
+                    android:layout_marginBottom="@dimen/spacing_6"
+                    android:maxLines="2"
+                    android:ellipsize="end"
                     android:text="Tên sự kiện chi tiết"
                     android:textColor="@color/white"
+                    app:layout_constraintBottom_toTopOf="@+id/tvDetailOrganizer"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvDetailCategory" />
+                    app:layout_constraintStart_toStartOf="parent" />
 
                 <TextView
                     android:id="@+id/tvDetailOrganizer"
-                    style="@style/TextAppearance.EventApp.Body"
+                    style="@style/TextAppearance.EventApp.BodySecondary"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_4"
+                    android:layout_marginStart="@dimen/spacing_16"
+                    android:layout_marginEnd="@dimen/spacing_16"
+                    android:layout_marginBottom="34dp"
                     android:text="Tổ chức bởi: Hiệp hội Phần mềm"
-                    android:textColor="#E0E3EC"
+                    android:textColor="#E6E2FF"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvDetailTitle" />
+                    app:layout_constraintStart_toStartOf="parent" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- Key Info Section -->
-            <LinearLayout
+            <!-- Floating Key Info Summary Card overlapping Hero Banner -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_16">
+                android:layout_marginStart="@dimen/spacing_16"
+                android:layout_marginTop="-22dp"
+                android:layout_marginEnd="@dimen/spacing_16"
+                app:cardCornerRadius="@dimen/card_corner_large"
+                app:cardElevation="4dp"
+                app:strokeColor="@color/border_stroke"
+                app:strokeWidth="1dp">
 
-                <!-- Time -->
-                <TextView
-                    android:id="@+id/tvDetailTime"
-                    style="@style/TextAppearance.EventApp.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:drawableStart="@drawable/ic_clock"
-                    android:drawablePadding="@dimen/spacing_8"
-                    android:drawableTint="@color/primary"
-                    android:text="Thời gian: 20/11/2026 08:30 - 17:00" />
-
-                <!-- Location -->
-                <TextView
-                    android:id="@+id/tvDetailLocation"
-                    style="@style/TextAppearance.EventApp.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
-                    android:drawableStart="@drawable/ic_location"
-                    android:drawablePadding="@dimen/spacing_8"
-                    android:drawableTint="@color/primary"
-                    android:text="Địa điểm: Trung tâm Hội nghị Ariyana, Đà Nẵng" />
-
-                <!-- Capacity & Progress Bar -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_12"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
 
                     <TextView
-                        android:id="@+id/tvDetailCapacityLabel"
-                        style="@style/TextAppearance.EventApp.Caption"
-                        android:layout_width="0dp"
+                        android:id="@+id/tvDetailTime"
+                        style="@style/TextAppearance.EventApp.Body"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Số lượng đăng ký: 92 / 150 chỗ"
-                        android:textStyle="bold" />
+                        android:drawableStart="@drawable/ic_clock"
+                        android:drawablePadding="@dimen/spacing_10"
+                        android:drawableTint="@color/primary"
+                        android:text="Thời gian: 20/11/2026 08:30 - 17:00"
+                        android:textColor="@color/on_surface" />
 
                     <TextView
-                        android:id="@+id/tvDetailCapacityPercent"
-                        style="@style/TextAppearance.EventApp.Caption"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/tvDetailLocation"
+                        style="@style/TextAppearance.EventApp.Body"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="61%"
-                        android:textColor="@color/primary"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="@dimen/spacing_10"
+                        android:drawableStart="@drawable/ic_location"
+                        android:drawablePadding="@dimen/spacing_10"
+                        android:drawableTint="@color/secondary"
+                        android:text="Địa điểm: Trung tâm Hội nghị Ariyana, Đà Nẵng"
+                        android:textColor="@color/on_surface" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="@dimen/spacing_12"
+                        android:background="@color/divider" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvDetailCapacityLabel"
+                            style="@style/TextAppearance.EventApp.Caption"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Số lượng đăng ký: 92 / 150 chỗ"
+                            android:textColor="@color/on_surface_variant"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDetailCapacityPercent"
+                            style="@style/TextAppearance.EventApp.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="61%"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressBarCapacity"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="@dimen/spacing_6"
+                        android:max="100"
+                        android:progress="61"
+                        android:progressDrawable="@drawable/bg_progress_rounded" />
 
                 </LinearLayout>
 
-                <ProgressBar
-                    android:id="@+id/progressBarCapacity"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:max="100"
-                    android:progress="61"
-                    android:progressTint="@color/primary" />
+            </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:background="@color/surface_variant" />
-
-            <!-- Event Utilities (Tiện ích sự kiện) -->
+            <!-- Event Utilities (Tiện ích sự kiện thông minh) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -175,7 +256,7 @@
                 android:padding="@dimen/spacing_16">
 
                 <TextView
-                    style="@style/TextAppearance.EventApp.Title"
+                    style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tiện ích sự kiện thông minh" />
@@ -187,7 +268,6 @@
                     android:layout_marginTop="@dimen/spacing_2"
                     android:text="Truy cập các tính năng cá nhân hóa và tương tác trực tiếp" />
 
-                <!-- Grid 4 rows x 2 cols of utilities -->
                 <LinearLayout
                     android:id="@+id/layoutUtilitiesContainer"
                     android:layout_width="match_parent"
@@ -195,7 +275,6 @@
                     android:layout_marginTop="@dimen/spacing_12"
                     android:orientation="vertical">
 
-                    <!-- Row 1: Journey & Quest -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -217,7 +296,6 @@
 
                     </LinearLayout>
 
-                    <!-- Row 2: Secret Mission & AI -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -240,7 +318,6 @@
 
                     </LinearLayout>
 
-                    <!-- Row 3: Live Map & Memory -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -263,7 +340,6 @@
 
                     </LinearLayout>
 
-                    <!-- Row 4: Capsule & Waitlist -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -290,69 +366,68 @@
 
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:background="@color/surface_variant" />
-
-            <!-- Description & Speakers -->
-            <LinearLayout
+            <!-- Description & Speakers Card -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_16">
+                android:layout_marginHorizontal="@dimen/spacing_16"
+                app:cardCornerRadius="@dimen/card_corner_large">
 
-                <TextView
-                    style="@style/TextAppearance.EventApp.Title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Giới thiệu sự kiện" />
-
-                <TextView
-                    android:id="@+id/tvDetailDescription"
-                    style="@style/TextAppearance.EventApp.Body"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
-                    android:lineSpacingExtra="4dp"
-                    android:text="Mô tả sự kiện chi tiết..." />
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
 
-                <TextView
-                    style="@style/TextAppearance.EventApp.Title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    android:text="Diễn giả khách mời" />
+                    <TextView
+                        style="@style/TextAppearance.EventApp.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Giới thiệu sự kiện" />
 
-                <TextView
-                    android:id="@+id/tvDetailSpeakers"
-                    style="@style/TextAppearance.EventApp.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_6"
-                    android:text="TS. Lê Anh Tuấn, Bà Hoàng Mai Linh" />
+                    <TextView
+                        android:id="@+id/tvDetailDescription"
+                        style="@style/TextAppearance.EventApp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Mô tả sự kiện chi tiết..." />
 
-                <TextView
-                    style="@style/TextAppearance.EventApp.Title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    android:text="Điều kiện tham dự" />
+                    <TextView
+                        style="@style/TextAppearance.EventApp.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_16"
+                        android:text="Diễn giả khách mời" />
 
-                <TextView
-                    android:id="@+id/tvDetailRequirements"
-                    style="@style/TextAppearance.EventApp.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_6"
-                    android:text="Mang theo vé QR check-in tại cổng..." />
+                    <TextView
+                        android:id="@+id/tvDetailSpeakers"
+                        style="@style/TextAppearance.EventApp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_6"
+                        android:text="TS. Lê Anh Tuấn, Bà Hoàng Mai Linh" />
 
-            </LinearLayout>
+                    <TextView
+                        style="@style/TextAppearance.EventApp.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_16"
+                        android:text="Điều kiện tham dự" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:background="@color/surface_variant" />
+                    <TextView
+                        android:id="@+id/tvDetailRequirements"
+                        style="@style/TextAppearance.EventApp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_6"
+                        android:text="Mang theo vé QR check-in tại cổng..." />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Schedule / Sessions List -->
             <LinearLayout
@@ -362,7 +437,7 @@
                 android:padding="@dimen/spacing_16">
 
                 <TextView
-                    style="@style/TextAppearance.EventApp.Title"
+                    style="@style/TextAppearance.EventApp.TitleLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Lịch trình chi tiết (Sessions)" />
@@ -392,7 +467,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- Case 1: Register Button (When not registered & spots available) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegisterEvent"
             style="@style/Widget.EventApp.Button"
@@ -405,7 +479,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Case 2: Registered Container (View Ticket + Cancel Button) -->
         <LinearLayout
             android:id="@+id/layoutRegisteredActions"
             android:layout_width="0dp"
@@ -440,7 +513,6 @@
 
         </LinearLayout>
 
-        <!-- Case 3: Waitlist Container (Disabled Closed Button + Join Waitlist Button) -->
         <LinearLayout
             android:id="@+id/layoutWaitlistActions"
             android:layout_width="0dp"
@@ -472,7 +544,6 @@
 
         </LinearLayout>
 
-        <!-- Case 4: Cancelled / Closed Disabled Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDisabledEvent"
             style="@style/Widget.EventApp.Button"

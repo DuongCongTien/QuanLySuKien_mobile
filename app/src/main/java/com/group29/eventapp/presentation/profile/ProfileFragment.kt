@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.chip.Chip
 import com.group29.eventapp.R
 import com.group29.eventapp.common.ButtonLoadingHelper
+import com.group29.eventapp.common.EventVisualHelper
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
 import com.group29.eventapp.common.UserRole
@@ -40,10 +41,21 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRoleView()
+        bindProfileHeroHeader(
+            SessionManager.currentUserName.value.ifBlank { "Thành viên" },
+            SessionManager.currentUserEmail.value,
+            null
+        )
         setupSimulationSwitch()
         setupReduceMotionSwitch()
         setupActions()
         loadProfileFromBackend()
+    }
+
+    private fun bindProfileHeroHeader(fullName: String, email: String, jobTitle: String?) {
+        binding.tvProfileAvatarInitials.text = EventVisualHelper.buildInitials(fullName)
+        binding.tvProfileHeroName.text = fullName.ifBlank { "Thành viên" }
+        binding.tvProfileHeroSubtitle.text = jobTitle?.takeIf { it.isNotBlank() } ?: email
     }
 
     private fun loadProfileFromBackend() {
@@ -58,6 +70,8 @@ class ProfileFragment : Fragment() {
                     binding.etFullName.setText(p.fullName)
                     binding.etEmail.setText(p.email)
                     binding.etTitle.setText(p.jobTitle ?: "")
+                    bindProfileHeroHeader(p.fullName, p.email, p.jobTitle)
+                    binding.tvProfileStatInterests.text = p.interests.size.toString()
                     SessionManager.setAuthenticatedSession(p.id, p.fullName, p.email, p.role)
                     setupRoleView()
 
@@ -68,6 +82,20 @@ class ProfileFragment : Fragment() {
                             chip.isChecked = normalized.any { chipLabel.contains(it) || it.contains(chipLabel) }
                         }
                     }
+                }
+            }
+            runCatching {
+                val regRes = ApiClient.apiService.getMyEvents()
+                if (regRes.isSuccessful && regRes.body() != null && _binding != null) {
+                    val myEvents = regRes.body()!!
+                    val activeCount = myEvents.upcoming.size + myEvents.attended.size
+                    MotionHelper.animateCountUp(binding.tvProfileStatEvents, 0, activeCount)
+                }
+            }
+            runCatching {
+                val capRes = ApiClient.apiService.getCapsules()
+                if (capRes.isSuccessful && capRes.body() != null && _binding != null) {
+                    MotionHelper.animateCountUp(binding.tvProfileStatCapsules, 0, capRes.body()!!.size)
                 }
             }
         }
@@ -88,11 +116,13 @@ class ProfileFragment : Fragment() {
 
     private fun setupRoleView() {
         val role = SessionManager.currentRole.value
-        binding.tvCurrentRole.text = if (role == UserRole.ORGANIZER) {
+        val roleLabel = if (role == UserRole.ORGANIZER) {
             getString(R.string.role_organizer)
         } else {
             getString(R.string.role_attendee)
         }
+        binding.tvCurrentRole.text = roleLabel
+        binding.tvProfileRoleBadge.text = roleLabel
     }
 
     private fun setupSimulationSwitch() {
@@ -144,6 +174,9 @@ class ProfileFragment : Fragment() {
                     ButtonLoadingHelper.hideLoading(binding.btnSaveProfile)
                     if (profileRes.isSuccessful && profileRes.body() != null) {
                         val updated = profileRes.body()!!
+                        MotionHelper.popCelebration(binding.tvProfileAvatarInitials)
+                        bindProfileHeroHeader(updated.fullName, updated.email, updated.jobTitle)
+                        binding.tvProfileStatInterests.text = selectedInterests.size.toString()
                         SessionManager.setAuthenticatedSession(
                             updated.id,
                             updated.fullName,
