@@ -14,6 +14,7 @@ import com.group29.eventhub.registration.service.RegistrationService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.Instant
 import java.util.UUID
 
 @Service
@@ -28,7 +29,9 @@ class OrganizerService(
 
     @Transactional(readOnly = true)
     fun getDashboard(organizerId: UUID): OrganizerDashboardDto {
+        val now = Instant.now()
         val events = eventRepository.findAllByOrganizerIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(organizerId)
+            .filter { it.status != "ENDED" && !it.endTime.isBefore(now) }
         val categoryMap = categoryRepository.findAll().associateBy { it.id }
 
         var totalRegistered = 0

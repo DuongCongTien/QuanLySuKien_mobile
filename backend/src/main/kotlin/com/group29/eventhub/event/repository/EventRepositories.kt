@@ -42,6 +42,8 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
             INNER JOIN dbo.categories c ON c.id = e.category_id
             WHERE e.deleted_at IS NULL
               AND e.status <> N'DRAFT'
+              AND e.status <> N'ENDED'
+              AND e.end_time >= SYSUTCDATETIME()
               AND (:normalizedQuery IS NULL OR
                    REPLACE(e.title COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(COALESCE(e.description, N'') COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
@@ -59,6 +61,8 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
             INNER JOIN dbo.categories c ON c.id = e.category_id
             WHERE e.deleted_at IS NULL
               AND e.status <> N'DRAFT'
+              AND e.status <> N'ENDED'
+              AND e.end_time >= SYSUTCDATETIME()
               AND (:normalizedQuery IS NULL OR
                    REPLACE(e.title COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR
                    REPLACE(COALESCE(e.description, N'') COLLATE Latin1_General_100_CI_AI, N'đ', N'd') LIKE N'%' + :normalizedQuery + N'%' OR

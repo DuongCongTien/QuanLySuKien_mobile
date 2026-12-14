@@ -58,11 +58,18 @@ class HomeViewModel : ViewModel() {
                     _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tải dữ liệu")
                 }
                 .collect { allEvents ->
+                    val now = System.currentTimeMillis()
+                    // Ẩn sự kiện bản nháp và sự kiện đã kết thúc khỏi giao diện (vẫn lưu trong database)
+                    val activeEvents = allEvents.filter {
+                        it.status != EventStatus.Draft &&
+                            it.status != EventStatus.Completed &&
+                            it.endTime >= now
+                    }
                     // Lọc theo danh mục nếu có
                     val filtered = if (selectedCategory == "Tất cả") {
-                        allEvents.filter { it.status != EventStatus.Draft } // Người dùng không thấy bản nháp
+                        activeEvents
                     } else {
-                        allEvents.filter { it.category == selectedCategory && it.status != EventStatus.Draft }
+                        activeEvents.filter { it.category == selectedCategory }
                     }
 
                     if (filtered.isEmpty()) {

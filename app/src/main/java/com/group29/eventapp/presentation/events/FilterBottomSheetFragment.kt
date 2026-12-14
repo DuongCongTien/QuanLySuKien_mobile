@@ -28,6 +28,9 @@ class FilterBottomSheetFragment(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Ẩn chip lọc "Đã kết thúc" vì sự kiện kết thúc chỉ lưu trong DB, không hiển thị lên UI
+        binding.chipStatusCompleted.visibility = View.GONE
+
         // Phục hồi lựa chọn trước đó nếu có
         setupInitialSelections()
 

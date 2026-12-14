@@ -73,8 +73,13 @@ class SearchFilterViewModel : ViewModel() {
             ).catch {
                 _uiState.value = UiState.Error(AppError.NETWORK_SIMULATED_ERROR, it.message ?: "Lỗi tìm kiếm")
             }.collect { events ->
-                // Lọc bỏ sự kiện Draft đối với người tham gia
-                val visibleEvents = events.filter { it.status != EventStatus.Draft }
+                val now = System.currentTimeMillis()
+                // Ẩn sự kiện Draft và sự kiện đã kết thúc khỏi giao diện (vẫn lưu trong database)
+                val visibleEvents = events.filter {
+                    it.status != EventStatus.Draft &&
+                        it.status != EventStatus.Completed &&
+                        it.endTime >= now
+                }
                 if (visibleEvents.isEmpty()) {
                     _uiState.value = UiState.Empty("Không tìm thấy sự kiện nào phù hợp với điều kiện tìm kiếm và bộ lọc của bạn.")
                 } else {

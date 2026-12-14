@@ -47,7 +47,9 @@ class EventService(
         val categories = getCategories()
         val categoryMap = categories.associateBy { it.id }
 
+        val now = Instant.now()
         val visibleEvents = eventRepository.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT")
+            .filter { it.status != "ENDED" && !it.endTime.isBefore(now) }
             .filter { category.isNullOrBlank() || category == "Tất cả" || categoryMap[it.categoryId]?.name == category }
 
         val summaries = visibleEvents.map { toSummary(it, categoryMap[it.categoryId]?.name ?: "Khác") }
@@ -151,7 +153,7 @@ class EventService(
         } else null
 
         val ctaStatus = when {
-            event.status in setOf("ENDED", "CANCELLED") -> CtaStatus.ENDED
+            event.status in setOf("ENDED", "CANCELLED") || event.endTime.isBefore(Instant.now()) -> CtaStatus.ENDED
             userReg != null -> CtaStatus.REGISTERED
             event.status == "REGISTRATION_CLOSED" || event.registeredCount >= event.capacity -> CtaStatus.WAITLIST
             else -> CtaStatus.CAN_REGISTER

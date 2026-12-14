@@ -75,7 +75,7 @@ class RegistrationService(
 
     private fun doRegisterInTx(userId: UUID, eventIdOrCode: String): RegistrationDto {
         val event = eventService.resolveEventEntity(eventIdOrCode)
-        if (event.status !in setOf("PUBLISHED", "ONGOING")) {
+        if (event.status !in setOf("PUBLISHED", "ONGOING") || event.endTime.isBefore(Instant.now())) {
             throw BusinessException(ErrorCode.EVENT_CLOSED)
         }
 
@@ -171,15 +171,19 @@ class RegistrationService(
             MyEventItemDto(dto, eventService.toSummary(ev, catName))
         }
 
-        val upcoming = items.filter {
+        val nowMillis = Instant.now().toEpochMilli()
+        val activeItems = items.filter {
+            it.event.status != "ENDED" && it.event.endTimeMillis >= nowMillis
+        }
+
+        val upcoming = activeItems.filter {
             it.registration.status == "REGISTERED" &&
                 it.event.status in setOf("PUBLISHED", "ONGOING", "REGISTRATION_CLOSED")
         }
-        val attended = items.filter {
-            it.registration.status == "ATTENDED" ||
-                (it.registration.status == "REGISTERED" && it.event.status == "ENDED")
+        val attended = activeItems.filter {
+            it.registration.status == "ATTENDED"
         }
-        val cancelled = items.filter {
+        val cancelled = activeItems.filter {
             it.registration.status == "CANCELLED" || it.event.status == "CANCELLED"
         }
 

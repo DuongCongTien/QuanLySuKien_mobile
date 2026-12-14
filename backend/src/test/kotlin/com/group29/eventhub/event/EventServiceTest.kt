@@ -123,4 +123,39 @@ class EventServiceTest {
         }
         assertEquals(ErrorCode.PERMISSION_DENIED, ex.errorCode)
     }
+
+    @Test
+    fun `getHomeFeed hides ended and past events while keeping active upcoming events`() {
+        val catId = UUID.randomUUID()
+        val orgId = UUID.randomUUID()
+        val now = Instant.now()
+
+        val activeEvent = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Upcoming Event", location = "Đà Nẵng",
+            startTime = now.plusSeconds(3600), endTime = now.plusSeconds(7200),
+            capacity = 100, status = "PUBLISHED", isFeatured = true
+        )
+        val statusEndedEvent = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Ended Status Event", location = "Đà Nẵng",
+            startTime = now.plusSeconds(3600), endTime = now.plusSeconds(7200),
+            capacity = 100, status = "ENDED"
+        )
+        val pastEndTimeEvent = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Past EndTime Event", location = "Đà Nẵng",
+            startTime = now.minusSeconds(7200), endTime = now.minusSeconds(60),
+            capacity = 100, status = "PUBLISHED"
+        )
+
+        whenever(categoryRepository.findAllByOrderBySortOrderAsc()).thenReturn(listOf(CategoryEntity(catId, "tech", "Công nghệ")))
+        whenever(eventRepository.findAllByStatusNotAndDeletedAtIsNullOrderByStartTimeAscIdAsc("DRAFT"))
+            .thenReturn(listOf(activeEvent, statusEndedEvent, pastEndTimeEvent))
+
+        val feed = eventService.getHomeFeed(null)
+        assertEquals(listOf("Upcoming Event"), feed.upcomingEvents.map { it.title })
+        assertEquals(listOf("Upcoming Event"), feed.featuredEvents.map { it.title })
+        assertEquals(listOf("Upcoming Event"), feed.recommendedEvents.map { it.title })
+    }
 }

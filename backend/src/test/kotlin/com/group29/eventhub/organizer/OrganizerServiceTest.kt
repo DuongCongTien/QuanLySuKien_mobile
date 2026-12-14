@@ -137,4 +137,39 @@ class OrganizerServiceTest {
         assertEquals(listOf("T1"), checkedIn.map { it.ticketCode })
         assertEquals(listOf("T2"), notCheckedIn.map { it.ticketCode })
     }
+
+    @Test
+    fun `getDashboard excludes ended events from UI list`() {
+        val orgId = UUID.randomUUID()
+        val catId = UUID.randomUUID()
+        val now = Instant.now()
+        val activeEv = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Active Event", location = "ĐN",
+            startTime = now.plusSeconds(3600), endTime = now.plusSeconds(7200),
+            capacity = 50, status = "PUBLISHED"
+        )
+        val endedEv = EventEntity(
+            id = UUID.randomUUID(), categoryId = catId, organizerId = orgId,
+            organizerDisplayName = "DSA", title = "Ended Event", location = "ĐN",
+            startTime = now.minusSeconds(7200), endTime = now.minusSeconds(60),
+            capacity = 50, status = "ENDED"
+        )
+
+        whenever(eventRepository.findAllByOrganizerIdAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(orgId))
+            .thenReturn(listOf(activeEv, endedEv))
+        whenever(categoryRepository.findAll()).thenReturn(listOf(CategoryEntity(catId, "tech", "Công nghệ")))
+        whenever(registrationRepository.findAllByEventIdAndDeletedAtIsNullOrderByRegisteredAtDesc(activeEv.id))
+            .thenReturn(emptyList())
+        whenever(checkInRepository.findAllByEventId(activeEv.id)).thenReturn(emptyList())
+        whenever(eventService.toSummary(eq(activeEv), any())).thenReturn(
+            com.group29.eventhub.event.dto.EventSummaryDto(
+                activeEv.id, null, "Active Event", "", "Công nghệ", null, "ĐN", false,
+                0L, 1000L, 50, 0, BigDecimal.ZERO, "PUBLISHED", orgId, "DSA", false, ""
+            )
+        )
+
+        val dashboard = organizerService.getDashboard(orgId)
+        assertEquals(listOf("Active Event"), dashboard.managedEvents.map { it.title })
+    }
 }
