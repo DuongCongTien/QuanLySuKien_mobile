@@ -7,6 +7,7 @@ import com.group29.eventapp.data.model.TimeCapsuleType
 import com.group29.eventapp.data.remote.*
 import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import com.group29.eventapp.domain.repository.TimeCapsuleRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
@@ -20,18 +21,30 @@ class RemoteTimeCapsuleRepository(
 
     override fun getCapsules(userId: String): Flow<List<TimeCapsuleModel>> {
         return capsulesFlow.onStart {
-            val response = api.getCapsules()
-            if (response.isSuccessful && response.body() != null) {
-                capsulesFlow.value = response.body()!!.map { it.toModel() }
+            try {
+                val response = api.getCapsules()
+                if (response.isSuccessful && response.body() != null) {
+                    capsulesFlow.value = response.body()!!.map { it.toModel() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep safe state
             }
         }
     }
 
     override suspend fun getCapsuleById(capsuleId: String): TimeCapsuleModel? {
-        val response = api.getCapsuleById(capsuleId)
-        return if (response.isSuccessful && response.body() != null) {
-            response.body()!!.toModel()
-        } else {
+        return try {
+            val response = api.getCapsuleById(capsuleId)
+            if (response.isSuccessful && response.body() != null) {
+                response.body()!!.toModel()
+            } else {
+                null
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             null
         }
     }

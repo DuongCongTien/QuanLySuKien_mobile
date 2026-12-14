@@ -7,6 +7,7 @@ import com.group29.eventapp.data.model.WaitlistEntryModel
 import com.group29.eventapp.data.remote.*
 import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import com.group29.eventapp.domain.repository.WaitlistRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
@@ -20,27 +21,39 @@ class RemoteWaitlistRepository(
 
     override fun getWaitlistEntries(eventId: String): Flow<List<WaitlistEntryModel>> {
         return entriesFlow.onStart {
-            if (SessionManager.isOrganizer()) {
-                val res = api.getOrganizerWaitlist(eventId)
-                if (res.isSuccessful && res.body() != null) {
-                    entriesFlow.value = res.body()!!.entries.map { it.toModel() }
+            try {
+                if (SessionManager.isOrganizer()) {
+                    val res = api.getOrganizerWaitlist(eventId)
+                    if (res.isSuccessful && res.body() != null) {
+                        entriesFlow.value = res.body()!!.entries.map { it.toModel() }
+                    }
+                } else {
+                    val res = api.getWaitlistStatus(eventId)
+                    if (res.isSuccessful && res.body() != null) {
+                        entriesFlow.value = listOfNotNull(res.body()!!.entry?.toModel())
+                        activeOfferFlow.value = res.body()!!.activeOffer?.toModel()
+                    }
                 }
-            } else {
-                val res = api.getWaitlistStatus(eventId)
-                if (res.isSuccessful && res.body() != null) {
-                    entriesFlow.value = listOfNotNull(res.body()!!.entry?.toModel())
-                    activeOfferFlow.value = res.body()!!.activeOffer?.toModel()
-                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep last safe state instead of crashing UI
             }
         }
     }
 
     override suspend fun getUserWaitlistEntry(eventId: String, userId: String): WaitlistEntryModel? {
-        val response = api.getWaitlistStatus(eventId)
-        if (!response.isSuccessful || response.body() == null) return null
-        val body = response.body()!!
-        activeOfferFlow.value = body.activeOffer?.toModel()
-        return body.entry?.toModel()
+        return try {
+            val response = api.getWaitlistStatus(eventId)
+            if (!response.isSuccessful || response.body() == null) return null
+            val body = response.body()!!
+            activeOfferFlow.value = body.activeOffer?.toModel()
+            body.entry?.toModel()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     override suspend fun joinWaitlist(
@@ -61,19 +74,32 @@ class RemoteWaitlistRepository(
     }
 
     override suspend fun leaveWaitlist(entryId: String): Boolean {
-        val response = api.leaveWaitlist(entryId)
-        if (response.isSuccessful) {
-            entriesFlow.value = entriesFlow.value.filterNot { it.id == entryId }
-            return true
+        return try {
+            val response = api.leaveWaitlist(entryId)
+            if (response.isSuccessful) {
+                entriesFlow.value = entriesFlow.value.filterNot { it.id == entryId }
+                true
+            } else {
+                false
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
         }
-        return false
     }
 
     override fun getActiveSeatOffer(userId: String): Flow<SeatOfferModel?> {
         return activeOfferFlow.onStart {
-            val response = api.getActiveSeatOffer()
-            if (response.isSuccessful) {
-                activeOfferFlow.value = response.body()?.toModel()
+            try {
+                val response = api.getActiveSeatOffer()
+                if (response.isSuccessful) {
+                    activeOfferFlow.value = response.body()?.toModel()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                activeOfferFlow.value = null
             }
         }
     }

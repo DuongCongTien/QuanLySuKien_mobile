@@ -1,6 +1,7 @@
 package com.group29.eventapp.common
 
 import com.group29.eventapp.data.remote.TokenStore
+import com.group29.eventapp.fcm.FcmTokenManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,6 +69,7 @@ object SessionManager {
     }
 
     fun logout() {
+        FcmTokenManager.resetSyncState()
         TokenStore.clear()
         _isLoggedIn.value = false
         _currentUserId.value = ""

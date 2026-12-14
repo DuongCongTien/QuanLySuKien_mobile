@@ -44,11 +44,20 @@ class RegisterFragment : Fragment() {
                 binding.btnRegister.isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
                     val result = ServiceLocator.authRemoteRepository.register(fullName, email, password)
+                    if (_binding == null || !isAdded) return@launch
                     binding.btnRegister.isEnabled = true
                     result.onSuccess {
                         MotionHelper.performConfirmHaptic(binding.btnRegister)
-                        Toast.makeText(requireContext(), "Tạo tài khoản thành công! Chào mừng bạn gia nhập.", Toast.LENGTH_SHORT).show()
-                        findNavController().navigate(R.id.action_login_to_home)
+                        Toast.makeText(
+                            requireContext(),
+                            "Đăng ký thành công! Vui lòng đăng nhập bằng tài khoản vừa tạo.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        val navController = findNavController()
+                        navController.previousBackStackEntry?.savedStateHandle?.set("prefill_email", email)
+                        if (!navController.popBackStack(R.id.loginFragment, false)) {
+                            navController.navigate(R.id.action_register_to_login)
+                        }
                     }.onFailure { err ->
                         MotionHelper.shakeError(binding.btnRegister)
                         Toast.makeText(requireContext(), err.message ?: "Đăng ký thất bại", Toast.LENGTH_LONG).show()

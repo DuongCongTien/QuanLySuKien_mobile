@@ -6,6 +6,7 @@ import com.group29.eventapp.data.model.UserJourneyStatus
 import com.group29.eventapp.data.remote.*
 import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import com.group29.eventapp.domain.repository.JourneyRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
@@ -25,11 +26,17 @@ class RemoteJourneyRepository(
     }
 
     private suspend fun refreshJourney(eventId: String) {
-        val response = api.getUserJourney(eventId)
-        journeyFlow.value = if (response.isSuccessful && response.body() != null) {
-            response.body()!!.toModel()
-        } else {
-            null
+        try {
+            val response = api.getUserJourney(eventId)
+            journeyFlow.value = if (response.isSuccessful && response.body() != null) {
+                response.body()!!.toModel()
+            } else {
+                null
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            journeyFlow.value = null
         }
     }
 

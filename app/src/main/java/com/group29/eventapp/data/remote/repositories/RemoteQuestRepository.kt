@@ -7,6 +7,7 @@ import com.group29.eventapp.data.remote.*
 import com.group29.eventapp.data.remote.RemoteMappers.toMissionModel
 import com.group29.eventapp.data.remote.RemoteMappers.toModel
 import com.group29.eventapp.domain.repository.QuestRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
@@ -23,9 +24,15 @@ class RemoteQuestRepository(
     override fun getQuests(eventId: String): Flow<List<QuestModel>> {
         lastEventId = eventId
         return questsFlow.onStart {
-            val response = api.getQuests(eventId)
-            if (response.isSuccessful && response.body() != null) {
-                questsFlow.value = response.body()!!.map { it.toModel() }
+            try {
+                val response = api.getQuests(eventId)
+                if (response.isSuccessful && response.body() != null) {
+                    questsFlow.value = response.body()!!.map { it.toModel() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep existing state on transient errors
             }
         }
     }
@@ -38,16 +45,22 @@ class RemoteQuestRepository(
     }
 
     private suspend fun refreshMissions(eventId: String) {
-        if (SessionManager.isOrganizer()) {
-            val response = api.getOrganizerMissionSubmissions(eventId)
-            if (response.isSuccessful && response.body() != null) {
-                missionsFlow.value = response.body()!!.map { it.toMissionModel() }
+        try {
+            if (SessionManager.isOrganizer()) {
+                val response = api.getOrganizerMissionSubmissions(eventId)
+                if (response.isSuccessful && response.body() != null) {
+                    missionsFlow.value = response.body()!!.map { it.toMissionModel() }
+                }
+            } else {
+                val response = api.getSecretMissions(eventId)
+                if (response.isSuccessful && response.body() != null) {
+                    missionsFlow.value = response.body()!!.map { it.toModel() }
+                }
             }
-        } else {
-            val response = api.getSecretMissions(eventId)
-            if (response.isSuccessful && response.body() != null) {
-                missionsFlow.value = response.body()!!.map { it.toModel() }
-            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Keep existing state on transient errors
         }
     }
 

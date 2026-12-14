@@ -34,6 +34,18 @@ class LoginFragment : Fragment() {
         MotionHelper.applyPressFeedback(binding.btnLogin)
         MotionHelper.fadeInStaggered(listOf(binding.tilEmail, binding.tilPassword, binding.btnLogin), baseDelay = 40L)
 
+        // Tự điền email vừa đăng ký thành công nếu chuyển từ màn Đăng ký về
+        findNavController().currentBackStackEntry?.savedStateHandle
+            ?.getLiveData<String>("prefill_email")
+            ?.observe(viewLifecycleOwner) { registeredEmail ->
+                if (!registeredEmail.isNullOrBlank()) {
+                    binding.etEmail.setText(registeredEmail)
+                    binding.etPassword.setText("")
+                    binding.etPassword.requestFocus()
+                    findNavController().currentBackStackEntry?.savedStateHandle?.remove<String>("prefill_email")
+                }
+            }
+
         // Đăng nhập thường với form validate
         binding.btnLogin.setOnClickListener {
             if (validateLoginForm()) {
@@ -42,6 +54,7 @@ class LoginFragment : Fragment() {
                 binding.btnLogin.isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
                     val result = ServiceLocator.authRemoteRepository.login(email, password)
+                    if (_binding == null || !isAdded) return@launch
                     binding.btnLogin.isEnabled = true
                     result.onSuccess { auth ->
                         MotionHelper.performConfirmHaptic(binding.btnLogin)

@@ -27,10 +27,16 @@ class RemoteEventRepository(
     }
 
     override suspend fun getEventById(id: String): EventModel? {
-        val response = api.getEventDetail(id)
-        return if (response.isSuccessful && response.body() != null) {
-            response.body()!!.toModel()
-        } else {
+        return try {
+            val response = api.getEventDetail(id)
+            if (response.isSuccessful && response.body() != null) {
+                response.body()!!.toModel()
+            } else {
+                null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
             null
         }
     }

@@ -14,6 +14,12 @@ object FcmTokenManager {
     private const val TAG = "FcmTokenManager"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    @Volatile
+    private var lastSyncedKey: String? = null
+
+    @Volatile
+    private var inFlightKey: String? = null
+
     fun syncCurrentTokenAsync() {
         runCatching {
             FirebaseMessaging.getInstance().token
@@ -34,16 +40,39 @@ object FcmTokenManager {
         val cleanToken = token.trim()
         if (cleanToken.isEmpty()) return
         TokenStore.saveFcmToken(cleanToken)
-        if (TokenStore.getAccessToken().isNullOrBlank()) return
+        val accessToken = TokenStore.getAccessToken()
+        if (accessToken.isNullOrBlank()) return
+
+        val syncKey = "${TokenStore.getUserId().orEmpty()}:$cleanToken"
+        synchronized(this) {
+            if (lastSyncedKey == syncKey || inFlightKey == syncKey) return
+            inFlightKey = syncKey
+        }
 
         scope.launch {
-            runCatching {
-                ApiClient.apiService.registerDeviceToken(
+            try {
+                val res = ApiClient.apiService.registerDeviceToken(
                     RegisterDeviceTokenRequestDto(fcmToken = cleanToken, platform = "ANDROID")
                 )
-            }.onFailure { err ->
+                if (res.isSuccessful) {
+                    lastSyncedKey = syncKey
+                } else {
+                    Log.w(TAG, "Đăng ký device-token bị từ chối (${res.code()})")
+                }
+            } catch (err: Exception) {
                 Log.w(TAG, "Đăng ký device-token lên backend thất bại: ${err.message}")
+            } finally {
+                synchronized(this@FcmTokenManager) {
+                    if (inFlightKey == syncKey) inFlightKey = null
+                }
             }
+        }
+    }
+
+    fun resetSyncState() {
+        synchronized(this) {
+            lastSyncedKey = null
+            inFlightKey = null
         }
     }
 }

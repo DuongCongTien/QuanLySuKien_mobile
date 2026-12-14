@@ -23,16 +23,22 @@ class RemoteRegistrationRepository(
     }
 
     override suspend fun getRegistration(userId: String, eventId: String): RegistrationModel? {
-        val resolvedEventUuid = if (runCatching { UUID.fromString(eventId) }.isSuccess) {
-            eventId
-        } else {
-            api.getEventDetail(eventId).body()?.id ?: eventId
+        return try {
+            val resolvedEventUuid = if (runCatching { UUID.fromString(eventId) }.isSuccess) {
+                eventId
+            } else {
+                api.getEventDetail(eventId).body()?.id ?: eventId
+            }
+            val response = api.getMyEvents()
+            if (!response.isSuccessful || response.body() == null) return null
+            val body = response.body()!!
+            val activeRegs = (body.upcoming + body.attended).map { it.registration.toModel() }
+            activeRegs.firstOrNull { it.eventId == resolvedEventUuid }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
         }
-        val response = api.getMyEvents()
-        if (!response.isSuccessful || response.body() == null) return null
-        val body = response.body()!!
-        val activeRegs = (body.upcoming + body.attended).map { it.registration.toModel() }
-        return activeRegs.firstOrNull { it.eventId == resolvedEventUuid }
     }
 
     override suspend fun registerEvent(
@@ -51,7 +57,13 @@ class RemoteRegistrationRepository(
     }
 
     override suspend fun cancelRegistration(registrationId: String): Boolean {
-        return api.cancelRegistration(registrationId).isSuccessful
+        return try {
+            api.cancelRegistration(registrationId).isSuccessful
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
     }
 
     override suspend fun verifyAndCheckInTicket(ticketCode: String, eventId: String?): Result<RegistrationModel> {

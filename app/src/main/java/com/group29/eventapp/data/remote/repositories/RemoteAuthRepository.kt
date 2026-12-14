@@ -18,13 +18,24 @@ class RemoteAuthRepository(
         }
     }
 
-    suspend fun register(fullName: String, email: String, password: String, role: String = "ATTENDEE"): Result<AuthResponseDto> {
+    suspend fun register(
+        fullName: String,
+        email: String,
+        password: String,
+        role: String = "ATTENDEE",
+        autoLogin: Boolean = false
+    ): Result<AuthResponseDto> {
         return runCatching {
             val response = api.register(RegisterRequestDto(fullName = fullName, email = email, password = password, role = role))
             if (!response.isSuccessful || response.body() == null) {
                 throw IllegalStateException(ApiClient.extractErrorMessage(response, "Đăng ký thất bại."))
             }
-            persistSession(response.body()!!)
+            val body = response.body()!!
+            if (autoLogin) {
+                persistSession(body)
+            } else {
+                body
+            }
         }
     }
 

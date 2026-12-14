@@ -9,10 +9,36 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Converter
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
+
+/**
+ * Safely returns null for empty (0-byte) HTTP 200/204 responses so Gson never throws EOFException
+ * (e.g. GET /api/v1/waitlist/offers/active or GET /api/v1/events/{id}/journey when null).
+ */
+private class NullOnEmptyConverterFactory : Converter.Factory() {
+    override fun responseBodyConverter(
+        type: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit
+    ): Converter<ResponseBody, *> {
+        val delegate = retrofit.nextResponseBodyConverter<Any>(this, type, annotations)
+        return Converter<ResponseBody, Any?> { body ->
+            val contentLength = body.contentLength()
+            if (contentLength == 0L) {
+                null
+            } else {
+                val source = body.source()
+                source.request(1)
+                if (source.buffer.size == 0L) null else delegate.convert(body)
+            }
+        }
+    }
+}
 
 class AuthInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
@@ -138,6 +164,7 @@ object ApiClient {
         Retrofit.Builder()
             .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
+            .addConverterFactory(NullOnEmptyConverterFactory())
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
             .create(EventHubApiService::class.java)
