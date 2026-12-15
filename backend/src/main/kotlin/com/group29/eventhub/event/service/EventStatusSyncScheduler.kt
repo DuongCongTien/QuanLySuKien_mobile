@@ -66,6 +66,7 @@ class EventStatusSyncScheduler(
     private val log = LoggerFactory.getLogger(EventStatusSyncScheduler::class.java)
 
     @EventListener(ApplicationReadyEvent::class)
+    @Transactional
     fun onApplicationReady() {
         runCatching { syncEventStatuses() }
             .onFailure { ex -> log.warn("Không thể đồng bộ trạng thái sự kiện lúc khởi động: {}", ex.message) }
