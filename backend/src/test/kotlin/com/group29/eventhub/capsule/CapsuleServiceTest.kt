@@ -79,7 +79,7 @@ class CapsuleServiceTest {
             notificationService = notificationService,
             storageService = storageService,
             capsuleProperties = props,
-            publicBaseUrl = "https://eventhub.group29.vn"
+            publicBaseUrl = "https://eventhub.group7.vn"
         )
     }
 
@@ -322,7 +322,7 @@ class CapsuleServiceTest {
         assertEquals(ErrorCode.PERMISSION_DENIED, permEx.errorCode)
 
         val created = capsuleService.createShareLink(ownerId, capsuleId.toString(), CreateCapsuleShareRequest(expiresInHours = 12))
-        assertTrue(created.shareUrl.startsWith("https://eventhub.group29.vn/api/v1/public/capsules/"))
+        assertTrue(created.shareUrl.startsWith("https://eventhub.group7.vn/api/v1/public/capsules/"))
         val rawToken = created.shareUrl.substringAfterLast('/')
         assertFalse(storedShares.containsKey(rawToken)) // Raw token is NOT stored in DB!
         assertEquals(1, storedShares.size)

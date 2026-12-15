@@ -1,4 +1,4 @@
-# Thiết kế Cơ sở Dữ liệu SQL Server - Smart Event Hub (Nhóm 29)
+# Thiết kế Cơ sở Dữ liệu SQL Server - Smart Event Hub (Nhóm 7)
 
 ## 1. Quy ước kiến trúc SQL Server đã áp dụng
 - **Collation cơ sở dữ liệu:** `Vietnamese_100_CI_AI` (sắp xếp theo chuẩn tiếng Việt và không phân biệt dấu thanh `sắc/huyền/hỏi/ngã/nặng`). *Lưu ý thực nghiệm trên SQL Server:* `Vietnamese_100_CI_AI` vẫn phân biệt chữ cái gốc có mũ/móc như `ô/ơ/ư/ê/ă/â/đ` với `o/u/e/a/d`, do đó ở truy vấn tìm kiếm không dấu (`LIKE`), tầng truy vấn kết hợp `COLLATE Latin1_General_100_CI_AI` cùng `REPLACE(..., N'đ', N'd')` để tìm `"hoi thao"` khớp `"Hội thảo"` và `"da nang"` khớp `"Đà Nẵng"`. Các cột token/mật khẩu/mã vé so sánh nhị phân chính xác (`password_hash`, `qr_token`, `ticket_code`, `token_hash`) dùng `COLLATE Latin1_General_100_BIN2`.

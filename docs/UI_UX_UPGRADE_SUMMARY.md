@@ -1,7 +1,7 @@
-# Báo Cáo Nâng Cấp Toàn Diện UI/UX Smart Event Hub (Nhóm 29 - 2026)
+# Báo Cáo Nâng Cấp Toàn Diện UI/UX Smart Event Hub (Nhóm 7 - 2026)
 
 ## 1. Giới thiệu tổng quan
-Dự án **Smart Event Hub** (Hệ thống quản lý và trải nghiệm sự kiện thông minh trên Android - Nhóm 29) đã được nâng cấp toàn diện về giao diện (UI) và trải nghiệm người dùng (UX) theo phong cách **“Premium Event Experience” – Editorial Minimalism + Modern Material 3 + Bento-inspired grouping** chuẩn di động năm 2026.
+Dự án **Smart Event Hub** (Hệ thống quản lý và trải nghiệm sự kiện thông minh trên Android - Nhóm 7) đã được nâng cấp toàn diện về giao diện (UI) và trải nghiệm người dùng (UX) theo phong cách **“Premium Event Experience” – Editorial Minimalism + Modern Material 3 + Bento-inspired grouping** chuẩn di động năm 2026.
 
 - **Nền tảng giữ nguyên:** Android Native Kotlin + XML layouts + ViewBinding + Single Activity + Navigation Component + MVVM (StateFlow/Coroutines).
 - **Phạm vi hoàn thành:** Nâng cấp và chuẩn hóa toàn bộ 32 màn hình và các shared component/dialog cho cả 2 vai trò: **Người tham gia (Attendee)** và **Ban tổ chức (Organizer)**.

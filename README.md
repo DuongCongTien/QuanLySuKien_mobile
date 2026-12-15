@@ -1,4 +1,4 @@
-# Smart Event Hub – QuanLySuKien_mobile (Nhóm 29)
+# Smart Event Hub – QuanLySuKien_mobile (Nhóm 7)
 
 Hệ thống quản lý và trải nghiệm sự kiện thông minh trên nền tảng **Android (Kotlin)** kết hợp **Backend Spring Boot 3.4 + Microsoft SQL Server**.
 
@@ -284,8 +284,8 @@ Sau khi Backend chạy thành công, Flyway (`V5`, `V7`, `V8`, `V9`) tự độn
 
 | Vai trò | Email | Mật khẩu | Chức năng chính |
 |---|---|---|---|
-| **Người tham dự (Attendee)** | `attendee@group29.vn` | `Demo@123456` | Đăng ký sự kiện, nhận vé QR, Journey, Quest, Secret Mission, AI, Live Map, Time Capsule, MultiChat |
-| **Ban tổ chức (Organizer / Admin)** | `organizer@group29.vn` | `Demo@123456` | Dashboard KPI thật, Tạo/Sửa/Hủy sự kiện, Quét QR / Check-in thủ công, Quản lý Quest/Mission/Map/Waitlist |
+| **Người tham dự (Attendee)** | `attendee@group7.vn` | `Demo@123456` | Đăng ký sự kiện, nhận vé QR, Journey, Quest, Secret Mission, AI, Live Map, Time Capsule, MultiChat |
+| **Ban tổ chức (Organizer / Admin)** | `organizer@group7.vn` | `Demo@123456` | Dashboard KPI thật, Tạo/Sửa/Hủy sự kiện, Quét QR / Check-in thủ công, Quản lý Quest/Mission/Map/Waitlist |
 
 Ngoài ra bạn có thể nhấn **"Đăng ký ngay"** trên màn hình đăng nhập để tạo tài khoản mới hoàn toàn.
 

@@ -1,4 +1,4 @@
-# Smart Event Hub Backend (Nhóm 29 - 2026)
+# Smart Event Hub Backend (Nhóm 7 - 2026)
 
 Backend REST API & Realtime SSE cho ứng dụng Android **Smart Event Hub**, xây dựng bằng **Spring Boot 3.4 + Kotlin + Java 21 + Microsoft SQL Server**.
 
@@ -22,8 +22,8 @@ Backend REST API & Realtime SSE cho ứng dụng Android **Smart Event Hub**, x�
    - Postman Collection: [SmartEventHub.postman_collection.json](docs/SmartEventHub.postman_collection.json)
 
 ## 3. Tài khoản demo được seed sẵn (`V5__seed_demo_data.sql`)
-- **Người tham dự (Attendee):** `attendee@group29.vn` / `Demo@123456`
-- **Ban tổ chức (Organizer):** `organizer@group29.vn` / `Demo@123456`
+- **Người tham dự (Attendee):** `attendee@group7.vn` / `Demo@123456`
+- **Ban tổ chức (Organizer):** `organizer@group7.vn` / `Demo@123456`
 - Ở profile `dev`, hỗ trợ thêm `POST /api/v1/auth/demo-login` với `{"role":"ATTENDEE"}` hoặc `{"role":"ORGANIZER"}`.
 
 ## 4. Kết nối từ Android Emulator

@@ -350,8 +350,8 @@ class Phase6MobileEndpointsSmokeControllerTest {
     fun `all Category C endpoints and ticket qr png endpoint work with proper role authorization`() {
         val attendeeId = UUID.randomUUID()
         val organizerId = UUID.randomUUID()
-        val attendeeJwt = jwtTokenProvider.generateAccessToken(attendeeId, "att@group29.vn", "ATTENDEE")
-        val organizerJwt = jwtTokenProvider.generateAccessToken(organizerId, "org@group29.vn", "ORGANIZER")
+        val attendeeJwt = jwtTokenProvider.generateAccessToken(attendeeId, "att@group7.vn", "ATTENDEE")
+        val organizerJwt = jwtTokenProvider.generateAccessToken(organizerId, "org@group7.vn", "ORGANIZER")
 
         // 1. Secret Mission upload (/evidence/upload alias) + QR evidence submit
         whenever(missionService.uploadEvidenceFile(eq(attendeeId), eq("sm_1"), any()))
@@ -404,7 +404,7 @@ class Phase6MobileEndpointsSmokeControllerTest {
 
         // 3. Waitlist join, status, leave
         val wlId = UUID.randomUUID()
-        val wlEntry = WaitlistEntryDto(wlId, "wl_9", UUID.randomUUID(), attendeeId, "Nguyễn A", "att@group29.vn", 2, 100L, "WAITING")
+        val wlEntry = WaitlistEntryDto(wlId, "wl_9", UUID.randomUUID(), attendeeId, "Nguyễn A", "att@group7.vn", 2, 100L, "WAITING")
         whenever(waitlistService.joinWaitlist(attendeeId, "event_4")).thenReturn(wlEntry)
         whenever(waitlistService.getStatus(attendeeId, "event_4")).thenReturn(WaitlistStatusResponse(wlEntry, null))
 

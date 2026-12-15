@@ -76,11 +76,11 @@ class SqlServerIntegrationTest {
 
     @Test
     fun `flyway V1 to V5 and hibernate validate succeed and core APIs work end to end`() {
-        // 1. Đăng nhập tài khoản seed attendee@group29.vn
+        // 1. Đăng nhập tài khoản seed attendee@group7.vn
         val loginRes = mockMvc.perform(
             post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"email":"attendee@group29.vn","password":"Demo@123456"}""")
+                .content("""{"email":"attendee@group7.vn","password":"Demo@123456"}""")
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.accessToken").isNotEmpty)
@@ -90,11 +90,11 @@ class SqlServerIntegrationTest {
         val loginTree = objectMapper.readTree(loginRes.response.contentAsString)
         val attendeeToken = loginTree["accessToken"].asText()
 
-        // 2. Đăng nhập organizer@group29.vn
+        // 2. Đăng nhập organizer@group7.vn
         val orgLoginRes = mockMvc.perform(
             post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"email":"organizer@group29.vn","password":"Demo@123456"}""")
+                .content("""{"email":"organizer@group7.vn","password":"Demo@123456"}""")
         )
             .andExpect(status().isOk)
             .andReturn()

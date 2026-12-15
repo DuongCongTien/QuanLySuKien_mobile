@@ -55,7 +55,7 @@ class OpenApiConfig {
         return OpenAPI()
             .info(
                 Info()
-                    .title("Smart Event Hub API (Nhóm 29 - 2026)")
+                    .title("Smart Event Hub API (Nhóm 7 - 2026)")
                     .version("1.0.0")
                     .description("RESTful API & Realtime Server trên Spring Boot 3.x + Microsoft SQL Server")
             )

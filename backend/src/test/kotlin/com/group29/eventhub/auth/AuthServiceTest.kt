@@ -63,15 +63,15 @@ class AuthServiceTest {
 
     @Test
     fun `register succeeds and issues JWT plus refresh token`() {
-        whenever(userRepository.existsByEmailAndDeletedAtIsNull("newuser@group29.vn")).thenReturn(false)
+        whenever(userRepository.existsByEmailAndDeletedAtIsNull("newuser@group7.vn")).thenReturn(false)
         whenever(userRepository.save(any())).thenAnswer { it.arguments[0] }
         whenever(userProfileRepository.save(any())).thenAnswer { it.arguments[0] }
         whenever(privacySettingRepository.save(any())).thenAnswer { it.arguments[0] }
         whenever(refreshTokenRepository.save(any())).thenAnswer { it.arguments[0] }
 
-        val res = authService.register(RegisterRequest("Trần Minh", "newuser@group29.vn", "Secret123"))
+        val res = authService.register(RegisterRequest("Trần Minh", "newuser@group7.vn", "Secret123"))
 
-        assertEquals("newuser@group29.vn", res.user.email)
+        assertEquals("newuser@group7.vn", res.user.email)
         assertEquals("ATTENDEE", res.user.role)
         assertTrue(res.accessToken.isNotBlank())
         assertTrue(res.refreshToken.isNotBlank())
@@ -84,7 +84,7 @@ class AuthServiceTest {
         val familyId = UUID.randomUUID()
         val rawToken = "old-raw-refresh-token"
         val hash = jwtTokenProvider.hashToken(rawToken)
-        val user = UserEntity(id = userId, email = "a@group29.vn", passwordHash = "h", role = "ATTENDEE")
+        val user = UserEntity(id = userId, email = "a@group7.vn", passwordHash = "h", role = "ATTENDEE")
 
         val storedToken = RefreshTokenEntity(
             id = UUID.randomUUID(),
@@ -140,13 +140,13 @@ class AuthServiceTest {
     @Test
     fun `forgotPassword invalidates old tokens, sends email, hides devResetToken by default, and enforces email rate limit`() {
         val userId = UUID.randomUUID()
-        val user = UserEntity(id = userId, email = "user@group29.vn", passwordHash = "h", role = "ATTENDEE")
-        whenever(userRepository.findByEmailAndDeletedAtIsNull("user@group29.vn")).thenReturn(user)
+        val user = UserEntity(id = userId, email = "user@group7.vn", passwordHash = "h", role = "ATTENDEE")
+        whenever(userRepository.findByEmailAndDeletedAtIsNull("user@group7.vn")).thenReturn(user)
         whenever(userProfileRepository.findById(userId)).thenReturn(Optional.of(UserProfileEntity(userId, "Nguyễn A")))
         whenever(passwordResetTokenRepository.save(any())).thenAnswer { it.arguments[0] }
 
         // 1. Unknown email returns identical generic message without sending email
-        val unknownRes = authService.forgotPassword(ForgotPasswordRequest("unknown@group29.vn"))
+        val unknownRes = authService.forgotPassword(ForgotPasswordRequest("unknown@group7.vn"))
         assertNull(unknownRes.devResetToken)
         verify(emailService, never()).sendPasswordResetEmail(any(), any(), any(), any(), any())
 
@@ -158,7 +158,7 @@ class AuthServiceTest {
             capturedUrl = it.arguments[3] as String
             Unit
         }
-        val res1 = authService.forgotPassword(ForgotPasswordRequest("user@group29.vn"))
+        val res1 = authService.forgotPassword(ForgotPasswordRequest("user@group7.vn"))
         assertEquals(unknownRes.message, res1.message)
         assertNull(res1.devResetToken)
         assertTrue(capturedRawToken.length >= 32)
@@ -168,12 +168,12 @@ class AuthServiceTest {
         // 3. Even if emailService throws, forgotPassword still succeeds gracefully
         doThrow(RuntimeException("SMTP down")).whenever(emailService)
             .sendPasswordResetEmail(any(), any(), any(), any(), any())
-        val res2 = authService.forgotPassword(ForgotPasswordRequest("user@group29.vn"))
+        val res2 = authService.forgotPassword(ForgotPasswordRequest("user@group7.vn"))
         assertEquals(unknownRes.message, res2.message)
 
         // 4. Third call within same minute exceeds forgotPasswordPerEmailMaxPerMinute = 2
         val rateEx = assertThrows(BusinessException::class.java) {
-            authService.forgotPassword(ForgotPasswordRequest("user@group29.vn"))
+            authService.forgotPassword(ForgotPasswordRequest("user@group7.vn"))
         }
         assertEquals(ErrorCode.RATE_LIMIT_EXCEEDED, rateEx.errorCode)
     }
@@ -181,7 +181,7 @@ class AuthServiceTest {
     @Test
     fun `resetPassword enforces password policy, rejects expired or reused token, and revokes all refresh tokens`() {
         val userId = UUID.randomUUID()
-        val user = UserEntity(id = userId, email = "user@group29.vn", passwordHash = passwordEncoder.encode("OldPass123"), role = "ATTENDEE")
+        val user = UserEntity(id = userId, email = "user@group7.vn", passwordHash = passwordEncoder.encode("OldPass123"), role = "ATTENDEE")
         val rawToken = "valid_reset_token_1234567890"
         val hash = jwtTokenProvider.hashToken(rawToken)
         val storedReset = PasswordResetTokenEntity(

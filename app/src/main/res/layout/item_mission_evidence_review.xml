@@ -59,7 +59,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/barrierHeader"
-            tools:text="Người gửi: Nguyễn Văn A (attendee@group29.vn)" />
+            tools:text="Người gửi: Nguyễn Văn A (attendee@group7.vn)" />
 
         <TextView
             android:id="@+id/tvEvidenceLabel"

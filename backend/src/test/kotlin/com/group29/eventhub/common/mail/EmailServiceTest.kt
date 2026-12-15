@@ -27,9 +27,9 @@ class EmailServiceTest {
         val mimeMessage = MimeMessage(session)
         whenever(mailSender.createMimeMessage()).thenReturn(mimeMessage)
 
-        val smtpService = SmtpEmailService(mailSender, "noreply@eventhub.group29.vn")
+        val smtpService = SmtpEmailService(mailSender, "noreply@eventhub.group7.vn")
         smtpService.sendPasswordResetEmail(
-            toEmail = "attendee@group29.vn",
+            toEmail = "attendee@group7.vn",
             recipientName = "Nguyễn Văn A <script>",
             resetToken = "tok_abc123",
             resetUrl = "eventhub://reset-password?token=tok_abc123",
@@ -48,7 +48,7 @@ class EmailServiceTest {
         whenever(mailSender.createMimeMessage()).thenReturn(MimeMessage(session))
         doThrow(MailSendException("SMTP timeout")).whenever(mailSender).send(any<MimeMessage>())
         assertDoesNotThrow {
-            smtpService.sendPasswordResetEmail("attendee@group29.vn", "Nguyễn A", "tok", "url", 20)
+            smtpService.sendPasswordResetEmail("attendee@group7.vn", "Nguyễn A", "tok", "url", 20)
         }
     }
 }

@@ -85,7 +85,7 @@ class Phase1ApiContractControllerTest {
     fun `GET registrations my serializes checkInStatus as CHECKED_IN and NOT_CHECKED_IN`() {
         val userId = UUID.randomUUID()
         val eventId = UUID.randomUUID()
-        val token = jwtTokenProvider.generateAccessToken(userId, "user@group29.vn", "ATTENDEE")
+        val token = jwtTokenProvider.generateAccessToken(userId, "user@group7.vn", "ATTENDEE")
 
         val summary = EventSummaryDto(
             id = eventId, legacyCode = "event_1", title = "Tech Summit", description = "",
@@ -96,7 +96,7 @@ class Phase1ApiContractControllerTest {
         )
         val regUpcoming = RegistrationDto(
             id = UUID.randomUUID(), legacyCode = null, eventId = eventId, userId = userId,
-            userName = "Nguyễn A", userEmail = "user@group29.vn", status = "REGISTERED",
+            userName = "Nguyễn A", userEmail = "user@group7.vn", status = "REGISTERED",
             checkInStatus = CheckInStatusDto.NOT_CHECKED_IN, ticketCode = "SEH-1001", qrToken = "qr1",
             registeredAtMillis = 100L, checkInAtMillis = null
         )
@@ -130,7 +130,7 @@ class Phase1ApiContractControllerTest {
         val userId = UUID.randomUUID()
         val targetId = UUID.randomUUID()
         val eventId = UUID.randomUUID()
-        val token = jwtTokenProvider.generateAccessToken(userId, "user@group29.vn", "ATTENDEE")
+        val token = jwtTokenProvider.generateAccessToken(userId, "user@group7.vn", "ATTENDEE")
 
         whenever(networkingService.getSuggestedMatches("event_2", userId)).thenReturn(
             listOf(
@@ -161,8 +161,8 @@ class Phase1ApiContractControllerTest {
     fun `POST checkin manual requires ORGANIZER role and returns ScanQrResponse JSON`() {
         val orgId = UUID.randomUUID()
         val attendeeId = UUID.randomUUID()
-        val orgToken = jwtTokenProvider.generateAccessToken(orgId, "org@group29.vn", "ORGANIZER")
-        val attendeeToken = jwtTokenProvider.generateAccessToken(attendeeId, "att@group29.vn", "ATTENDEE")
+        val orgToken = jwtTokenProvider.generateAccessToken(orgId, "org@group7.vn", "ORGANIZER")
+        val attendeeToken = jwtTokenProvider.generateAccessToken(attendeeId, "att@group7.vn", "ATTENDEE")
 
         // Attendee blocked with 403
         mockMvc.perform(
@@ -180,7 +180,7 @@ class Phase1ApiContractControllerTest {
                 detailCode = "OK",
                 message = "Check-in thủ công thành công!",
                 attendeeName = "Trần Văn B",
-                attendeeEmail = "b@group29.vn",
+                attendeeEmail = "b@group7.vn",
                 ticketCode = "SEH-EVENT1-1234",
                 checkedInAtMillis = 123456789L
             )
@@ -201,7 +201,7 @@ class Phase1ApiContractControllerTest {
     @Test
     fun `POST auth logout accepts refreshToken and fcmToken and returns 200`() {
         val userId = UUID.randomUUID()
-        val token = jwtTokenProvider.generateAccessToken(userId, "user@group29.vn", "ATTENDEE")
+        val token = jwtTokenProvider.generateAccessToken(userId, "user@group7.vn", "ATTENDEE")
 
         mockMvc.perform(
             post("/api/v1/auth/logout")

@@ -51,7 +51,7 @@ Tài liệu này mô tả chi tiết toàn bộ các API được bổ sung, chu
     "detailCode": "OK",
     "message": "Check-in thủ công thành công!",
     "attendeeName": "Nguyễn Văn A",
-    "attendeeEmail": "attendee@group29.vn",
+    "attendeeEmail": "attendee@group7.vn",
     "ticketCode": "SEH-2026-TECH999",
     "checkedInAtMillis": 1796630400000
   }
@@ -201,7 +201,7 @@ Tài liệu này mô tả chi tiết toàn bộ các API được bổ sung, chu
 
 ### `POST /api/v1/auth/forgot-password`
 - **Quyền:** `permitAll` (Rate limit theo cả IP và Email).
-- **Request:** `{"email": "attendee@group29.vn"}`
+- **Request:** `{"email": "attendee@group7.vn"}`
 - **Hành vi:** Vô hiệu các token đặt lại mật khẩu cũ chưa dùng, tạo token ngẫu nhiên mới (SHA-256 hash, TTL mặc định 20 phút), gửi email tiếng Việt HTML + plain text bất đồng bộ chứa liên kết theo mẫu `RESET_PASSWORD_URL_TEMPLATE` (mặc định `eventhub://reset-password?token={token}`). Không trả `devResetToken` trừ khi đồng thời chạy profile `dev` và đặt `AUTH_EXPOSE_DEV_RESET_TOKEN=true`.
 - **Response (`200 OK`):**
   ```json

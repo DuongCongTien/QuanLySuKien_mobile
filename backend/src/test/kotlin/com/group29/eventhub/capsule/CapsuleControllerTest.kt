@@ -66,7 +66,7 @@ class CapsuleControllerTest {
         val userId = UUID.randomUUID()
         val capsuleId = UUID.randomUUID()
         val attId = UUID.randomUUID()
-        val token = jwtTokenProvider.generateAccessToken(userId, "a@group29.vn", "ATTENDEE")
+        val token = jwtTokenProvider.generateAccessToken(userId, "a@group7.vn", "ATTENDEE")
 
         whenever(capsuleService.uploadAttachments(eq(userId), eq(capsuleId.toString()), any())).thenReturn(
             listOf(
