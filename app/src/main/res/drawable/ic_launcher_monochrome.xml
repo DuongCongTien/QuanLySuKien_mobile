@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome Ticket + Calendar Pins + AI Sparkle silhouette for Android 13+ Material You Themed Icons -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41.5,25.5 Q44.2,25.5 44.2,28.2 L44.2,31 L63.8,31 L63.8,28.2 Q63.8,25.5 66.5,25.5 Q69.2,25.5 69.2,28.2 L69.2,31 L72,31 Q80,31 80,39 L80,50 A4.8,4.8 0,0 0,80 59.6 L80,72 Q80,80 72,80 L36,80 Q28,80 28,72 L28,59.6 A4.8,4.8 0,0 0,28 50 L28,39 Q28,31 36,31 L38.8,31 L38.8,28.2 Q38.8,25.5 41.5,25.5 Z M34,44 L34,52.5 A7,7 0,0 1,34 57.1 L34,72 Q34,74 36,74 L72,74 Q74,74 74,72 L74,57.1 A7,7 0,0 1,74 52.5 L74,44 Z" />
+
+    <!-- AI Sparkle & QR dot inside -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M47,54 C47.5,60.2 49,61.7 55,62.2 C49,62.7 47.5,64.2 47,70.4 C46.5,64.2 45,62.7 39,62.2 C45,61.7 46.5,60.2 47,54 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,57h5.2v5.2h-5.2z M66.8,57h5.2v5.2h-5.2z M60,63.8h5.2v5.2h-5.2z M67.2,64.2h4.4v4.4h-4.4z" />
+</vector>

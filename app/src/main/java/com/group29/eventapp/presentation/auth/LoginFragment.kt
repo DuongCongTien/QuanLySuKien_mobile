@@ -6,14 +6,17 @@ import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
+import com.group29.eventapp.BuildConfig
 import com.group29.eventapp.R
 import com.group29.eventapp.common.MotionHelper
 import com.group29.eventapp.common.SessionManager
+import com.group29.eventapp.data.remote.ApiEndpointManager
 import com.group29.eventapp.databinding.DialogForgotPasswordBinding
 import com.group29.eventapp.databinding.FragmentLoginBinding
 import com.group29.eventapp.di.ServiceLocator
@@ -94,6 +97,41 @@ class LoginFragment : Fragment() {
         binding.tvGoToRegister.setOnClickListener {
             findNavController().navigate(R.id.action_login_to_register)
         }
+
+        // Nhấn giữ logo (chỉ ở bản Debug) để xem hoặc đổi địa chỉ máy chủ Backend khi đổi mạng Wi-Fi
+        if (BuildConfig.DEBUG) {
+            (binding.ivLogo.parent as? View)?.setOnLongClickListener {
+                showServerEndpointDialog()
+                true
+            }
+        }
+    }
+
+    private fun showServerEndpointDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = "http://192.168.1.x:8080/"
+            setText(ApiEndpointManager.getCustomBaseUrl() ?: ApiEndpointManager.currentBaseUrl)
+            setPadding(48, 32, 48, 32)
+        }
+        val mode = if (ApiEndpointManager.isRunningOnEmulator()) "Giả lập Android" else "Điện thoại thật"
+        AlertDialog.Builder(requireContext())
+            .setTitle("Cấu hình máy chủ ($mode)")
+            .setMessage("Đang dùng: ${ApiEndpointManager.currentBaseUrl}\nĐể trống hoặc bấm Tự động để app tự dò 10.0.2.2 / USB 127.0.0.1 / Wi-Fi LAN.")
+            .setView(input)
+            .setPositiveButton("Lưu") { _, _ ->
+                val raw = input.text?.toString()?.trim().orEmpty()
+                if (ApiEndpointManager.setCustomBaseUrl(requireContext(), raw.ifEmpty { null })) {
+                    Toast.makeText(requireContext(), "Đã chuyển sang: ${ApiEndpointManager.currentBaseUrl}", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(requireContext(), "Địa chỉ URL không hợp lệ", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNeutralButton("Tự động") { _, _ ->
+                ApiEndpointManager.setCustomBaseUrl(requireContext(), null)
+                Toast.makeText(requireContext(), "Đã bật chế độ tự động: ${ApiEndpointManager.currentBaseUrl}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
     }
 
     private fun validateLoginForm(): Boolean {

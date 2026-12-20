@@ -3,8 +3,8 @@ package com.group29.eventapp.common
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import coil.load
-import com.group29.eventapp.BuildConfig
 import com.group29.eventapp.R
+import com.group29.eventapp.data.remote.ApiEndpointManager
 import java.util.Calendar
 import java.util.Date
 
@@ -14,13 +14,7 @@ import java.util.Date
 object EventVisualHelper {
 
     fun resolveMediaUrl(rawUrl: String?): String? {
-        val trimmed = rawUrl?.trim().orEmpty()
-        if (trimmed.isEmpty()) return null
-        return if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("content://") || trimmed.startsWith("file://")) {
-            trimmed
-        } else {
-            "${BuildConfig.API_BASE_URL.trimEnd('/')}/${trimmed.trimStart('/')}"
-        }
+        return ApiEndpointManager.resolveUrl(rawUrl)
     }
 
     @DrawableRes

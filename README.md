@@ -40,9 +40,10 @@ Hệ thống quản lý và trải nghiệm sự kiện thông minh trên nền 
 - **Kết nối & Nhắn tin (Smart Match & MultiChat):** Tìm kiếm bạn bè theo tên/email/sở thích, gửi/duyệt lời mời kết bạn, nhắn tin 1-1 & tạo nhóm chat (`#hex`), trả lời (reply), chuyển tiếp, nhắc tên (`@mention`), thả 8 biểu cảm, sticker, ghim tin, thu hồi, tin nhắn tự hủy (TTL), gửi ảnh/video/tệp/ghi âm thoại (kèm kiểm tra toàn vẹn SHA-256), chặn người dùng, đổi giao diện Sáng/Tối & 6 bảng màu nhấn.
 
 ### Dành cho Ban tổ chức / Admin (Organizer)
+- **Đăng ký trực tiếp vai trò Ban tổ chức:** Chọn vai trò `Người tham dự` hoặc `Ban tổ chức` ngay trên màn hình Đăng ký (`RegisterFragment`).
 - **Dashboard thống kê thực tế:** Tổng số đăng ký, đã check-in, chờ check-in, đã hủy, tỷ lệ tham dự và doanh thu tính trực tiếp từ dữ liệu thật trong SQL Server.
-- **Trình tạo & sửa sự kiện đầy đủ:** Thông tin cơ bản, tải ảnh bìa trực tiếp từ bộ sưu tập điện thoại, sức chứa/giá vé, lịch trình phiên (Sessions), FAQ cho AI, sơ đồ mặt bằng 2D (Map Markers), bật/tắt tiện ích thông minh.
-- **Điều hành tại chỗ:** Quét mã QR bằng Camera (Google Code Scanner) hoặc check-in thủ công bằng mã vé (`POST /api/v1/checkin/manual`), quản lý danh sách người tham dự, quản lý Quest, duyệt Secret Mission và điều phối Waitlist.
+- **Trình tạo & sửa sự kiện đầy đủ (7 phần):** Thông tin cơ bản & tải ảnh bìa trực tiếp từ bộ sưu tập điện thoại, Thời gian & Địa điểm, **Diễn giả & Khách mời (Speakers)**, Bật/tắt 7 tiện ích thông minh, Lịch trình phiên (Sessions), Sơ đồ mặt bằng 2D (Map Markers) và FAQ cho Trợ lý AI.
+- **Điều hành tại chỗ:** Quét mã QR trực tiếp bằng **CameraX + ML Kit Barcode Scanning** (hoạt động offline trên thiết bị, kèm đèn flash) hoặc check-in thủ công bằng mã vé (`POST /api/v1/checkin/manual`), quản lý danh sách người tham dự, quản lý Quest, duyệt Secret Mission và điều phối Waitlist.
 
 ---
 
@@ -50,10 +51,10 @@ Hệ thống quản lý và trải nghiệm sự kiện thông minh trên nền 
 
 | Lớp | Công nghệ & Phiên bản |
 |---|---|
-| **Android App** | Kotlin, XML ViewBinding, Material Design 3, MVVM + Coroutines/Flow, Navigation Component (`2.8.4`), Retrofit (`2.11.0`) + OkHttp (`4.12.0`), Coil (`2.7.0`), `EncryptedSharedPreferences`, Firebase Cloud Messaging, Google Code Scanner |
-| **Android SDK / Gradle** | AGP `9.3.3`, `compileSdk = 35`, `targetSdk = 35`, `minSdk = 26` (Android 8.0+), Java 17 target |
+| **Android App** | Kotlin, XML ViewBinding, Material Design 3, Adaptive Icon (Vector + Material You Monochrome), MVVM + Coroutines/Flow, Navigation Component (`2.8.4`), Retrofit (`2.11.0`) + OkHttp (`4.12.0`), Coil (`2.7.0`), `EncryptedSharedPreferences`, Firebase Cloud Messaging, **CameraX (`1.4.1`) + ML Kit Barcode Scanning (`17.3.0`)** |
+| **Android SDK / Gradle** | AGP `9.3.3`, `compileSdk = 35`, `targetSdk = 35`, `minSdk = 26` (Android 8.0+), Java 17 target, tự dò IP LAN khi build (`ApiEndpointManager`) chạy song song Giả lập & Điện thoại thật không cần sửa IP/ID |
 | **Backend API** | Spring Boot `3.4.3`, Kotlin `2.1.20`, Java `21`, Spring Security + JJWT `0.12.6`, Spring Data JPA (Hibernate 6), Spring Mail, Firebase Admin SDK `9.4.3`, ZXing QR, SpringDoc OpenAPI / Swagger UI |
-| **Database** | Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), Flyway Migrations **`V1` – `V10`** (50 bảng & view, tự động migrate và seed dữ liệu khi khởi động) |
+| **Database** | Microsoft SQL Server 2022 (`mcr.microsoft.com/mssql/server:2022-latest`), Flyway Migrations **`V1` – `V13`** (50 bảng & view, tự động migrate và seed đầy đủ sự kiện, diễn giả, lịch trình, bản đồ 2D, FAQ, Quest, Secret Mission) |
 | **Triển khai** | Docker & Docker Compose (`docker-compose.yml`) |
 
 ---
@@ -77,7 +78,7 @@ QuanLySuKien_mobile/
 │       ├── main/kotlin/              # Controllers, Services, Entities, Repositories, Security
 │       ├── main/resources/
 │       │   ├── application.yml       # Cấu hình chính (đọc từ biến môi trường / .env)
-│       │   └── db/migration/         # 10 file Flyway SQL (V1__... đến V10__...)
+│       │   └── db/migration/         # 13 file Flyway SQL (V1__... đến V13__...)
 │       └── test/                     # 64+ Unit & MockMvc Tests
 ├── docs/                             # Tài liệu kiến trúc & thiết kế dự án
 ├── docker-compose.yml                # Chạy đồng thời SQL Server 2022 + Backend Spring Boot
@@ -212,27 +213,17 @@ Có 2 cách kết nối điện thoại thật tới Backend đang chạy trên 
 
 #### Cách A: Kết nối qua cáp USB bằng `adb reverse` (Khuyên dùng, không cần sửa file bảo mật mạng)
 1. Bật **USB Debugging** trên điện thoại và cắm cáp USB vào máy tính.
-2. Chạy lệnh chuyển tiếp cổng `8080`:
+2. Chạy lệnh chuyển tiếp cổng `8080` (tùy chọn khi dùng cáp USB):
    ```powershell
    adb reverse tcp:8080 tcp:8080
    ```
-3. Đổi `API_BASE_URL` trong `app/build.gradle.kts` thành:
-   ```kotlin
-   buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080/\"")
-   ```
-4. Nhấn **Sync Now** rồi **Run ▶** lên điện thoại.
+3. **Không cần sửa `API_BASE_URL` hay `applicationId`!** Nhấn **Run ▶** lên điện thoại: `ApiEndpointManager` tự động nhận diện đang chạy trên điện thoại thật và kết nối ngay tới `http://127.0.0.1:8080/`.
 
-#### Cách B: Kết nối qua cùng mạng Wi-Fi (LAN IP)
-1. Xem địa chỉ IPv4 máy tính chạy Backend (Windows: `ipconfig`; macOS/Linux: `ifconfig` / `ip a`), ví dụ `192.168.1.15`.
-2. Đổi `API_BASE_URL` trong `app/build.gradle.kts`:
-   ```kotlin
-   buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.15:8080/\"")
-   ```
-3. Vì ứng dụng chặn lưu lượng HTTP không mã hóa theo mặc định (`network_security_config.xml`), hãy thêm IP LAN đó vào file `app/src/debug/res/xml/network_security_config.xml`:
-   ```xml
-   <domain includeSubdomains="false">192.168.1.15</domain>
-   ```
-4. Mở cổng `8080` trong Windows Defender Firewall (Inbound Rule TCP 8080) nếu điện thoại không kết nối được, sau đó **Sync** và **Run ▶**.
+#### Cách B: Kết nối không dây qua cùng mạng Wi-Fi (Không cần cáp USB, không cần sửa code)
+1. Đảm bảo điện thoại và máy tính chạy Backend kết nối **cùng một mạng Wi-Fi**.
+2. Khi nhấn **Run ▶** từ Android Studio, Gradle tự động dò địa chỉ IPv4 LAN của máy tính (`LAN_API_BASE_URL`) và ứng dụng tự động chuyển sang IP Wi-Fi LAN đó (bản Debug đã cho phép HTTP LAN trong `app/src/debug/res/xml/network_security_config.xml`, bản Release vẫn chặn HTTP chuẩn bảo mật OWASP).
+3. Nếu điện thoại chưa gọi được máy chủ qua Wi-Fi, kiểm tra **Windows Defender Firewall** cho phép Inbound TCP cổng `8080` trên mạng Private.
+4. *(Mẹo khi đổi mạng Wi-Fi sau khi đã cài APK Debug)*: Nhấn giữ vào **logo `Smart Event Hub`** ở góc trên màn hình Đăng nhập để xem hoặc đổi nhanh địa chỉ máy chủ mà không cần build lại.
 
 ---
 
@@ -280,14 +271,14 @@ Mọi cấu hình bên dưới đều điền vào file `.env` (ở thư mục g
 
 ## 9. Tài khoản demo & API Docs
 
-Sau khi Backend chạy thành công, Flyway (`V5`, `V7`, `V8`, `V9`) tự động nạp dữ liệu sự kiện và tài khoản mẫu sẵn sàng trải nghiệm:
+Sau khi Backend chạy thành công, Flyway (`V5`, `V7`, `V8`, `V9`, `V11`, `V12`, `V13`) tự động nạp đầy đủ dữ liệu sự kiện (kèm Diễn giả, Lịch trình, Bản đồ 2D, FAQ, Quest, Secret Mission) và tài khoản mẫu sẵn sàng trải nghiệm:
 
 | Vai trò | Email | Mật khẩu | Chức năng chính |
 |---|---|---|---|
 | **Người tham dự (Attendee)** | `attendee@group7.vn` | `Demo@123456` | Đăng ký sự kiện, nhận vé QR, Journey, Quest, Secret Mission, AI, Live Map, Time Capsule, MultiChat |
-| **Ban tổ chức (Organizer / Admin)** | `organizer@group7.vn` | `Demo@123456` | Dashboard KPI thật, Tạo/Sửa/Hủy sự kiện, Quét QR / Check-in thủ công, Quản lý Quest/Mission/Map/Waitlist |
+| **Ban tổ chức (Organizer / Admin)** | `organizer@group7.vn` | `Demo@123456` | Dashboard KPI thật, Tạo/Sửa/Hủy sự kiện (7 phần), Quét QR CameraX / Check-in thủ công, Quản lý Quest/Mission/Map/Waitlist |
 
-Ngoài ra bạn có thể nhấn **"Đăng ký ngay"** trên màn hình đăng nhập để tạo tài khoản mới hoàn toàn.
+Ngoài ra bạn có thể nhấn **"Đăng ký ngay"** trên màn hình đăng nhập và chọn vai trò **Người tham dự** hoặc **Ban tổ chức** để tạo tài khoản mới hoàn toàn.
 
 - **Swagger UI:** http://localhost:8080/swagger-ui.html
 - **OpenAPI JSON:** http://localhost:8080/v3/api-docs

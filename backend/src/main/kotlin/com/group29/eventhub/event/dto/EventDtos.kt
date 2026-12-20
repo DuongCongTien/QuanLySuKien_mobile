@@ -128,6 +128,13 @@ data class HomeFeedDto(
     val upcomingEvents: List<EventSummaryDto>
 )
 
+data class CreateSpeakerInput(
+    @field:NotBlank val fullName: String,
+    val titleOrg: String? = null,
+    val bio: String? = null,
+    val role: String = "Diễn giả"
+)
+
 data class CreateSessionInput(
     @field:NotBlank val title: String,
     @field:NotBlank val speaker: String,
@@ -154,6 +161,7 @@ data class CreateEventRequest(
     val status: String = "DRAFT",
     val isFeatured: Boolean = false,
     val requirements: String? = null,
+    val speakers: List<CreateSpeakerInput> = emptyList(),
     val sessions: List<CreateSessionInput> = emptyList(),
     val utilities: EventUtilitiesDto = EventUtilitiesDto(),
     val faqs: List<CreateFaqInput> = emptyList(),
@@ -175,6 +183,7 @@ data class UpdateEventRequest(
     val isFeatured: Boolean = false,
     val requirements: String? = null,
     val utilities: EventUtilitiesDto? = null,
+    val speakers: List<CreateSpeakerInput>? = null,
     val sessions: List<CreateSessionInput>? = null,
     val faqs: List<CreateFaqInput>? = null,
     val mapMarkers: List<CreateMapMarkerInput>? = null

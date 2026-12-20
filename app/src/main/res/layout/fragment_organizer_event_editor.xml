@@ -377,7 +377,67 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ==================== SECTION 3: TIỆN ÍCH SỰ KIỆN ==================== -->
+            <!-- ==================== SECTION 3: DIỄN GIẢ & KHÁCH MỜI (SPEAKERS) ==================== -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.EventApp.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_16">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSpeakersHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="3. Diễn giả &amp; Khách mời (0)"
+                            android:textAppearance="@style/TextAppearance.EventApp.Title"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddSpeaker"
+                            style="@style/Widget.EventApp.Button.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:minHeight="36dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="+ Thêm diễn giả"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSpeakersEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:text="Chưa có diễn giả nào. Nhấn '+ Thêm diễn giả' để nhập họ tên, chức vụ/đơn vị và vai trò diễn giả."
+                        android:textAppearance="@style/TextAppearance.EventApp.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutSpeakersList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_8"
+                        android:orientation="vertical" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ==================== SECTION 4: TIỆN ÍCH SỰ KIỆN ==================== -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.EventApp.CardView.Outlined"
                 android:layout_width="match_parent"
@@ -393,7 +453,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3. Tiện ích thông minh của sự kiện"
+                        android:text="4. Tiện ích thông minh của sự kiện"
                         android:textAppearance="@style/TextAppearance.EventApp.Title"
                         android:textColor="@color/primary"
                         android:textStyle="bold" />
@@ -483,7 +543,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="4. Lịch trình phiên (0)"
+                            android:text="5. Lịch trình phiên (0)"
                             android:textAppearance="@style/TextAppearance.EventApp.Title"
                             android:textColor="@color/primary"
                             android:textStyle="bold" />
@@ -536,7 +596,7 @@
                         android:id="@+id/tvMapMarkersHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5. Sơ đồ mặt bằng 2D (0 điểm)"
+                        android:text="6. Sơ đồ mặt bằng 2D (0 điểm)"
                         android:textAppearance="@style/TextAppearance.EventApp.Title"
                         android:textColor="@color/primary"
                         android:textStyle="bold" />
@@ -632,7 +692,7 @@
                         android:id="@+id/tvFaqsHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="6. Câu hỏi thường gặp (FAQ cho Trợ lý AI: 0)"
+                        android:text="7. Câu hỏi thường gặp (FAQ cho Trợ lý AI: 0)"
                         android:textAppearance="@style/TextAppearance.EventApp.Title"
                         android:textColor="@color/primary"
                         android:textStyle="bold" />

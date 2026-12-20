@@ -60,7 +60,7 @@ class AuthInterceptor : Interceptor {
 }
 
 class TokenAuthenticator(
-    private val baseUrl: String,
+    private val baseUrlProvider: () -> String,
     private val gson: Gson
 ) : Authenticator {
 
@@ -90,7 +90,7 @@ class TokenAuthenticator(
 
             val bodyJson = gson.toJson(RefreshTokenRequestDto(refreshToken))
             val refreshRequest = Request.Builder()
-                .url("${baseUrl.trimEnd('/')}/api/v1/auth/refresh")
+                .url("${baseUrlProvider().trimEnd('/')}/api/v1/auth/refresh")
                 .post(bodyJson.toRequestBody("application/json".toMediaType()))
                 .build()
 
@@ -153,18 +153,19 @@ object ApiClient {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(25, TimeUnit.SECONDS)
             .writeTimeout(25, TimeUnit.SECONDS)
+            .addInterceptor(DynamicBaseUrlInterceptor())
             .addInterceptor(AuthInterceptor())
-            .authenticator(TokenAuthenticator(BuildConfig.API_BASE_URL, gson))
+            .authenticator(TokenAuthenticator({ ApiEndpointManager.currentBaseUrl }, gson))
             .addInterceptor(loggingInterceptor)
             .build()
     }
 
     val apiService: EventHubApiService by lazy {
         Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL)
+            .baseUrl(ApiEndpointManager.currentBaseUrl)
             .client(okHttpClient)
             .addConverterFactory(NullOnEmptyConverterFactory())
             .addConverterFactory(GsonConverterFactory.create(gson))
@@ -185,12 +186,7 @@ object ApiClient {
 
     suspend fun fetchBinary(pathOrUrl: String): ByteArray? = withContext(Dispatchers.IO) {
         runCatching {
-            val trimmed = pathOrUrl.trim()
-            val url = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-                trimmed
-            } else {
-                "${BuildConfig.API_BASE_URL.trimEnd('/')}/${trimmed.trimStart('/')}"
-            }
+            val url = ApiEndpointManager.resolveUrl(pathOrUrl) ?: return@runCatching null
             val request = Request.Builder().url(url).get().build()
             okHttpClient.newCall(request).execute().use { res ->
                 if (res.isSuccessful) res.body?.bytes() else null

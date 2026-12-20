@@ -267,6 +267,7 @@ class EventService(
             )
         )
 
+        saveSpeakers(event.id, request.speakers)
         saveSessions(event.id, request.sessions)
         saveFaqs(event.id, event.title, request.faqs)
         saveMapMarkers(event.id, request.mapMarkers)
@@ -319,6 +320,14 @@ class EventService(
             eventUtilityRepository.save(util)
         }
 
+        request.speakers?.let { newSpeakers ->
+            val oldLinks = eventSpeakerRepository.findAllByIdEventIdOrderBySortOrderAsc(event.id)
+            if (oldLinks.isNotEmpty()) {
+                eventSpeakerRepository.deleteAll(oldLinks)
+            }
+            saveSpeakers(event.id, newSpeakers)
+        }
+
         request.sessions?.let { newSessions ->
             val oldSessions = sessionRepository.findAllByEventIdAndDeletedAtIsNullOrderBySortOrderAscStartTimeAsc(event.id)
             val now = Instant.now()
@@ -355,6 +364,29 @@ class EventService(
         event.status = EventTimeStatusResolver.resolveEffectiveStatus(newStatus, event.startTime, event.endTime)
         eventRepository.save(event)
         return getEventDetail(event.id.toString(), organizerId)
+    }
+
+    private fun saveSpeakers(eventId: UUID, speakers: List<CreateSpeakerInput>) {
+        speakers.forEachIndexed { idx, sp ->
+            val name = sp.fullName.trim()
+            if (name.isNotBlank()) {
+                val savedSpeaker = speakerRepository.save(
+                    SpeakerEntity(
+                        id = UuidV7Generator.next(),
+                        fullName = name.take(150),
+                        titleOrg = sp.titleOrg?.trim()?.takeIf { it.isNotBlank() }?.take(200),
+                        bio = sp.bio?.trim()?.takeIf { it.isNotBlank() }?.take(1000)
+                    )
+                )
+                eventSpeakerRepository.save(
+                    EventSpeakerEntity(
+                        id = EventSpeakerId(eventId = eventId, speakerId = savedSpeaker.id),
+                        speakerRole = sp.role.trim().ifBlank { "Diễn giả" }.take(80),
+                        sortOrder = idx + 1
+                    )
+                )
+            }
+        }
     }
 
     private fun saveSessions(eventId: UUID, sessions: List<CreateSessionInput>) {

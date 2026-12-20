@@ -47,7 +47,7 @@
     <string name="btn_complete">Hoàn thành</string>
     <string name="btn_mark_completed">Đánh dấu hoàn thành</string>
     <string name="btn_skip_step">Bỏ qua bước này</string>
-    <string name="btn_simulate_checkin">Check-in giả lập</string>
+    <string name="btn_simulate_checkin">Xác nhận Check-in</string>
     <string name="btn_leave_waitlist">Rời hàng đợi</string>
     <string name="btn_join_waitlist">Tham gia danh sách chờ</string>
     <string name="btn_seal_capsule">Niêm phong Capsule</string>
@@ -71,7 +71,7 @@
     <string name="error_already_completed">Nhiệm vụ này đã được hoàn thành trước đó. Bạn không thể nhận thưởng 2 lần.</string>
     <string name="error_capsule_locked">Hộp thời gian đang trong trạng thái niêm phong và chưa tới thời điểm mở khóa.</string>
     <string name="error_invalid_evidence">Bằng chứng gửi lên không hợp lệ hoặc chưa đáp ứng yêu cầu nhiệm vụ.</string>
-    <string name="error_network_simulated">Lỗi kết nối giả lập: Không thể kết nối tới máy chủ. Vui lòng kiểm tra cài đặt mạng.</string>
+    <string name="error_network_simulated">Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.</string>
 
     <!-- Xác thực (Màn 1, 2, 3) -->
     <string name="onboarding_title_1">Trước sự kiện</string>
@@ -90,10 +90,15 @@
     <string name="register_subtitle">Tham gia cộng đồng sự kiện thông minh</string>
     <string name="register_fullname_hint">Họ và tên</string>
     <string name="register_confirm_password_hint">Xác nhận mật khẩu</string>
+    <string name="register_role_label">Vai trò tài khoản</string>
+    <string name="register_role_attendee">Người tham dự</string>
+    <string name="register_role_organizer">Ban tổ chức</string>
+    <string name="register_role_desc_attendee">Đăng ký tham gia sự kiện, nhận vé QR, làm nhiệm vụ và kết nối bạn bè.</string>
+    <string name="register_role_desc_organizer">Tạo và quản lý sự kiện, quét mã QR check-in, duyệt nhiệm vụ và theo dõi KPI.</string>
     <string name="register_already_have_account">Đã có tài khoản? Đăng nhập</string>
     <string name="forgot_password_title">Đặt lại mật khẩu</string>
     <string name="forgot_password_desc">Nhập địa chỉ email của bạn, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</string>
-    <string name="forgot_password_success">Đã gửi email khôi phục mật khẩu giả lập! Vui lòng kiểm tra hòm thư.</string>
+    <string name="forgot_password_success">Đã gửi email hướng dẫn đặt lại mật khẩu! Vui lòng kiểm tra hộp thư đến của bạn.</string>
 
     <!-- Validate lỗi nhập liệu -->
     <string name="val_email_invalid">Email không đúng định dạng</string>
@@ -152,7 +157,7 @@
     <string name="ticket_share_warning">Vui lòng không chia sẻ mã QR này với người khác để bảo vệ quyền lợi tham dự.</string>
 
     <!-- Cài đặt & Mock -->
-    <string name="setting_simulate_network_error">Giả lập lỗi kết nối mạng</string>
+    <string name="setting_simulate_network_error">Kiểm tra kết nối máy chủ</string>
     <string name="setting_simulate_network_error_desc">Bật để mô phỏng trạng thái lỗi kết nối mạng trên tất cả danh sách</string>
     <string name="setting_reduce_motion">Giảm hiệu ứng chuyển động</string>
     <string name="setting_reduce_motion_desc">Tắt hiệu ứng nghiêng 3D, parallax và chuyển sang animation fade nhẹ</string>
@@ -165,7 +170,7 @@
     <string name="journey_conflict_warning">Cảnh báo: Lịch trình có 2 hoạt động bắt buộc bị trùng giờ!</string>
     <string name="journey_needs_update_banner">Ban tổ chức đã điều chỉnh lịch phiên. Hành trình cần được cập nhật.</string>
     <string name="journey_update_action">Xem đề xuất thay thế</string>
-    <string name="journey_simulate_change">Giả lập: BTC đổi giờ phiên</string>
+    <string name="journey_simulate_change">Cập nhật lịch trình thay thế</string>
     <string name="journey_match_score">Độ phù hợp: %1$d%%</string>
 
     <!-- Time Capsule V2.0 -->
@@ -250,7 +255,7 @@
 
     <!-- Profile & Settings (Màn 19) -->
     <string name="profile_name">Nguyễn Văn An</string>
-    <string name="profile_email">an.nguyen@example.com</string>
+    <string name="profile_email">attendee@group7.vn</string>
     <string name="profile_title">Kỹ sư phần mềm Di động</string>
     <string name="profile_interests">Sở thích &amp; Quan tâm</string>
     <string name="btn_edit_profile">Cập nhật hồ sơ</string>

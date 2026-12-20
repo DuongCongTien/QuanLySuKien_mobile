@@ -35,6 +35,17 @@ class RegisterFragment : Fragment() {
             }
         }
 
+        var selectedRole = "ATTENDEE"
+        binding.toggleAccountRole.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            selectedRole = if (checkedId == R.id.btnRoleOrganizer) "ORGANIZER" else "ATTENDEE"
+            binding.tvRoleDescription.text = if (selectedRole == "ORGANIZER") {
+                getString(R.string.register_role_desc_organizer)
+            } else {
+                getString(R.string.register_role_desc_attendee)
+            }
+        }
+
         MotionHelper.applyPressFeedback(binding.btnRegister)
         binding.btnRegister.setOnClickListener {
             if (validateRegisterForm()) {
@@ -43,14 +54,20 @@ class RegisterFragment : Fragment() {
                 val password = binding.etPassword.text?.toString().orEmpty()
                 binding.btnRegister.isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val result = ServiceLocator.authRemoteRepository.register(fullName, email, password)
+                    val result = ServiceLocator.authRemoteRepository.register(
+                        fullName = fullName,
+                        email = email,
+                        password = password,
+                        role = selectedRole
+                    )
                     if (_binding == null || !isAdded) return@launch
                     binding.btnRegister.isEnabled = true
                     result.onSuccess {
                         MotionHelper.performConfirmHaptic(binding.btnRegister)
+                        val roleLabel = if (selectedRole == "ORGANIZER") "Ban tổ chức" else "Người tham dự"
                         Toast.makeText(
                             requireContext(),
-                            "Đăng ký thành công! Vui lòng đăng nhập bằng tài khoản vừa tạo.",
+                            "Đăng ký tài khoản $roleLabel thành công! Vui lòng đăng nhập.",
                             Toast.LENGTH_LONG
                         ).show()
                         val navController = findNavController()

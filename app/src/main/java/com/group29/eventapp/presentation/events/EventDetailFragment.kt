@@ -163,7 +163,7 @@ class EventDetailFragment : Fragment() {
 
             // Description, speakers, requirements
             tvDetailDescription.text = event.description
-            tvDetailSpeakers.text = event.speakerNames.joinToString(", ")
+            tvDetailSpeakers.text = event.speakerNames.joinToString(", ").ifBlank { "Đang cập nhật thông tin diễn giả" }
             tvDetailRequirements.text = event.requirements
 
             // Sessions

@@ -45,6 +45,7 @@ import com.group29.eventapp.data.remote.CreateEventRequestDto
 import com.group29.eventapp.data.remote.CreateFaqInputDto
 import com.group29.eventapp.data.remote.CreateMapMarkerInputDto
 import com.group29.eventapp.data.remote.CreateSessionInputDto
+import com.group29.eventapp.data.remote.CreateSpeakerInputDto
 import com.group29.eventapp.data.remote.EventUtilitiesDto
 import com.group29.eventapp.databinding.FragmentOrganizerEventEditorBinding
 import com.group29.eventapp.presentation.map.VenueFloorPlanView
@@ -65,6 +66,7 @@ class OrganizerEventEditorFragment : Fragment() {
     private var startTimeMillis: Long = defaultStartTime()
     private var endTimeMillis: Long = defaultStartTime() + TimeUnit.HOURS.toMillis(8)
 
+    private val speakers = mutableListOf<CreateSpeakerInputDto>()
     private val sessions = mutableListOf<CreateSessionInputDto>()
     private val mapMarkers = mutableListOf<CreateMapMarkerInputDto>()
     private val faqs = mutableListOf<CreateFaqInputDto>()
@@ -132,6 +134,7 @@ class OrganizerEventEditorFragment : Fragment() {
         setupCategoryDropdown()
         setupCoverSection()
         setupDateTimePickers()
+        setupSpeakersSection()
         setupSessionsSection()
         setupMapSection()
         setupFaqsSection()
@@ -147,6 +150,7 @@ class OrganizerEventEditorFragment : Fragment() {
             binding.etCoverUrl.setText(defaultCover)
             renderCoverPreview(defaultCover)
             updateDateTimeButtons()
+            renderSpeakersList()
             renderSessionsList()
             renderMapMarkersList()
             renderFaqsList()
@@ -327,6 +331,84 @@ class OrganizerEventEditorFragment : Fragment() {
         binding.btnPickEndTime.text = "Kết thúc:\n${dateTimeFormat.format(Date(endTimeMillis))}"
     }
 
+    // ==================== SPEAKERS BUILDER ====================
+
+    private fun setupSpeakersSection() {
+        binding.btnAddSpeaker.setOnClickListener {
+            showSpeakerDialog(editIndex = null)
+        }
+    }
+
+    private fun showSpeakerDialog(editIndex: Int?) {
+        val existing = editIndex?.let { speakers.getOrNull(it) }
+        val ctx = requireContext()
+        val container = createDialogContainer()
+
+        val etFullName = addDialogTextField(container, "Họ tên diễn giả *", existing?.fullName.orEmpty())
+        val etTitleOrg = addDialogTextField(container, "Chức vụ / Đơn vị (VD: CTO FPT Software)", existing?.titleOrg.orEmpty())
+        val etRole = addDialogTextField(container, "Vai trò (VD: Diễn giả chính, Khách mời)", existing?.role ?: "Diễn giả chính")
+        val etBio = addDialogTextField(
+            container,
+            "Giới thiệu ngắn (tùy chọn)",
+            existing?.bio.orEmpty(),
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        )
+        etBio.minLines = 2
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(if (editIndex == null) "Thêm diễn giả" else "Chỉnh sửa diễn giả")
+            .setView(container)
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Lưu") { _, _ ->
+                val name = etFullName.text?.toString()?.trim().orEmpty()
+                if (name.isBlank()) {
+                    Toast.makeText(ctx, "Vui lòng nhập họ tên diễn giả", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val titleOrg = etTitleOrg.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
+                val role = etRole.text?.toString()?.trim().orEmpty().ifBlank { "Diễn giả" }
+                val bio = etBio.text?.toString()?.trim()?.takeIf { it.isNotBlank() }
+
+                val item = CreateSpeakerInputDto(
+                    fullName = name,
+                    titleOrg = titleOrg,
+                    bio = bio,
+                    role = role
+                )
+                if (editIndex != null) {
+                    speakers[editIndex] = item
+                } else {
+                    speakers.add(item)
+                }
+                renderSpeakersList()
+            }
+            .show()
+    }
+
+    private fun renderSpeakersList() {
+        binding.tvSpeakersHeader.text = "3. Diễn giả & Khách mời (${speakers.size})"
+        binding.tvSpeakersEmpty.visibility = if (speakers.isEmpty()) View.VISIBLE else View.GONE
+        binding.layoutSpeakersList.removeAllViews()
+
+        speakers.forEachIndexed { idx, sp ->
+            val subParts = listOfNotNull(
+                sp.role.takeIf { it.isNotBlank() },
+                sp.titleOrg?.takeIf { it.isNotBlank() },
+                sp.bio?.takeIf { it.isNotBlank() }
+            )
+            val row = buildEditableRowCard(
+                title = sp.fullName,
+                subtitle = subParts.joinToString(" • ").ifBlank { "Diễn giả sự kiện" },
+                onEdit = { showSpeakerDialog(idx) },
+                onDelete = {
+                    speakers.removeAt(idx)
+                    renderSpeakersList()
+                }
+            )
+            binding.layoutSpeakersList.addView(row)
+        }
+    }
+
     // ==================== SESSIONS BUILDER ====================
 
     private fun setupSessionsSection() {
@@ -340,8 +422,11 @@ class OrganizerEventEditorFragment : Fragment() {
         val ctx = requireContext()
         val container = createDialogContainer()
 
+        val defaultSpeaker = existing?.speaker
+            ?: speakers.firstOrNull()?.fullName
+            ?: "Ban tổ chức"
         val etTitle = addDialogTextField(container, "Tên phiên / nội dung *", existing?.title.orEmpty())
-        val etSpeaker = addDialogTextField(container, "Diễn giả", existing?.speaker ?: "Ban tổ chức")
+        val etSpeaker = addDialogTextField(container, "Diễn giả", defaultSpeaker)
         val etRoom = addDialogTextField(container, "Phòng / Khu vực", existing?.room ?: "Hội trường chính")
 
         val defaultOffsetMin = if (existing != null) {
@@ -410,7 +495,7 @@ class OrganizerEventEditorFragment : Fragment() {
     }
 
     private fun renderSessionsList() {
-        binding.tvSessionsHeader.text = "4. Lịch trình phiên (${sessions.size})"
+        binding.tvSessionsHeader.text = "5. Lịch trình phiên (${sessions.size})"
         binding.tvSessionsEmpty.visibility = if (sessions.isEmpty()) View.VISIBLE else View.GONE
         binding.layoutSessionsList.removeAllViews()
 
@@ -552,7 +637,7 @@ class OrganizerEventEditorFragment : Fragment() {
     }
 
     private fun renderMapMarkersList() {
-        binding.tvMapMarkersHeader.text = "5. Sơ đồ mặt bằng 2D (${mapMarkers.size} điểm)"
+        binding.tvMapMarkersHeader.text = "6. Sơ đồ mặt bằng 2D (${mapMarkers.size} điểm)"
         binding.tvMapMarkersEmpty.visibility = if (mapMarkers.isEmpty()) View.VISIBLE else View.GONE
 
         val locationName = binding.etEventLocation.text?.toString()?.trim().orEmpty()
@@ -676,7 +761,7 @@ class OrganizerEventEditorFragment : Fragment() {
     }
 
     private fun renderFaqsList() {
-        binding.tvFaqsHeader.text = "6. Câu hỏi thường gặp (FAQ cho Trợ lý AI: ${faqs.size})"
+        binding.tvFaqsHeader.text = "7. Câu hỏi thường gặp (FAQ cho Trợ lý AI: ${faqs.size})"
         binding.tvFaqsEmpty.visibility = if (faqs.isEmpty()) View.VISIBLE else View.GONE
         binding.layoutFaqsList.removeAllViews()
 
@@ -736,6 +821,25 @@ class OrganizerEventEditorFragment : Fragment() {
                         switchEnableCapsule.isChecked = detail.utilities.enableCapsule
                         switchEnableWaitlist.isChecked = detail.utilities.enableWaitlist
                     }
+
+                    speakers.clear()
+                    if (detail.speakers.isNotEmpty()) {
+                        detail.speakers.forEach { sp ->
+                            speakers.add(
+                                CreateSpeakerInputDto(
+                                    fullName = sp.fullName,
+                                    titleOrg = sp.titleOrg,
+                                    bio = sp.bio,
+                                    role = sp.role
+                                )
+                            )
+                        }
+                    } else if (detail.speakerNames.isNotEmpty()) {
+                        detail.speakerNames.forEach { rawName ->
+                            speakers.add(CreateSpeakerInputDto(fullName = rawName))
+                        }
+                    }
+                    renderSpeakersList()
 
                     sessions.clear()
                     detail.sessions.forEach { s ->
@@ -888,6 +992,7 @@ class OrganizerEventEditorFragment : Fragment() {
             status = statusWire,
             isFeatured = isFeatured,
             requirements = requirements,
+            speakers = speakers.toList(),
             sessions = sessions.toList(),
             utilities = utilities,
             faqs = faqs.toList(),

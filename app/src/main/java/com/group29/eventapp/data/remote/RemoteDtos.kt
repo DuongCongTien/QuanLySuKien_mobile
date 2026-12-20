@@ -158,6 +158,22 @@ data class EventFaqDto(
     val answer: String
 )
 
+data class SpeakerDto(
+    val id: String = "",
+    val fullName: String,
+    val titleOrg: String? = null,
+    val bio: String? = null,
+    val avatarUrl: String? = null,
+    val role: String = "Diễn giả"
+)
+
+data class CreateSpeakerInputDto(
+    val fullName: String,
+    val titleOrg: String? = null,
+    val bio: String? = null,
+    val role: String = "Diễn giả"
+)
+
 data class CreateSessionInputDto(
     val title: String,
     val speaker: String,
@@ -198,6 +214,7 @@ data class EventDetailDto(
     val status: String,
     val organizerName: String,
     val speakerNames: List<String> = emptyList(),
+    val speakers: List<SpeakerDto> = emptyList(),
     val requirements: String = "",
     val isFeatured: Boolean = false,
     val sessions: List<EventSessionDto> = emptyList(),
@@ -219,6 +236,7 @@ data class CreateEventRequestDto(
     val status: String = "DRAFT",
     val isFeatured: Boolean = false,
     val requirements: String? = null,
+    val speakers: List<CreateSpeakerInputDto>? = null,
     val sessions: List<CreateSessionInputDto>? = null,
     val utilities: EventUtilitiesDto = EventUtilitiesDto(),
     val faqs: List<CreateFaqInputDto>? = null,
